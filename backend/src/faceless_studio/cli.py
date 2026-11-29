@@ -732,8 +732,11 @@ def render(
         return
     _print_outcome(o)
     d = o.details
-    console.print(f"{d['output']}  ({d['duration_s']:.2f}s, {d['encoder']}, "
-                  f"{d['clips_reused']} cached clips)")
+    extra = f"rendered in {d['render_s']:.0f}s" if d.get("engine") == "remotion" else \
+        f"{d.get('clips_reused', 0)} cached clips"
+    console.print(f"{d['output']}  ({d['duration_s']:.2f}s, {d['encoder']}, {extra})")
+    for f in d.get("fallbacks", []):
+        console.print(f"[yellow]fallback:[/] {f}")
     _next(pl, jid)
 
 

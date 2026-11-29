@@ -1,7 +1,7 @@
 import { Component, OnDestroy, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Api, JobDetail, LANGUAGES, Task, VOICES, errorText } from '../api';
+import { Api, JobDetail, LANGUAGES, LOOKS, Task, VOICES, errorText } from '../api';
 import { ScriptStep } from './steps/script-step';
 import { PicturesStep } from './steps/pictures-step';
 import { VideoStep } from './steps/video-step';
@@ -28,6 +28,11 @@ import { PublishStep } from './steps/publish-step';
               <button class="small" (click)="listen(d.options.voice)" [disabled]="!!playing()"
                       title="Play a short sample of this voice">{{ playing() ? '…' : '▶' }}</button>
             </span>
+          </label>
+          <label class="small" title="Each video gets a different look so the channel does not look like one template">Look
+            <select [ngModel]="d.options.look" (ngModelChange)="setLook($event)" [disabled]="!!running()">
+              @for (l of looks; track l[0]) { <option [value]="l[0]">{{ l[1] }}</option> }
+            </select>
           </label>
           <label class="small">Subtitles
             <select [ngModel]="d.options.subtitles" (ngModelChange)="setSubtitles($event)" [disabled]="!!running()">
@@ -102,6 +107,7 @@ export class JobPage implements OnDestroy {
   panel = signal<string>('script');
   langs = Object.entries(LANGUAGES);
   voices = Object.entries(VOICES);
+  looks = Object.entries(LOOKS);
   playing = signal('');
   private timer: ReturnType<typeof setTimeout> | null = null;
   private chosePanel = false;
@@ -181,6 +187,16 @@ export class JobPage implements OnDestroy {
       await this.api.setOptions(this.id(), { voice });
       const d = this.d();
       // Narration already recorded: record it again with the new voice, then redo the video
+      if (d && d.steps[0].status === 'done') await this.cont();
+      else await this.refresh();
+    } catch (e) { this.error.set(errorText(e)); }
+  }
+
+  async setLook(look: string) {
+    try {
+      await this.api.setOptions(this.id(), { look });
+      const d = this.d();
+      // Video already made: make it again with the new look
       if (d && d.steps[0].status === 'done') await this.cont();
       else await this.refresh();
     } catch (e) { this.error.set(errorText(e)); }

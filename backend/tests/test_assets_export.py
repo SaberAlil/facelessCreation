@@ -19,7 +19,7 @@ from faceless_studio.util import FacelessError, ProviderUnavailable, ValidationF
 def test_image(tmp_path):
     """TEST FIXTURE: an FFmpeg test pattern, not stock footage."""
     p = tmp_path / "pattern.png"
-    run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1280x720",
+    run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=2880x1620",
          "-frames:v", "1", str(p)], timeout=30)
     return p
 
@@ -32,7 +32,7 @@ def test_library_requires_license_and_records_provenance(studio, test_image):
     a = library.add_asset(studio.db, studio.settings.library_dir, test_image,
                           license="own work", commercial_use=True, creator="me",
                           tags=["price", "tag"], source_url="local")
-    assert (a.width, a.height) == (1280, 720)
+    assert (a.width, a.height) == (2880, 1620)
     assert (studio.settings.library_dir / a.path).is_file()
     again = library.add_asset(studio.db, studio.settings.library_dir, test_image,
                               license="own work", commercial_use=True)

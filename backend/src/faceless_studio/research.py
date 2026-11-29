@@ -117,6 +117,12 @@ def check_script(script: Script, research: Research, cfg: ScriptConfig) -> Scrip
             warnings.append(f"scene {s.id} is long ({word_count(s.narration)} words)")
         if not s.visual and not s.search_terms:
             warnings.append(f"scene {s.id}: no visual concept or search terms")
+    from .compliance import sensitive_topics
+    areas = sensitive_topics(script.title, script.narration)
+    if areas:
+        warnings.append(f"sensitive topic ({', '.join(areas)}): keep it general information, "
+                        "no personal advice, and don't present the narrator as an expert. "
+                        "A 'not advice' line is added to the post texts")
 
     rsrc = {x.id for x in research.sources}
     rclaims = {c.id: c for c in research.claims}
@@ -271,7 +277,7 @@ WIKI_API = "https://en.wikipedia.org/w/api.php"
 WIKI_UA = "FacelessStudio/0.1 (local research helper)"
 
 
-def _wiki_get(params: dict, timeout: float) -> dict:
+def _wiki_get(params: dict, timeout: float, api: str = WIKI_API) -> dict:
     """Wikipedia API call. Uses urllib: Wikimedia's bot filter rejects httpx clients.
 
     Polite: a short pause before every call and one bounded retry on HTTP 429.
@@ -282,7 +288,7 @@ def _wiki_get(params: dict, timeout: float) -> dict:
     import urllib.parse
     import urllib.request
 
-    req = urllib.request.Request(f"{WIKI_API}?{urllib.parse.urlencode(params)}",  # noqa: S310
+    req = urllib.request.Request(f"{api}?{urllib.parse.urlencode(params)}",  # noqa: S310
                                  headers={"User-Agent": WIKI_UA})
     for attempt in range(2):
         time.sleep(0.5)

@@ -1,0 +1,173 @@
+import { loadFont } from '@remotion/fonts';
+import montserrat800 from '@fontsource/montserrat/files/montserrat-latin-800-normal.woff2';
+import montserratExt800 from '@fontsource/montserrat/files/montserrat-latin-ext-800-normal.woff2';
+import React from 'react';
+import {
+  AbsoluteFill, Easing, Img, interpolate, Loop, OffthreadVideo, Sequence, spring,
+  staticFile, useCurrentFrame, useVideoConfig,
+} from 'remotion';
+import type { Caption, CaptionStyle, Scene, ShortProps, Transition } from './types';
+
+// Montserrat ExtraBold (SIL Open Font License), bundled: no network at render time
+loadFont({ family: 'Montserrat', url: montserrat800, weight: '800' });
+loadFont({ family: 'Montserrat', url: montserratExt800, weight: '800' });
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const ease = Easing.inOut(Easing.cubic);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** One picture with its slow zoom/pan (Ken Burns), cut into shots. */
+const Picture: React.FC<{ scene: Scene; t: number }> = ({ scene, t }) => {
+  const { width: W, height: H } = useVideoConfig();
+  const inside = Math.min(Math.max(t, 0), scene.frames - 1);
+  const shot = [...scene.shots].reverse().find((s) => s.from <= inside) ?? scene.shots[0];
+  // Linear progress, continued past the shot's ends so the motion never stops during
+  // a transition (constant speed reads as smooth camera movement).
+  const p = (t - shot.from) / Math.max(shot.frames - 1, 1);
+  const m = shot.motion;
+  // A new shot of the same picture (close-up) lands with a quick push
+  const since = t - shot.from;
+  const punch = shot.punch && since >= 0 ? 1 + 0.07 * (1 - Easing.out(Easing.cubic)(clamp01(since / 7))) : 1;
+  const z = lerp(m.z0, m.z1, p) * punch;
+  const fx = clamp01(lerp(m.x0, m.x1, p));
+  const fy = clamp01(lerp(m.y0, m.y1, p));
+
+  if (scene.kind === 'video') {
+    const video = (
+      <OffthreadVideo src={staticFile(scene.src)} muted
+        style={{ width: W, height: H, objectFit: 'cover', transform: `scale(${z})` }} />
+    );
+    return scene.videoFrames > 0 && scene.videoFrames < scene.frames + 40
+      ? <Loop durationInFrames={scene.videoFrames}>{video}</Loop> : video;
+  }
+  const s = Math.max(W / scene.width, H / scene.height); // cover
+  const bw = scene.width * s;
+  const bh = scene.height * s;
+  const left = -(bw * z - W) * fx;
+  const top = -(bh * z - H) * fy;
+  return (
+    <Img src={staticFile(scene.src)}
+      style={{
+        position: 'absolute', left: 0, top: 0, width: bw, height: bh, maxWidth: 'none',
+        transformOrigin: '0 0', transform: `translate(${left}px, ${top}px) scale(${z})`,
+        willChange: 'transform',
+      }} />
+  );
+};
+
+/** Styles for a scene entering (u: 0→1) and the previous scene leaving under it. */
+function enter(tr: Transition, u: number, W: number): React.CSSProperties {
+  const e = ease(u);
+  switch (tr) {
+    case 'fade': return { opacity: e };
+    case 'zoom': return { opacity: clamp01(e * 1.6), transform: `scale(${1.18 - 0.18 * e})` };
+    case 'slide': return { transform: `translateX(${(1 - e) * W}px)`, boxShadow: '-30px 0 60px rgba(0,0,0,.5)' };
+    case 'whip': {
+      const w = Easing.inOut(Easing.exp)(u);
+      return { transform: `translateX(${(1 - w) * W}px)`, filter: `blur(${(1 - w) * w * 4 * 22}px)` };
+    }
+    default: return {};
+  }
+}
+
+function leave(tr: Transition, u: number, W: number): React.CSSProperties {
+  const e = ease(u);
+  switch (tr) {
+    case 'slide': return { transform: `translateX(${-0.3 * e * W}px)`, filter: `brightness(${1 - 0.35 * e})` };
+    case 'whip': {
+      const w = Easing.inOut(Easing.exp)(u);
+      return { transform: `translateX(${-w * W}px)`, filter: `blur(${(1 - w) * w * 4 * 22}px)` };
+    }
+    case 'zoom': return { transform: `scale(${1 + 0.12 * e})` };
+    default: return {};
+  }
+}
+
+const SceneLayer: React.FC<{ scene: Scene; next?: Scene; T: number; start: number }> = (
+  { scene, next, T, start }) => {
+  const frame = useCurrentFrame(); // relative to the Sequence
+  const { width: W } = useVideoConfig();
+  const abs = frame + start;
+  const t = abs - scene.from;
+  let style: React.CSSProperties = {};
+  if (scene.from > 0 && scene.transition !== 'none' && t < T / 2) {
+    style = enter(scene.transition, clamp01((t + T / 2) / T), W);
+  } else if (next && next.transition !== 'none') {
+    const u = (abs - (next.from - T / 2)) / T;
+    if (u > 0) style = leave(next.transition, clamp01(u), W);
+  }
+  return (
+    <AbsoluteFill style={{ overflow: 'hidden', ...style }}>
+      <Picture scene={scene} t={t} />
+    </AbsoluteFill>
+  );
+};
+
+/** Shorts captions: 1–3 words, the spoken word highlighted, quick pop-in. */
+const CaptionView: React.FC<{ c: Caption; st: CaptionStyle }> = ({ c, st }) => {
+  const frame = useCurrentFrame() + c.from;
+  const { fps } = useVideoConfig();
+  const pop = spring({ frame: frame - c.from, fps, config: { damping: 13, stiffness: 260, mass: 0.6 } });
+  const all = c.lines.flat();
+  let active = 0;
+  all.forEach((w, i) => { if (w.from <= frame) active = i; });
+  let k = -1;
+  return (
+    <AbsoluteFill style={{ justifyContent: 'flex-end', alignItems: 'center' }}>
+      <div style={{
+        marginBottom: st.bottom, maxWidth: st.maxWidth, textAlign: 'center',
+        transform: `scale(${interpolate(pop, [0, 1], [0.78, 1])})`, opacity: clamp01(pop * 3),
+        fontFamily: 'Montserrat, DejaVu Sans, sans-serif', fontWeight: 800,
+        fontSize: st.fontSize, lineHeight: 1.12, color: st.color, letterSpacing: '-0.01em',
+        WebkitTextStroke: `${st.outlineWidth * 2}px ${st.outline}`, paintOrder: 'stroke fill',
+        textShadow: '0 8px 24px rgba(0,0,0,.45)',
+        textTransform: st.uppercase ? 'uppercase' : 'none',
+      }}>
+        {c.lines.map((line, li) => (
+          <div key={li} style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', columnGap: '0.32em' }}>
+            {line.map((w, wi) => {
+              k += 1;
+              const on = k === active;
+              const grow = on ? spring({ frame: frame - w.from, fps, config: { damping: 12, stiffness: 300, mass: 0.5 } }) : 0;
+              return (
+                <span key={wi} style={{
+                  display: 'inline-block',
+                  color: on ? st.accent : st.color,
+                  transform: `scale(${1 + 0.1 * grow})`,
+                }}>{w.text}</span>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const Short: React.FC<ShortProps> = (props) => {
+  const { scenes, captions, captionStyle, transitionFrames: T, durationInFrames } = props;
+  const frame = useCurrentFrame();
+  const fadeOut = interpolate(frame, [durationInFrames - 10, durationInFrames - 1], [1, 0],
+    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return (
+    <AbsoluteFill style={{ backgroundColor: 'black' }}>
+      <AbsoluteFill style={{ opacity: fadeOut }}>
+        {scenes.map((sc, i) => {
+          const next = scenes[i + 1];
+          const start = i === 0 ? 0 : Math.max(0, sc.from - Math.ceil(T / 2));
+          const end = next ? Math.min(durationInFrames, next.from + Math.ceil(T / 2)) : durationInFrames;
+          return (
+            <Sequence key={sc.id} from={start} durationInFrames={Math.max(1, end - start)} layout="none">
+              <SceneLayer scene={sc} next={next} T={T} start={start} />
+            </Sequence>
+          );
+        })}
+      </AbsoluteFill>
+      {captions.map((c, i) => (
+        <Sequence key={i} from={c.from} durationInFrames={Math.max(1, c.to - c.from)} layout="none">
+          <CaptionView c={c} st={captionStyle} />
+        </Sequence>
+      ))}
+    </AbsoluteFill>
+  );
+};

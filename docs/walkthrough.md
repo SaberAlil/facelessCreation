@@ -156,8 +156,9 @@ demo voice, unreviewed approximate captions, failed validation, length outside 4
 ## 9. Export and publish (manual)
 
 `data/jobs/JOB/export/` contains the MP4, cover PNG, SRT, `youtube.txt`, `tiktok.txt`,
-`instagram.txt` (title/captions/hashtags/credits plus a disclosure reminder about the
-synthetic voice), `sources.json`, `metadata.json` (stage times, encoder, validation) and
+`instagram.txt` (title/captions/hashtags/credits, a "not advice" line on money/health/law/politics
+topics, and whether the AI label is needed), `AI-LABELS.txt` (per platform: AI label required /
+recommended / not needed, why, and where to set it), `sources.json`, `metadata.json` (stage times, encoder, validation) and
 `review.json` (who approved what, with hashes). Upload by hand and set each platform's
 AI-content disclosure where its rules require it.
 

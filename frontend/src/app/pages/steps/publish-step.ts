@@ -9,6 +9,20 @@ import { Api, JobDetail, errorText } from '../../api';
       <div class="card"><p class="muted">The files to publish appear here after you approve the video.</p></div>
     } @else {
       <div class="banner ok">Ready to publish. Upload the video yourself on each platform and paste the text below.</div>
+      @if (labelList().length) {
+        <div class="card">
+          <h3>AI label — set it when you upload</h3>
+          @for (l of labelList(); track l.platform) {
+            <div class="line">
+              <b>{{ l.platform }}:</b>
+              <span [class.warn]="l.label === 'required'" [class.ok]="l.label === 'not needed'"> {{ l.label }}</span>
+              <div class="small muted">{{ l.why.join('; ') }}</div>
+              @if (l.label !== 'not needed') { <div class="small">{{ l.how }}</div> }
+            </div>
+          }
+          <p class="small muted">Never post realistic AI images of real people or events as if they were real.</p>
+        </div>
+      }
       <div class="card">
         <h3>Files</h3>
         @for (f of files(); track f.name) {
@@ -42,6 +56,7 @@ export class PublishStep {
   version = input(0);
   files = signal<{ name: string; bytes: number }[]>([]);
   texts = signal<Record<string, string>>({});
+  labelList = signal<{ platform: string; label: string; why: string[]; how: string }[]>([]);
   folder = signal('');
   copied = signal('');
   error = signal('');
@@ -63,6 +78,8 @@ export class PublishStep {
       const r = await this.api.exportFiles(this.job().job.id);
       this.files.set(r.files.filter((f) => !f.name.endsWith('.json') && !f.name.endsWith('.txt')));
       this.texts.set(r.texts); this.folder.set(r.folder);
+      const names: Record<string, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram' };
+      this.labelList.set(Object.entries(r.ai_labels ?? {}).map(([k, v]) => ({ platform: names[k] ?? k, ...v })));
     } catch (e) { this.error.set(errorText(e)); }
   }
 

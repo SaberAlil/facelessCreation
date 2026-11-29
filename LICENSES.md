@@ -11,16 +11,21 @@ This is engineering documentation, not legal advice.
 | `hexgrad/Kokoro-82M` (rev `f3ff357179`), voices `af_heart` (default), `af_bella`, `af_nicole`, `am_michael`, `am_fenrir`, `am_puck`, `bf_emma`, `bm_george`, `bm_fable` | narration | Apache-2.0 | yes | Weights and voice packs are in the same Apache-2.0 repo. Voices other than `af_heart` (~0.5 MB each) download on first use from the same revision. |
 | `Systran/faster-whisper-small.en` (rev `d1d751a5f8`) | caption timing | MIT | yes | Conversion of OpenAI Whisper (MIT). `base.en` fallback is also MIT. |
 | `qwen3:4b` via Ollama (Q4_K_M) | optional script drafts | Apache-2.0 | yes | Drafts are flagged for human fact-checking; the model is not a source. |
+| OpenCV Zoo YuNet `face_detection_yunet_2023mar.onnx` (232 KB, sha256 `8f2383e4…2fa4`) | face check: no recognisable people in the foreground | MIT | yes | Downloaded 29 Nov 2026 into `models/face/` (re-downloaded and checksum-verified if missing). |
+| OpenCV Zoo NanoDet-Plus `object_detection_nanodet_2022nov.onnx` (3.8 MB, sha256 `4b82da99…0186`) | person check: nobody large in the foreground (any view) | Apache-2.0 | yes | Downloaded 29 Nov 2026 into `models/person/` (re-downloaded and checksum-verified if missing). |
 | spaCy `en_core_web_sm` 3.8.0 | Kokoro text processing (misaki) | MIT | yes | **Installed automatically by misaki on first Kokoro run** (12.8 MB pip download). |
+| `stabilityai/stable-diffusion-xl-base-1.0` → `sd_xl_base_1.0.safetensors` (6.94 GB, sha256 `31e35c80…7f5b`, repo rev `4621659840`) | AI images via ComfyUI (default since 29 Nov 2026) | CreativeML Open RAIL++-M | yes, with use restrictions | Downloaded 29 Nov 2026 with approval into `models/comfyui/checkpoints/`. Same use restrictions as below (no deceptive, defamatory or harmful uses, no impersonation); outputs are labelled AI-generated. |
 | `stable-diffusion-v1-5/stable-diffusion-v1-5` → `v1-5-pruned-emaonly.safetensors` (4.27 GB, sha256 `6ce01616…fa2fa`, repo rev `451f4fe161`) | AI images via ComfyUI | CreativeML OpenRAIL-M | yes, with use restrictions | Downloaded 26 Nov 2026 with approval into `models/comfyui/checkpoints/`. The license forbids e.g. deceptive, defamatory or harmful uses and impersonation; outputs are AI-generated and are labelled as such in the export. |
 
 ## Photos in videos
 
 | Source | Accepted licences | Credits |
 |---|---|---|
+| Photos in your Wikipedia sources | Only files hosted on Wikimedia Commons, with the same licence rule as the row below; files uploaded only to Wikipedia (often non-free) are skipped. Photos from other websites are never used. | Same as Commons. |
 | Wikimedia Commons (search API) | Public domain, CC0, CC BY (any version). **Not** CC BY-SA, NC, ND or GFDL: share-alike could require licensing the whole video the same way. | Photographer + licence recorded per scene; CC BY credits are added to the YouTube/TikTok/Instagram texts automatically. |
 | Openverse (api.openverse.org, anonymous) | Same rule: CC0, public domain mark, CC BY only (requested from the API and checked again). Photos come from Flickr, StockSnap, Commons and others. | Creator + licence + source page recorded; CC BY credits exported. Openverse's licence data comes from the source sites: check the source page for anything you publish widely. |
 | Your uploads | You confirm you own them or may use them commercially. | — |
+| **People in photos** | A Creative Commons licence covers only the photographer's copyright, not the consent of the people shown (image/personality rights; in Italy Civil Code art. 10 and copyright law art. 96-97). Photos with a recognisable person in the foreground (face check) or Commons' "personality rights" warning are never picked automatically; your uploads get a warning. | — |
 | AI images (Stable Diffusion 1.5) | CreativeML OpenRAIL-M | Marked as AI-generated in the export. |
 
 ## Research data
@@ -39,6 +44,8 @@ This is engineering documentation, not legal advice.
 | espeak-ng 1.51 | GPL-3.0+ | Demo TTS only (`--provider espeak`), output is marked demo and cannot be approved. |
 | Ollama | MIT | Separate container. |
 | ComfyUI (optional) | GPL-3.0 | Separate container, local API only. |
+| Remotion 4.0.544 (`video/`, renders the picture track) | Remotion License | **Free for individuals, for-profit companies with up to 3 employees, and non-profits; larger companies need a paid Company License** (remotion.dev/license). Checked 29 Nov 2026 in `video/node_modules/remotion/LICENSE.md`. Set `render.engine: ffmpeg` to render without it. |
+| Chrome Headless Shell (downloaded by Remotion) | BSD-3-Clause (Chromium) + third-party notices | Used locally by Remotion to draw frames. |
 
 ## Python packages (main ones)
 
@@ -56,6 +63,7 @@ This is engineering documentation, not legal advice.
 | transformers | 5.24.1 | Apache-2.0 |
 | huggingface-hub | 2.4.0 | Apache-2.0 |
 | onnxruntime | 1.32.0 | MIT |
+| opencv-python-headless | 5.1.0.95 | Apache-2.0 (+ bundled third-party licences) |
 | numpy | 2.4.6 | BSD-3-Clause and others |
 | soundfile | 0.14.0 | BSD-3-Clause |
 | fastapi | 0.165.0 | MIT |
@@ -81,6 +89,7 @@ Angular 22 (MIT), RxJS (Apache-2.0), TypeScript (Apache-2.0), Vitest (MIT). Full
 |---|---|
 | Original procedural graphics | Original work generated by Faceless Studio (owned by the channel) |
 | Font: DejaVu Sans Bold (`fonts-dejavu-core` 2.37) | Bitstream Vera license + public domain changes: free, commercial use allowed |
+| Captions font: Montserrat ExtraBold (`@fontsource/montserrat` 5.3.0, Remotion renderer) | SIL Open Font License 1.1: free, commercial use allowed |
 | Library media you import | Whatever you record with `faceless library add --license …` (required) |
 | Pexels (optional) | Pexels License (free, attribution appreciated not required; no selling unaltered copies) |
 | Background music (optional) | Only tracks you import with a commercial, cross-platform license |

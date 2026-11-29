@@ -86,7 +86,8 @@ def test_generate_sets_workflow_and_frees(tmp_path, png):
     res = p.generate("a calculator", tmp_path / "out.png", seed=42)
     wf = fake.prompts[0]
     assert wf["4"]["inputs"]["ckpt_name"] == "test-sd15.safetensors"
-    assert wf["5"]["inputs"] == {"width": 512, "height": 768, "batch_size": 1}
+    assert wf["5"]["inputs"] == {"width": _cfg().width, "height": _cfg().height,
+                                 "batch_size": 1}
     assert wf["3"]["inputs"]["seed"] == 42 and wf["6"]["inputs"]["text"] == "a calculator"
     assert "watermark" in wf["7"]["inputs"]["text"]
     assert res.path.read_bytes() == png and fake.frees == 1
@@ -99,7 +100,10 @@ def test_oom_retries_once_with_reduced_settings(tmp_path, png):
                         transport=httpx.MockTransport(fake))
     res = p.generate("x", tmp_path / "o.png", seed=1)
     assert res.retried_after_oom
-    assert (res.width, res.height, res.steps) == (448, 672, _cfg().reduced_steps)
+    c = _cfg()  # three quarters of the size, rounded down to multiples of 64
+    assert (res.width, res.height) == (int(c.width * 0.75) // 64 * 64,
+                                       int(c.height * 0.75) // 64 * 64)
+    assert res.steps == c.reduced_steps
     assert fake.frees == 2  # after the OOM and at the end
 
 

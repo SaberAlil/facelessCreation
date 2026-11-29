@@ -161,6 +161,44 @@ Known limitations of this round:
 - Tests: backend 104 passed (+1 model test), frontend 7 passed, ruff clean
 - Not done: stock video (needs Pexels/Pixabay keys), background music (needs licensed tracks), larger script model (needs a download you approve)
 
+## Update 29 Nov 2026 (night): no recognisable people in the foreground
+
+- [x] Face check (OpenCV 5.1 + YuNet, MIT, 232 KB; ~70 ms per photo): a picture is skipped when a face would be ≥ 110 px tall in the video at the deepest close-up (`visuals.max_face_px`, 0 = off). Applies to Commons, Openverse and source-article photos, your library pictures picked automatically, and AI images (regenerated with a new seed, at most twice). Small faces in a crowd and people seen from behind pass
+- [x] Commons photos with the "personality rights" restriction are never used
+- [x] AI prompts: negative prompt adds portrait / close-up face / person in the foreground
+- [x] Pictures step warns "recognisable person in the foreground" (e.g. on your uploads)
+- Checked on the 49 library photos: flagged the woman with baskets (face 312 px), Steve Jobs portrait, a poster of a child; masked shoppers in the middle distance (98 px) pass. **Limit:** a face detector misses people in profile or with masks (one masked woman in profile in the foreground was not flagged); a person detector (NanoDet, Apache-2.0, ~4 MB) can be added if needed
+- Tests: backend 121 passed (+1 model test), frontend 7 passed, ruff clean
+- [x] **Person detector added** (NanoDet-Plus, OpenCV Zoo, Apache-2.0, 3.8 MB; ~50 ms per photo): a picture is also skipped when a person, in any view (profile, masked, from behind), would fill ≥ 50% of the screen height in the close-up (`visuals.max_person_frac`, 0 = off). On the 46 library photos it caught the masked woman in profile the face check missed (72%), a person cut off at the edge of an IKEA kitchen photo (73%), a woman seen from behind in an AI image (59%); shoppers in the middle distance pass (46%). The Pictures step warning now says why (face size or share of the screen)
+
+## Update 29 Nov 2026 (evening): platform rules, fresh start
+
+- Fresh start: both earlier videos (day 1 IKEA, day 2 supermarkets) deleted with their database records on request; calendar, photo library, caches and models kept; database backup in `data/backups/`
+- Rules read from the platforms' own pages (the requested Medium article returned HTTP 403): YouTube GenAI disclosure, channel monetization (inauthentic / reused content) and spam policies; TikTok Community Guidelines (Integrity & Authenticity, effective 24 Sep 2026) and AI content page; Meta's AI labelling approach. Summary and sources in `backend/src/faceless_studio/compliance.py`
+- [x] AI label checklist per platform in every export (`AI-LABELS.txt`, the post texts and the Publish step): **required** when the video uses AI images (our SDXL images are photorealistic), **recommended** for the synthetic narrator (not clearly covered by the rules), with where to set it in YouTube Studio / TikTok / Instagram
+- [x] Variety between videos (YouTube: no "mass-produced, generic, repetitive" content): each video gets one of 5 looks (transition set, caption colour, capitals), never the same as the previous video, changeable on the video page; optional voice rotation (`channel.rotate_voices`)
+- [x] Sensitive topics (money, health, law, politics): warning in the script check, the script writer is told to keep it general information with no expert persona or personal advice, and a "not … advice" line is added to the post texts
+- Not built (offered, not chosen): "your angle" field before drafting, copy check against the sources, blocking AI images for scenes that name a real person
+- Tests: backend 117 passed (+1 model test), frontend 7 passed, ruff clean
+
+## Update 29 Nov 2026: Remotion renderer, sharp pictures, SDXL
+
+- [x] Remotion renderer (`video/`, Remotion 4.0.544, default `render.engine: remotion`): smooth sub-pixel zoom/pan (landscape photos pan across their width, portrait ones zoom), close-ups land with a quick push, transitions between scenes (whip with motion blur, zoom, slide, fade; 0.33 s, centred on the narration boundary), Shorts captions in Montserrat ExtraBold with spring pop-in and the spoken word highlighted. Python computes every number (`remotion.py`); FFmpeg adds the normalised audio without re-encoding (crf 17). If Remotion cannot run, the FFmpeg renderer is used and the reason is recorded
+- [x] Sharp pictures: Commons photos downloaded at 3840 px wide (was ~1600–1920, so landscape photos were enlarged 1.5–2.3x); photos, source photos and your library pictures are skipped when they would be enlarged more than 1.3x (`render.max_upscale`), checked again after download; close-ups only zoom as deep as the resolution allows; the Pictures step warns about small pictures
+- [x] FFmpeg renderer quality: x264 crf 18 (was 20), NVENC cq 19 (was 21)
+- [x] AI images: SDXL base 1.0 at 768x1344, 30 steps, cfg 6 (was SD 1.5 at 512x768). Out-of-memory retry at 3/4 size. Checkpoint downloaded and checksum verified; **not yet tested with ComfyUI** (the container was not running)
+- Live IKEA test (copy of the job): every photo now ≥ 3840 px (no enlargement); full 1080x1920 Remotion render 69 s total (59 s Remotion) for 71.9 s of video, 22 shots, 8 transitions, all validation checks pass. Preview (540x960) 41 s
+- Chrome libraries added to the Dockerfile; `setup.sh` installs `video/` and its headless Chrome
+- Tests: backend 112 passed (+1 model test; includes a real Remotion render), frontend 7 passed, ruff clean
+
+## Update 27 Nov 2026: photos from your sources, better photo choice
+
+- [x] New first photo source `sources`: the photos shown in the job's Wikipedia source articles (any language wiki). Only files hosted on Commons are used, so each licence is checked with the same rule (CC0 / public domain / CC BY); local Wikipedia files (often non-free logos) and other websites are skipped. A source photo is used for a scene only if its title/description shares a word with the scene; otherwise the Commons search runs as before
+- [x] Photo quality: minimum 1200 px (was 900), no panoramas or thin strips (aspect > 2.5), more non-photo titles skipped (wordmark, emblem, locator, banner, stamp, scan, document)
+- [x] Best match instead of first hit: Commons and Openverse results are ranked by how many scene words their title/description contain (camera words like "wide shot" ignored)
+- Live check: the IKEA and Gruen transfer articles give 7 free photos ≥ 1200 px (the IKEA article's other photos are CC BY-SA, so they are not used). IKEA job re-picked: 1 scene from the article, 7 from Commons search, 1 from your upload
+- Tests: backend 107 passed (+1 model test), frontend 7 passed, ruff clean
+
 # Part 1: Dev container
 
 **Update 26 Nov 2026 09:04: `validate.sh` passed on the laptop inside the dev container

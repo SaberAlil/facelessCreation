@@ -28,7 +28,13 @@ UA = "FacelessStudio/0.1 (local research helper)"
 MAX_BYTES = 25 * 1024 * 1024
 # Files that are rarely useful as a documentary background
 SKIP_TITLE = re.compile(r"\b(logo|icon|map|diagram|chart|graph|flag|coat of arms|seal|"
-                        r"signature|screenshot|svg|plan|drawing|scheme|infographic)\b", re.I)
+                        r"signature|screenshot|svg|plan|drawing|scheme|infographic|wordmark|"
+                        r"emblem|locator|banner|stamp|scan|document|page \d+)\b", re.I)
+MAX_ASPECT = 2.5  # panoramas and thin strips crop badly to 9:16
+# Wikimedia serves fixed thumbnail widths; 3840 keeps landscape photos tall enough for
+# a sharp 1080x1920 crop with close-ups (smaller originals come in full size)
+THUMB_WIDTH = 3840
+FRAME = (1080, 1920)
 
 
 @dataclass
@@ -75,44 +81,103 @@ def license_ok(short: str, allowed: list[str]) -> bool:
     return any(s == a or s.startswith(a) for a in allowed)
 
 
+def sharp_enough(w: int, h: int, max_upscale: float) -> bool:
+    """The picture covers the vertical frame without being enlarged more than
+    ``max_upscale`` times (0 = no check)."""
+    return not max_upscale or (w > 0 and h > 0 and
+                               max(FRAME[0] / w, FRAME[1] / h) <= max_upscale)
+
+
 def search(query: str, allowed: list[str], min_width: int = 900, limit: int = 12,
-           exclude: set[str] | None = None) -> list[CommonsPhoto]:
+           exclude: set[str] | None = None, max_upscale: float = 0) -> list[CommonsPhoto]:
     """Photos for a query, best first, filtered by license, size and type."""
     data = _get({"action": "query", "format": "json", "generator": "search",
                  "gsrsearch": f"{query} filetype:bitmap", "gsrnamespace": 6,
                  "gsrlimit": max(limit * 2, 20), "prop": "imageinfo",
-                 "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1600})
+                 "iiprop": "url|size|mime|extmetadata", "iiurlwidth": THUMB_WIDTH})
     pages = sorted(data.get("query", {}).get("pages", {}).values(),
                    key=lambda p: p.get("index", 999))
     out: list[CommonsPhoto] = []
     for p in pages:
-        title = p.get("title", "")
-        if exclude and title in exclude:
+        if exclude and p.get("title", "") in exclude:
             continue
-        if SKIP_TITLE.search(title):
-            continue
-        info = (p.get("imageinfo") or [{}])[0]
-        if info.get("mime") not in ("image/jpeg", "image/png"):
-            continue
-        w, h = int(info.get("width") or 0), int(info.get("height") or 0)
-        if max(w, h) < min_width:
-            continue
-        meta = info.get("extmetadata") or {}
-        short = _plain((meta.get("LicenseShortName") or {}).get("value", ""))
-        if not license_ok(short, allowed):
-            continue
-        artist = _plain((meta.get("Artist") or {}).get("value", "")) or "Unknown author"
-        attr_req = (meta.get("AttributionRequired") or {}).get("value", "true") == "true" \
-            and not short.lower().startswith(("public domain", "pd", "cc0"))
-        out.append(CommonsPhoto(
-            title=title, page_url=info.get("descriptionurl") or
-            f"https://commons.wikimedia.org/wiki/{urllib.parse.quote(title.replace(' ', '_'))}",
-            image_url=info.get("thumburl") or info.get("url"), width=w, height=h,
-            license=short, license_url=(meta.get("LicenseUrl") or {}).get("value", ""),
-            artist=artist[:200], attribution_required=attr_req,
-            description=_plain((meta.get("ImageDescription") or {}).get("value", ""))[:300]))
+        photo = _parse(p, allowed, min_width, max_upscale)
+        if photo:
+            out.append(photo)
         if len(out) >= limit:
             break
+    return out
+
+
+def _parse(p: dict, allowed: list[str], min_width: int, max_upscale: float = 0
+           ) -> CommonsPhoto | None:
+    """A Commons file page as a usable photo, or None (wrong type, size, shape, license)."""
+    title = p.get("title", "")
+    if not title or SKIP_TITLE.search(title):
+        return None
+    info = (p.get("imageinfo") or [{}])[0]
+    if info.get("mime") not in ("image/jpeg", "image/png"):
+        return None
+    w, h = int(info.get("width") or 0), int(info.get("height") or 0)
+    if max(w, h) < min_width or min(w, h) == 0 or max(w, h) / min(w, h) > MAX_ASPECT:
+        return None
+    if not sharp_enough(w, h, max_upscale):
+        return None
+    meta = info.get("extmetadata") or {}
+    if "personality" in _plain((meta.get("Restrictions") or {}).get("value", "")).lower():
+        return None  # Commons warns: the people shown have personality rights
+    short = _plain((meta.get("LicenseShortName") or {}).get("value", ""))
+    if not license_ok(short, allowed):
+        return None
+    artist = _plain((meta.get("Artist") or {}).get("value", "")) or "Unknown author"
+    attr_req = (meta.get("AttributionRequired") or {}).get("value", "true") == "true" \
+        and not short.lower().startswith(("public domain", "pd", "cc0"))
+    return CommonsPhoto(
+        title=title, page_url=info.get("descriptionurl") or
+        f"https://commons.wikimedia.org/wiki/{urllib.parse.quote(title.replace(' ', '_'))}",
+        image_url=info.get("thumburl") or info.get("url"), width=w, height=h,
+        license=short, license_url=(meta.get("LicenseUrl") or {}).get("value", ""),
+        artist=artist[:200], attribution_required=attr_req,
+        description=_plain((meta.get("ImageDescription") or {}).get("value", ""))[:300])
+
+
+def article_photos(url: str, allowed: list[str], min_width: int = 900,
+                   max_upscale: float = 0) -> list[CommonsPhoto]:
+    """Free photos shown in a Wikipedia article (lead image first).
+
+    Only files hosted on Wikimedia Commons are used, so every license is read from Commons
+    and checked with the same rule as search(); files uploaded to Wikipedia itself (often
+    non-free logos and covers) are skipped.
+    """
+    from ..research import _wiki_get
+    parts = urllib.parse.urlparse(url)
+    host = parts.hostname or ""
+    if not re.fullmatch(r"[a-z-]{2,12}\.wikipedia\.org", host) or "/wiki/" not in parts.path:
+        return []
+    title = urllib.parse.unquote(parts.path.split("/wiki/", 1)[1]).replace("_", " ")
+    data = _wiki_get({"action": "query", "format": "json", "titles": title, "redirects": 1,
+                      "prop": "images|pageimages", "imlimit": "max", "piprop": "name"}, 20,
+                     api=f"https://{host}/w/api.php")
+    page = next(iter(data.get("query", {}).get("pages", {}).values()), {})
+    lead = page.get("pageimage")
+    # Icons and diagrams (SVG, GIF) are dropped by name before asking Commons
+    files = [i["title"] for i in page.get("images", [])
+             if i.get("title", "").lower().endswith((".jpg", ".jpeg", ".png"))]
+    if lead:
+        lead_title = f"File:{lead.replace('_', ' ')}"
+        files = [lead_title] + [f for f in files if f.split(":", 1)[-1] != lead_title[5:]]
+    out: list[CommonsPhoto] = []
+    for i in range(0, min(len(files), 200), 50):
+        info = _get({"action": "query", "format": "json", "prop": "imageinfo",
+                     "titles": "|".join("File:" + f.split(":", 1)[-1] for f in files[i:i + 50]),
+                     "iiprop": "url|size|mime|extmetadata", "iiurlwidth": THUMB_WIDTH})
+        found = {p.get("title"): p for p in info.get("query", {}).get("pages", {}).values()
+                 if "missing" not in p}
+        for f in files[i:i + 50]:
+            photo = _parse(found.get("File:" + f.split(":", 1)[-1], {}), allowed, min_width,
+                           max_upscale)
+            if photo:
+                out.append(photo)
     return out
 
 

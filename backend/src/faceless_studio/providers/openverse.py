@@ -17,6 +17,7 @@ import httpx
 
 from ..research import _get_public
 from ..util import FacelessError, atomic_write_bytes
+from .commons import sharp_enough
 
 log = logging.getLogger("faceless")
 
@@ -52,7 +53,7 @@ def _client(timeout: float = 25.0) -> httpx.Client:
 
 
 def search(query: str, min_width: int = 900, limit: int = 12,
-           exclude: set[str] | None = None) -> list[OpenversePhoto]:
+           exclude: set[str] | None = None, max_upscale: float = 0) -> list[OpenversePhoto]:
     """Photos for a query, best first, filtered by license and size."""
     # page_size 20 is the anonymous maximum (more returns 401)
     params = {"q": query, "license": ",".join(LICENSES), "page_size": 20, "mature": "false",
@@ -76,7 +77,7 @@ def search(query: str, min_width: int = 900, limit: int = 12,
         if (exclude and key in exclude) or SKIP_TITLE.search(title):
             continue
         w, h = int(it.get("width") or 0), int(it.get("height") or 0)
-        if max(w, h) < min_width:
+        if max(w, h) < min_width or not sharp_enough(w, h, max_upscale):
             continue
         version = it.get("license_version") or ""
         name = LICENSES[lic] + (f" {version}" if lic == "by" and version else "")

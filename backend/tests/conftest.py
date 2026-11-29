@@ -28,6 +28,8 @@ def settings(tmp_path: Path):
         "FACELESS__RESEARCH__AUTO_WIKIPEDIA": "false",
         # offline pictures: your library, then generated test graphics (never in production)
         "FACELESS__VISUALS__ORDER": "[library, graphics]",
+        # fast FFmpeg renderer; test_remotion.py renders with Remotion
+        "FACELESS__RENDER__ENGINE": "ffmpeg",
     }
     return load_settings(root=REPO, environ=env)
 

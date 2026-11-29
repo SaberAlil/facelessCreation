@@ -11,6 +11,8 @@ channel:
   default_hashtags:
   - '#TheHiddenLogic'
   - '#economics'
+  vary_looks: true
+  rotate_voices: []
 script:
   target_words_min: 135
   target_words_max: 165
@@ -69,15 +71,25 @@ subtitles:
   burn_language: en
   translate_model: ''
 render:
+  engine: remotion
+  transitions:
+  - whip
+  - zoom
+  - slide
+  - fade
+  transition_s: 0.33
+  remotion_crf: 17
+  remotion_concurrency: 4
+  max_upscale: 1.3
   width: 1080
   height: 1920
   fps: 30
   preview_width: 540
   preview_height: 960
   encoder: auto
-  x264_crf: 20
+  x264_crf: 18
   x264_preset: medium
-  nvenc_cq: 21
+  nvenc_cq: 19
   nvenc_preset: p5
   audio_bitrate: 192k
   audio_rate: 48000
@@ -110,6 +122,7 @@ research:
 visuals:
   order:
   - library
+  - sources
   - commons
   - openverse
   - comfyui
@@ -127,8 +140,10 @@ visuals:
   - cc-by-2.5
   - cc-by-3.0
   - cc-by-4.0
-  commons_min_width: 900
+  commons_min_width: 1200
   commons_candidates: 12
+  max_face_px: 110
+  max_person_frac: 0.5
 reviewer: ''
 stock:
   pexels_enabled: false
@@ -139,18 +154,18 @@ comfyui:
   enabled: true
   use_by_default: true
   host: http://comfyui:8188
-  workflow: config/comfyui/sd15_portrait.json
-  checkpoint: v1-5-pruned-emaonly.safetensors
-  checkpoint_license: CreativeML OpenRAIL-M (stable-diffusion-v1-5)
+  workflow: config/comfyui/sdxl_portrait.json
+  checkpoint: sd_xl_base_1.0.safetensors
+  checkpoint_license: CreativeML Open RAIL++-M (stable-diffusion-xl-base-1.0)
   checkpoint_commercial_use: true
   style: professional documentary photograph, natural light, photorealistic, 35mm
     lens, sharp focus, highly detailed, depth of field
-  width: 512
-  height: 768
-  steps: 28
-  reduced_steps: 16
-  cfg: 7.0
+  width: 768
+  height: 1344
+  steps: 30
+  reduced_steps: 20
+  cfg: 6.0
   timeout_s: 300.0
-  estimated_vram_mib: 3500
+  estimated_vram_mib: 5200
 cache:
   max_gb: 10.0

@@ -43,7 +43,7 @@ export interface JobDetail {
   approvals: Record<string, boolean>;
   files: Record<string, boolean>;
   timing: { duration: number; provider: string; demo: boolean } | null;
-  options: { subtitles: string; voice: string };
+  options: { subtitles: string; voice: string; look?: string };
   steps: Step[];
   task: Task | null;
 }
@@ -74,6 +74,8 @@ export interface SceneAsset {
 export interface AssetsView {
   manifest: { scenes: SceneAsset[]; music: SceneAsset | null };
   problems: string[]; fresh: boolean; approved: boolean;
+  low_res?: Record<string, string>; // scene id → "width×height" of pictures that will look soft
+  people?: Record<string, string>; // scene id → why a person counts as in the foreground
 }
 
 export interface Caption { index: number; start: number; end: number; text: string }
@@ -113,6 +115,13 @@ export interface ApprovalResult { approved: boolean; hash: string; task: Task | 
 export const LANGUAGES: Record<string, string> = {
   en: 'English', it: 'Italian', es: 'Spanish', fr: 'French', de: 'German',
   pt: 'Portuguese', none: 'No subtitles',
+};
+
+/** Video looks (same list as the server, compliance.LOOKS): each video gets a different one. */
+export const LOOKS: Record<string, string> = {
+  punchy: 'Punchy (whip and zoom, yellow words)', clean: 'Clean (slide and fade, cyan words)',
+  bold: 'Bold (zoom and whip, green CAPITALS)', calm: 'Calm documentary (fades, amber words)',
+  pop: 'Pop (slide and whip, pink CAPITALS)',
 };
 
 /** Kokoro voices (same list as the server). */
@@ -163,7 +172,7 @@ export class Api {
   job(id: string) { return this.p(this.http.get<JobDetail>(`/api/jobs/${id}`)); }
   run(id: string, stage: string) { return this.p(this.http.post<Task>(`/api/jobs/${id}/run/${stage}`, {})); }
   task(taskId: string) { return this.p(this.http.get<Task>(`/api/tasks/${taskId}`)); }
-  setOptions(id: string, body: { subtitles?: string; voice?: string }) {
+  setOptions(id: string, body: { subtitles?: string; voice?: string; look?: string }) {
     return this.p(this.http.put<{ options: { subtitles: string; voice: string } }>(`/api/jobs/${id}/options`, body));
   }
 
@@ -205,7 +214,8 @@ export class Api {
 
   // publish
   exportFiles(id: string) {
-    return this.p(this.http.get<{ files: { name: string; bytes: number }[]; texts: Record<string, string>; folder: string }>(`/api/jobs/${id}/export`));
+    return this.p(this.http.get<{ files: { name: string; bytes: number }[]; texts: Record<string, string>; folder: string;
+      ai_labels?: Record<string, { label: string; why: string[]; how: string }> }>(`/api/jobs/${id}/export`));
   }
   exportUrl(id: string, name: string) { return `/api/jobs/${id}/export/${encodeURIComponent(name)}`; }
   fileUrl(id: string, name: string, bust = '') {

@@ -186,9 +186,11 @@ def test_export_package_contents(pipeline, short_script, research_file, tone_tts
     names = sorted(f.name for f in out.iterdir())
     assert names == sorted([f"{j}.mp4", f"{j}-cover.png", f"{j}.en.srt", "youtube.txt",
                             "tiktok.txt", "instagram.txt", "sources.json", "metadata.json",
-                            "review.json"])
+                            "review.json", "AI-LABELS.txt"])
     yt = (out / "youtube.txt").read_text()
-    assert "TITLE: Test Video Title" in yt and "synthetic" in yt
+    # synthetic narration, real/generated pictures only: AI label recommended, not required
+    assert "TITLE: Test Video Title" in yt and "AI label: RECOMMENDED" in yt
+    assert "synthetic" in (out / "AI-LABELS.txt").read_text()
     meta = json.loads((out / "metadata.json").read_text())
     assert meta["validation"]["ok"] and meta["render"]["encoder"] == "libx264"
     assert {s["stage"] for s in meta["stages"]} >= {"voice", "assets", "subtitles", "render"}

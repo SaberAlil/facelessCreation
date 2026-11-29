@@ -28,6 +28,7 @@ RUN apt-get update \
       ffmpeg espeak-ng libsndfile1 sqlite3 \
       git openssh-client curl ca-certificates jq less procps sudo \
       build-essential pkg-config \
+      libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libxcomposite1 libxdamage1 \
  && rm -rf /var/lib/apt/lists/*
 
 # Node.js 22 + npm from the official Node image

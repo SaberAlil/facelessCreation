@@ -29,6 +29,7 @@ from ..util import FacelessError, ProviderUnavailable, atomic_write_bytes
 log = logging.getLogger("faceless")
 
 NEGATIVE = ("text, letters, watermark, logo, signature, brand name, celebrity, "
+            "portrait, close-up of a face, person in the foreground, selfie, "
             "cartoon, illustration, painting, drawing, 3d render, anime, oversaturated, "
             "deformed, distorted face, bad anatomy, extra fingers, extra limbs, duplicate, "
             "cropped, out of frame, blurry, lowres, jpeg artifacts, nsfw")
@@ -149,7 +150,9 @@ class ComfyUIProvider:
                     log.warning("%s; retrying once with reduced settings", e)
                     self.free()
                     retried = True
-                    w, h, steps = 448, 672, self.cfg.reduced_steps
+                    # three quarters of the size (multiples of 64), fewer steps
+                    w, h = (max(64, int(x * 0.75) // 64 * 64) for x in (w, h))
+                    steps = self.cfg.reduced_steps
                     pid, outputs = self._run(self._workflow(prompt, seed, w, h, steps))
                 self._download(outputs, out_png)
             finally:

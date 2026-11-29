@@ -11,6 +11,7 @@ Security model (single local user, no accounts):
 
 from __future__ import annotations
 
+import json
 import logging
 import queue
 import threading
@@ -26,6 +27,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from . import __version__
+from . import assets as assets_mod
 from .config import Settings, get_settings
 from .jobs import Studio
 from .pipeline import Pipeline
@@ -148,9 +150,15 @@ class Approval(BaseModel):
     continue_after: bool = True  # run the following automatic steps straight away
 
 
+def _looks() -> dict[str, str]:
+    from .compliance import LOOKS
+    return {k: v["label"] for k, v in LOOKS.items()}
+
+
 class OptionsBody(BaseModel):
     subtitles: str | None = None
     voice: str | None = None
+    look: str | None = None
 
 
 class PictureAction(BaseModel):
@@ -372,14 +380,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def get_options(job_id: str = Depends(job)) -> dict:
         from .pipeline import LANGUAGES
         from .providers.tts import VOICES
-        return {"options": pl.job_options(job_id), "languages": LANGUAGES, "voices": VOICES}
+        return {"options": pl.job_options(job_id), "languages": LANGUAGES, "voices": VOICES,
+                "looks": _looks()}
 
     @app.put("/api/jobs/{job_id}/options")
     def put_options(body: OptionsBody, job_id: str = Depends(job)) -> dict:
         from .pipeline import LANGUAGES
         from .providers.tts import VOICES
-        return {"options": pl.set_job_options(job_id, body.subtitles, body.voice),
-                "languages": LANGUAGES, "voices": VOICES}
+        return {"options": pl.set_job_options(job_id, body.subtitles, body.voice, body.look),
+                "languages": LANGUAGES, "voices": VOICES, "looks": _looks()}
 
     # ---------------------------------------------------------- settings
     @app.get("/api/settings")
@@ -558,8 +567,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Approving in the dashboard confirms the licences shown, so "unreviewed" is not a
         # blocking problem here; missing pictures and unusable licences are.
         problems = [x for x in rv["problems"] if not x.endswith("rights unreviewed")]
+        # Pictures that will look soft (enlarged a lot to fill the frame): a warning only
+        paths = pl.paths(job_id)
+        low_res, people = {}, {}
+        for a in rv["manifest"].scenes:
+            if a.kind == "image":
+                f = assets_mod.asset_file(paths, a)
+                wh = assets_mod.low_resolution(f, pl.s.render.max_upscale * 1.15)
+                if wh:
+                    low_res[a.scene_id] = f"{wh[0]}×{wh[1]}"
+                why = assets_mod.person_in_foreground(pl.s, f)
+                if why:
+                    people[a.scene_id] = why
         return {"manifest": rv["manifest"].model_dump(mode="json"),
-                "problems": problems, "fresh": rv["fresh"], "approved": rv["approved"]}
+                "problems": problems, "fresh": rv["fresh"], "approved": rv["approved"],
+                "low_res": low_res, "people": people}
 
 
     @app.post("/api/jobs/{job_id}/assets/rights")
@@ -651,8 +673,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         files = sorted(f for f in d.iterdir() if f.is_file()) if d.is_dir() else []
         texts = {f.stem: f.read_text(encoding="utf-8") for f in files
                  if f.name in ("youtube.txt", "tiktok.txt", "instagram.txt")}
+        meta = d / "metadata.json"
+        labels = json.loads(meta.read_text(encoding="utf-8")).get("ai_labels", {}) \
+            if meta.is_file() else {}
         return {"files": [{"name": f.name, "bytes": f.stat().st_size} for f in files],
-                "texts": texts, "folder": str(d)}
+                "texts": texts, "folder": str(d), "ai_labels": labels}
 
     @app.get("/api/jobs/{job_id}/export/{name}")
     def export_file(name: str, job_id: str = Depends(job)) -> FileResponse:

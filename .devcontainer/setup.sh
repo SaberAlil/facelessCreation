@@ -38,6 +38,11 @@ else
   echo "    frontend/package.json not found yet - skipped"
 fi
 
+echo "==> Video renderer (Remotion + its headless Chrome, ~600 MB)"
+if [ -f video/package.json ]; then
+  (cd video && npm ci && npx remotion browser ensure)
+fi
+
 echo "==> Local data folders (git-ignored)"
 mkdir -p data/generated data/tmp data/db
 

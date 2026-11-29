@@ -79,7 +79,7 @@ export class SettingsPage {
 
   sourceNames(order: string[]) {
     const names: Record<string, string> = { library: 'your uploads', commons: 'real photos (Wikimedia Commons)',
-      openverse: 'real photos (Openverse)',
+      openverse: 'real photos (Openverse)', sources: 'photos from your Wikipedia sources',
       comfyui: 'AI images', pexels: 'Pexels stock', graphics: 'graphics' };
     return order.map((o) => names[o] ?? o).join(' → ');
   }

@@ -6,19 +6,22 @@ A web application that allow users to create faceless videos
 A local pipeline that turns a topic from your content calendar into an original, narrated
 1080x1920 documentary short (45–90 s) for YouTube Shorts, TikTok and Instagram Reels.
 Research from your calendar's sources, script by Qwen3 (Ollama), Kokoro narration (9
-voices to choose from), **real photos from Wikimedia Commons and Openverse** (AI images from
+voices to choose from), **real photos from your Wikipedia sources, Wikimedia Commons and
+Openverse** (AI images from
 Stable Diffusion or your own uploads when no photo fits), a cut every ~3 seconds,
-Shorts-style word-by-word captions in the language you choose (English by default), FFmpeg
-rendering.
+Shorts-style word-by-word captions in the language you choose (English by default), smooth
+motion and transitions rendered with Remotion (FFmpeg as fallback).
 No paid APIs. **You approve three things with one click each**: the script, the pictures,
 the video. Nothing is approved or published automatically.
 
 ### Dashboard (easiest)
 
 ```bash
-cd backend  && uvicorn faceless_studio.api:app --host 127.0.0.1 --port 8000   # terminal 1
-cd frontend && npx ng serve --port 4200                                       # terminal 2
+make run      # backend (port 8000) + dashboard (port 4200) in one terminal; Ctrl+C stops both
 ```
+
+First time only, in an existing container: `cd video && npm ci && npx remotion browser ensure`
+(the video renderer; new containers do this in `setup.sh`).
 
 Open http://localhost:4200 → **Home** (or **Calendar**) → **Make video**. The video page
 guides you through four steps: **Script → Pictures → Video → Publish**. Each approval
@@ -72,7 +75,7 @@ Full step-by-step guide, including a seven-day batch and every review action:
 | `review-script JOB`, `approve-script JOB [--acknowledge-flags] [--yes]` | Show flags; approve (records hashes) |
 | `voice JOB [--provider kokoro\|espeak] [--narration FILE]` | Narration + real per-scene timing (espeak = demo only) |
 | `library add FILE --license L --commercial-use … `, `library add-manifest`, `list`, `remove` | Your licensed media with provenance |
-| `assets JOB [--pexels] [--ai-images] [--rebuild]` | Visual per scene: library match → Pexels → ComfyUI → original graphic |
+| `assets JOB [--pexels] [--ai-images] [--rebuild]` | Visual per scene: your uploads → photos in your Wikipedia sources → Commons → Openverse → AI image |
 | `assets JOB --scene S --use LIB_ID \| --procedural [--overlay T]`, `assets JOB --music LIB_ID\|none` | Manual replacement / music |
 | `review-assets JOB [--confirm IDS\|--confirm-all] [--reject IDS] [--approve]` | Rights review and approval |
 | `subtitles JOB [--model base.en] [--approximate] [--import FILE.srt] [--mark-reviewed]` | Whisper timing on the script text; corrections; review |
@@ -107,6 +110,7 @@ non-local Host header. Long stages run one at a time in a single server-side wor
 | Path | Content |
 |---|---|
 | `backend/` | Python package `faceless_studio` (CLI, pipeline, API) and tests |
+| `video/` | Remotion project that draws the video (motion, transitions, captions) |
 | `frontend/` | Angular dashboard |
 | `config/default.yaml` | All settings; override in `config/local.yaml` (git-ignored) |
 | `content/` | Calendars, research and scripts you write (`content/samples/` has examples) |

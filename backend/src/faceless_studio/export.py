@@ -6,18 +6,14 @@ import csv
 import shutil
 from pathlib import Path
 
+from . import compliance
 from .config import Settings
 from .jobs import JobPaths
 from .schemas import AssetManifest, JobInput, Research, Script, VoiceTiming
 from .util import atomic_write_text, sha256_file, utcnow, write_json
 
 DISCLOSURE = (
-    "Disclosure reminder (delete before posting once handled):\n"
-    "- The narration voice is synthetic (Kokoro text-to-speech). Check each platform's "
-    "current rules on labelling AI-generated or altered content and use its disclosure "
-    "setting where required (e.g. YouTube 'altered or synthetic content', TikTok "
-    "'AI-generated content' label, Instagram 'AI info').\n"
-    "- If any visual is AI-generated and realistic, label it.\n"
+    "Before posting (delete this part):\n"
     "- Add #ad / paid-partnership disclosure if this post contains affiliate links or "
     "sponsorship.\n"
 )
@@ -37,16 +33,19 @@ def _credits(manifest: AssetManifest) -> list[str]:
 
 
 def _platform_text(title: str, body: str, tags: list[str], credits: list[str],
-                   ai_scenes: list[str] | None = None) -> str:
+                   label: dict | None = None, disclaimers: list[str] | None = None) -> str:
     parts = [title.strip(), "", body.strip()]
+    if disclaimers:
+        parts += ["", " ".join(disclaimers)]
     if credits:
         parts += ["", "Credits: " + "; ".join(credits)]
     if tags:
         parts += ["", " ".join(tags)]
-    parts += ["", "---", DISCLOSURE]
-    if ai_scenes:
-        parts.append(f"- THIS VIDEO CONTAINS AI-GENERATED IMAGES (scenes {', '.join(ai_scenes)}). "
-                     "Use the platform's AI-content label if they look realistic.")
+    parts += ["", "---", DISCLOSURE.rstrip("\n")]
+    if label:
+        parts.append(f"- AI label: {label['label'].upper()} ({'; '.join(label['why'])})")
+        if label["label"] != "not needed":
+            parts.append(f"  {label['how']}")
     return "\n".join(p for p in parts if p is not None).strip() + "\n"
 
 
@@ -71,14 +70,19 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
     p = script.platform
     tags = list(dict.fromkeys(p.hashtags + s.channel.default_hashtags))[:12]
     credits = _credits(manifest)
-    ai = [a.scene_id for a in manifest.scenes if a.ai_generated]
+    labels = compliance.ai_labels(manifest, synthetic_voice=timing.provider != "user")
+    disclaimers = [compliance.DISCLAIMERS[a]
+                   for a in compliance.sensitive_topics(script.title, script.narration)]
     yt_title = p.youtube_title or script.title
     atomic_write_text(tmp / "youtube.txt", _platform_text(
-        f"TITLE: {yt_title[:100]}", p.youtube_description or script.hook, tags[:5], credits, ai))
+        f"TITLE: {yt_title[:100]}", p.youtube_description or script.hook, tags[:5], credits,
+        labels["youtube"], disclaimers))
     atomic_write_text(tmp / "tiktok.txt", _platform_text(
-        "", p.tiktok_caption or script.hook, tags, credits, ai))
+        "", p.tiktok_caption or script.hook, tags, credits, labels["tiktok"], disclaimers))
     atomic_write_text(tmp / "instagram.txt", _platform_text(
-        "", p.instagram_caption or script.hook, tags, credits, ai))
+        "", p.instagram_caption or script.hook, tags, credits, labels["instagram"],
+        disclaimers))
+    atomic_write_text(tmp / "AI-LABELS.txt", compliance.labels_text(labels))
 
     sources = {
         "research_sources": [x.model_dump(mode="json", exclude={"excerpt"})
@@ -109,6 +113,7 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
                                           "peak_vram_used_mib", "fallbacks")}
                    for r in stage_runs],
         "script_provider": script.provider,
+        "ai_labels": labels, "disclaimers": disclaimers,
     }
     write_json(tmp / "metadata.json", metadata)
     write_json(tmp / "review.json", {"approvals": approvals, "exported": utcnow(),

@@ -10,7 +10,7 @@ import { Api, AssetsView, SceneAsset, Script, Step, Task, errorText } from '../.
         : 'Finding a picture for each scene…' }}</p></div>
     } @else {
       <p class="muted">One picture per scene, shown for as long as that part is spoken. Real photos come from
-        Wikimedia Commons and Openverse; if a picture does not fit, replace it.</p>
+        your Wikipedia sources, Wikimedia Commons and Openverse; if a picture does not fit, replace it.</p>
       <div class="grid">
         @for (a of v()!.manifest.scenes; track a.scene_id; let i = $index) {
           <div class="card pic" [class.missing]="a.kind === 'missing'">
@@ -22,6 +22,12 @@ import { Api, AssetsView, SceneAsset, Script, Step, Task, errorText } from '../.
               <img class="img" [src]="api.fileUrl(jobId(), 'scene-' + a.scene_id, a.library_id ?? '' + version())" alt="Scene {{ i + 1 }}" />
             }
             <div class="small"><b>Scene {{ i + 1 }}</b> · {{ sourceName(a) }}</div>
+            @if (v()!.people?.[a.scene_id]; as why) {
+              <div class="small warn">⚠ A person is in the foreground ({{ why }}). Replace it unless you have their consent.</div>
+            }
+            @if (v()!.low_res?.[a.scene_id]; as size) {
+              <div class="small warn">⚠ Small picture ({{ size }}): it will look blurry. Try another photo or upload a bigger one.</div>
+            }
             <div class="small muted text">{{ sceneText(a.scene_id) }}</div>
             @if (a.kind !== 'missing') {
               <div class="small muted credit">

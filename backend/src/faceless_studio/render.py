@@ -21,6 +21,7 @@ from .jobs import JobPaths
 from .resources import ResourceUnavailable, check_vram, gpu_lock
 from .schemas import AssetManifest, SceneAsset, Script, VoiceTiming
 from .util import (
+    ProviderUnavailable,
     ToolFailed,
     hash_obj,
     run,
@@ -289,8 +290,12 @@ def _write_concat(files: list[Path], out: Path) -> None:
 def render_job(s: Settings, paths: JobPaths, script: Script, timing: VoiceTiming,
                manifest: AssetManifest, ass: Path | None, preview: bool = False,
                dry_run: bool = False, force_encoder: str | None = None,
-               progress=None) -> dict:
-    """Render the job. Returns details (encoder, fallbacks, outputs, commands)."""
+               progress=None, captions: list[dict] | None = None,
+               look: dict | None = None) -> dict:
+    """Render the job. Returns details (engine, encoder, fallbacks, outputs, commands).
+
+    ``captions``: caption events for Remotion (remotion.caption_events); the FFmpeg
+    renderer burns ``ass`` instead."""
     media.require_ffmpeg()
     missing = [a.scene_id for a in manifest.scenes if a.kind == "missing"]
     if missing:
@@ -300,6 +305,14 @@ def render_job(s: Settings, paths: JobPaths, script: Script, timing: VoiceTiming
         raise ToolFailed("asset manifest and narration timing list different scenes; "
                          "re-run 'faceless assets' and 'faceless voice'")
     fallbacks: list[str] = []
+    if s.render.engine == "remotion" and not dry_run and not force_encoder:
+        try:
+            return _render_remotion(s, paths, script, timing, manifest,
+                                    captions if ass is not None else [], preview, progress,
+                                    look)
+        except (ProviderUnavailable, ToolFailed) as e:
+            log.warning("Remotion render failed (%s); using the FFmpeg renderer", str(e)[:300])
+            fallbacks.append(f"FFmpeg renderer, because Remotion failed: {str(e)[:300]}")
     if force_encoder:
         encoder = force_encoder
         reason = "forced"
@@ -313,15 +326,93 @@ def render_job(s: Settings, paths: JobPaths, script: Script, timing: VoiceTiming
             fallbacks.append(f"libx264: {e}")
             encoder = "libx264"
     try:
-        return _render(s, paths, timing, manifest, ass, preview, dry_run, encoder, reason,
-                       fallbacks, script, progress)
+        details = _render(s, paths, timing, manifest, ass, preview, dry_run, encoder, reason,
+                          fallbacks, script, progress)
     except ToolFailed as e:
         if encoder != "h264_nvenc":
             raise
         log.warning("NVENC render failed (%s); retrying with libx264", str(e)[:200])
         fallbacks.append(f"libx264 after NVENC failure: {str(e)[:300]}")
-        return _render(s, paths, timing, manifest, ass, preview, dry_run, "libx264",
-                       "fallback after NVENC runtime failure", fallbacks, script, progress)
+        details = _render(s, paths, timing, manifest, ass, preview, dry_run, "libx264",
+                          "fallback after NVENC runtime failure", fallbacks, script, progress)
+    details["engine"] = "ffmpeg"
+    return details
+
+
+def _render_remotion(s: Settings, paths: JobPaths, script: Script, timing: VoiceTiming,
+                     manifest: AssetManifest, captions: list[dict] | None, preview: bool,
+                     progress=None, look: dict | None = None) -> dict:
+    """Pictures, motion, transitions and captions drawn by Remotion (see remotion.py);
+    audio mixed and normalised here, then added without re-encoding the picture track."""
+    from . import remotion
+    ok, why = remotion.available(s)
+    if not ok:
+        raise ProviderUnavailable(f"Remotion unavailable: {why}")
+    r = s.render
+    frames, total = frame_plan(timing, r.fps)
+    duration = total / r.fps
+    kind = "preview" if preview else "final"
+    work = paths.render_dir / f"work-remotion-{kind}"
+    public = work / "public"
+    shutil.rmtree(work, ignore_errors=True)
+    (public / "media").mkdir(parents=True)
+    prep_dir = paths.render_dir / "scenes" / "remotion"
+    prep_dir.mkdir(parents=True, exist_ok=True)
+    out = paths.preview if preview else paths.final
+    scenes, shot_plans, video_frames, keep = [], [], [], set()
+    for i, (asset, n) in enumerate(zip(manifest.scenes, frames, strict=True)):
+        if progress:
+            progress("Preparing pictures", i, len(frames))
+        src = asset_file(paths, asset)
+        if asset.kind == "video":
+            w, h, dur = media.media_dims(src)
+            name = f"{asset.scene_id}-{asset.sha256[:12]}{src.suffix.lower()}"
+            shutil.copyfile(src, public / "media" / name)
+            video_frames.append(round((dur or 0) * r.fps))
+        else:
+            name = f"{asset.scene_id}-{asset.sha256[:12]}.jpg"
+            w, h = remotion.prepare_picture(src, prep_dir / name, r.width, r.height,
+                                            log_file=paths.render_log)
+            keep.add(name)
+            shutil.copyfile(prep_dir / name, public / "media" / name)
+            video_frames.append(0)
+        scenes.append((asset, f"media/{name}", int(w or r.width), int(h or r.height), i))
+        shot_plans.append(shot_plan(asset, n, r.fps, r.punch_in_min_s))
+    plan = remotion.build_plan(s, scenes, frames, total, captions or [], shot_plans,
+                               video_frames, look)
+    video = work / "video.mp4"
+    took = remotion.render_video(s, plan, public, video, preview, paths.render_log, progress)
+    if progress:
+        progress("Mixing audio", 1, 1)
+    mix, mix_norm = work / "mix.wav", work / "mix.norm.wav"
+    music = asset_file(paths, manifest.music) if manifest.music else None
+    run(audio_mix_cmd(paths.narration, music, duration, s, mix), timeout=600,
+        log_file=paths.render_log)
+    loud = media.normalize_audio(mix, mix_norm, r.loudness_lufs, r.true_peak_db,
+                                 r.audio_rate, channels=2, log_file=paths.render_log)
+    run(remotion.mux_cmd(video, mix_norm, duration, s, tmp_path_for(out)), timeout=600,
+        log_file=paths.render_log)
+    tmp_path_for(out).replace(out)
+    W, H = (r.preview_width, r.preview_height) if preview else (r.width, r.height)
+    cover = paths.render_dir / ("cover.preview.png" if preview else "cover.png")
+    first = manifest.scenes[0]
+    try:
+        run(cover_cmd(asset_file(paths, first), first.kind == "video", script.title, work, s,
+                      tmp_path_for(cover), W, H), timeout=60, log_file=paths.render_log)
+        tmp_path_for(cover).replace(cover)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    for old in prep_dir.glob("*.jpg"):
+        if old.name not in keep:
+            old.unlink(missing_ok=True)
+    return {"engine": "remotion", "encoder": "libx264 (Remotion)",
+            "encoder_reason": f"Remotion, crf {r.remotion_crf}", "fallbacks": [],
+            "output": str(out), "cover": str(cover), "width": W, "height": H, "fps": r.fps,
+            "frames": frames, "total_frames": total, "duration_s": duration,
+            "render_s": round(took, 1), "loudness": loud, "preview": preview,
+            "look": (look or {}).get("name", ""),
+            "transitions": [sc["transition"] for sc in plan["scenes"]],
+            "shots": sum(len(sc["shots"]) for sc in plan["scenes"])}
 
 
 def _render(s: Settings, paths: JobPaths, timing: VoiceTiming, manifest: AssetManifest,

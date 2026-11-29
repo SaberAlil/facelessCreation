@@ -172,7 +172,7 @@ def test_overlay_drawn_on_media_not_on_graphics(pipeline, short_script, research
     from faceless_studio import library
     pl = small_limits(pipeline)
     img = tmp_path / "photo.png"
-    run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=720x1280",
+    run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1080x1920",
          "-frames:v", "1", str(img)], timeout=30)
     library.add_asset(pl.studio.db, pl.s.library_dir, img, license="own work",
                       commercial_use=True, tags=["calculator"])

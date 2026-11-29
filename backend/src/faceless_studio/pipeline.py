@@ -88,14 +88,41 @@ class Pipeline:
     def job_options(self, job_id: str) -> dict:
         f = self.paths(job_id).root / "options.json"
         opts = read_json(f) if f.is_file() else {}
+        if "look" not in opts and self.paths(job_id).root.is_dir():
+            # chosen once per video, different from the previous videos (variety)
+            from . import compliance
+            recent = [self._stored_options(j["id"]) for j in self.studio.list_jobs()
+                      if j["id"] != job_id][-8:]
+            opts["look"] = compliance.pick_look([o.get("look", "") for o in recent]) \
+                if self.s.channel.vary_looks else "punchy"
+            if self.s.channel.rotate_voices and "voice" not in opts:
+                opts["voice"] = compliance.pick_voice(
+                    [o.get("voice", "") for o in recent], self.s.channel.rotate_voices,
+                    self.s.tts.voice)
+            write_json(f, opts)
         opts.setdefault("subtitles", self.s.subtitles.burn_language)
         opts.setdefault("voice", self.s.tts.voice)
         return opts
 
+    def _stored_options(self, job_id: str) -> dict:
+        f = self.paths(job_id).root / "options.json"
+        return read_json(f) if f.is_file() else {}
+
+    def look(self, job_id: str) -> dict:
+        from . import compliance
+        name = self.job_options(job_id).get("look", "punchy")
+        return {"name": name, **compliance.LOOKS.get(name, compliance.LOOKS["punchy"])}
+
     def set_job_options(self, job_id: str, subtitles: str | None = None,
-                        voice: str | None = None) -> dict:
+                        voice: str | None = None, look: str | None = None) -> dict:
+        from . import compliance
         from .providers.tts import VOICES
         opts = self.job_options(job_id)
+        if look is not None:
+            if look not in compliance.LOOKS:
+                raise FacelessError(f"unknown look {look!r}; choose one of "
+                                    f"{', '.join(compliance.LOOKS)}")
+            opts["look"] = look
         if voice is not None:
             if voice not in VOICES:
                 raise FacelessError(f"unknown voice {voice!r}; choose one of "
@@ -208,6 +235,7 @@ class Pipeline:
             return None
         return hash_obj({"voice": voice_h, "assets": assets_h, "script": self.script_hash(job_id),
                          "subs": self.subtitles_output_hash(job_id), "preview": preview,
+                         "look": self.look(job_id),
                          "render": self._render_settings(), "font": str(self.s.font_file()),
                          "title": sc.title})
 
@@ -698,6 +726,17 @@ class Pipeline:
         subtitles.write_tracks(track, p.srt, p.ass, self.s.subtitles, self.s.render.width,
                                self.s.render.height, keywords, words)
 
+    def _caption_events(self, job_id: str, track: CaptionTrack | None) -> list[dict]:
+        """Caption words with their frames, for the Remotion renderer."""
+        from . import remotion
+        if track is None or not track.burn:
+            return []
+        p = self.paths(job_id)
+        words = [Word(**w) for w in read_json(p.words)] \
+            if p.words.is_file() and track.language == "en" else None
+        return remotion.caption_events(track.captions, words, self.s.render.fps,
+                                       highlight=self.s.subtitles.style == "words")
+
     def import_captions(self, job_id: str, srt_file: Path) -> CaptionTrack:
         if not self.stage_fresh(job_id, "voice"):
             raise GateError("narration is missing or stale", hint=f"faceless voice {job_id}")
@@ -768,7 +807,9 @@ class Pipeline:
             with file_lock(self.s.locks_dir, "render", f"render:{job_id}",
                            self.s.resources.gpu_lock_timeout_s):
                 details = render.render_job(self.s, p, sc, vt, m, ass, preview,
-                                            force_encoder=encoder, progress=self._progress)
+                                            force_encoder=encoder, progress=self._progress,
+                                            captions=self._caption_events(job_id, tr),
+                                            look=self.look(job_id))
             metrics.device = "nvenc" if details["encoder"] == "h264_nvenc" else "cpu"
             metrics.fallbacks += details.get("fallbacks", [])
             out = p.preview if preview else p.final

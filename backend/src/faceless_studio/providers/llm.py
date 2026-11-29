@@ -214,8 +214,12 @@ def research_block(research: Research) -> str:
 
 def build_messages(topic: str, research: Research, channel: str, wmin: int, wmax: int
                    ) -> list[dict[str, str]]:
+    from ..compliance import prompt_note
     system = EDITORIAL_BRIEF.format(channel=channel, wmin=wmin, wmax=wmax) + "\n" + \
         PROSE_RULES.format(wmin=wmin, wmax=wmax)
+    note = prompt_note(topic)
+    if note:
+        system += "\n" + note
     return [{"role": "system", "content": system},
             {"role": "user", "content": f"Topic: {topic}\n\n{research_block(research)}"}]
 

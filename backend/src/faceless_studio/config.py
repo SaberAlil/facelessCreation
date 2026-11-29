@@ -31,6 +31,11 @@ class ChannelConfig(_Section):
     name: str = "The Hidden Logic"
     language: str = "en"
     default_hashtags: list[str] = Field(default_factory=lambda: ["#TheHiddenLogic", "#economics"])
+    # Variety between videos (YouTube does not monetize "mass-produced, repetitive" content):
+    # each new video gets a different look (transitions, caption colour); see compliance.py
+    vary_looks: bool = True
+    # Narrator voices to rotate between new videos (empty = always tts.voice)
+    rotate_voices: list[str] = Field(default_factory=list)
 
 
 class ScriptConfig(_Section):
@@ -104,15 +109,27 @@ class SubtitleConfig(_Section):
 
 
 class RenderConfig(_Section):
+    # "remotion": smooth motion, transitions and animated captions (video/ project);
+    # "ffmpeg": the original renderer. If Remotion cannot run, FFmpeg is used and the
+    # reason is recorded in the render details.
+    engine: Literal["remotion", "ffmpeg"] = "remotion"
+    transitions: list[Literal["none", "fade", "slide", "zoom", "whip"]] = Field(
+        default_factory=lambda: ["whip", "zoom", "slide", "fade"])  # cycled between scenes
+    transition_s: float = 0.33
+    remotion_crf: int = 17
+    remotion_concurrency: int = 4  # Chrome tabs rendering in parallel (RAM ~0.5 GB each)
+    # Pictures are never enlarged more than this (zoom depth adapts; photo search skips
+    # smaller pictures)
+    max_upscale: float = 1.3
     width: int = 1080
     height: int = 1920
     fps: int = 30
     preview_width: int = 540
     preview_height: int = 960
     encoder: Literal["auto", "h264_nvenc", "libx264"] = "auto"
-    x264_crf: int = 20
+    x264_crf: int = 18
     x264_preset: str = "medium"
-    nvenc_cq: int = 21
+    nvenc_cq: int = 19
     nvenc_preset: str = "p5"
     audio_bitrate: str = "192k"
     audio_rate: int = 48000
@@ -154,13 +171,20 @@ class ResearchConfig(_Section):
 class VisualsConfig(_Section):
     # Where scene pictures come from, in order. No generated graphics: if every source
     # fails for a scene, the assets step stops and asks you to pick or upload a photo.
-    order: list[str] = Field(default_factory=lambda: ["library", "commons", "openverse",
-                                                      "comfyui"])
+    # "sources" = free photos shown in the job's Wikipedia source articles.
+    order: list[str] = Field(default_factory=lambda: ["library", "sources", "commons",
+                                                      "openverse", "comfyui"])
     commons_licenses: list[str] = Field(default_factory=lambda: [
         "public domain", "pd", "cc0", "cc by 1.0", "cc by 2.0", "cc by 2.5", "cc by 3.0",
         "cc by 4.0", "cc-by-1.0", "cc-by-2.0", "cc-by-2.5", "cc-by-3.0", "cc-by-4.0"])
-    commons_min_width: int = 900
+    commons_min_width: int = 1200  # sharp at 1080x1920 after the close-up zoom
     commons_candidates: int = 12
+    # No recognisable people in the foreground: pictures where a face would be at least this
+    # many pixels tall in the video (at the deepest close-up) are skipped (0 = off)
+    max_face_px: int = 110
+    # ...and pictures where a person (any view: profile, masked, from behind) would fill at
+    # least this share of the screen height in the close-up (0 = off)
+    max_person_frac: float = 0.5
 
 
 class StockConfig(_Section):
@@ -174,19 +198,21 @@ class ComfyConfig(_Section):
     enabled: bool = True
     use_by_default: bool = True  # every scene gets an AI image unless a library clip matches
     host: str = "http://comfyui:8188"  # compose service name, seen from the dev container
-    workflow: str = "config/comfyui/sd15_portrait.json"
-    checkpoint: str = "v1-5-pruned-emaonly.safetensors"
-    checkpoint_license: str = "CreativeML OpenRAIL-M (stable-diffusion-v1-5)"
-    checkpoint_commercial_use: bool = True  # OpenRAIL-M allows commercial use of outputs
+    # SDXL base 1.0 (sd15_portrait.json + v1-5-pruned-emaonly.safetensors, 512x768, is the
+    # lighter alternative)
+    workflow: str = "config/comfyui/sdxl_portrait.json"
+    checkpoint: str = "sd_xl_base_1.0.safetensors"
+    checkpoint_license: str = "CreativeML Open RAIL++-M (stable-diffusion-xl-base-1.0)"
+    checkpoint_commercial_use: bool = True  # Open RAIL++-M allows commercial use of outputs
     style: str = ("professional documentary photograph, natural light, photorealistic, "
                   "35mm lens, sharp focus, highly detailed, depth of field")
-    width: int = 512
-    height: int = 768
-    steps: int = 28
-    reduced_steps: int = 16
-    cfg: float = 7.0
+    width: int = 768  # SDXL's native ~9:16 size
+    height: int = 1344
+    steps: int = 30
+    reduced_steps: int = 20
+    cfg: float = 6.0
     timeout_s: float = 300.0
-    estimated_vram_mib: int = 3500
+    estimated_vram_mib: int = 5200  # SDXL fp16 with ComfyUI's low-VRAM offloading
 
 
 class CacheConfig(_Section):

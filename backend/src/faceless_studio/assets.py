@@ -74,25 +74,116 @@ def commons_queries(sc, topic: str) -> list[str]:
     return list(dict.fromkeys(q.strip() for q in qs if q.strip()))
 
 
+def _scene_words(sc, topic: str) -> tuple[set[str], set[str]]:
+    """(scene-specific word stems, subject-name stems) used to rank photos for a scene."""
+    from .research import _stem, topic_terms
+    name = {_stem(w.lower()) for w in _proper_nouns(topic)}
+    scene = {_stem(w) for w in topic_terms(" ".join([*sc.search_terms, sc.visual]))} - name
+    return scene - _CAMERA_WORDS, name
+
+
+# Words in visual descriptions that describe the shot, not what is in the picture
+_CAMERA_WORDS = {"wide", "shot", "close", "closeup", "view", "showing", "show", "through",
+                 "one", "all", "full", "visible", "clear", "angle", "scene", "image",
+                 "photo", "picture", "background", "foreground", "detail", "slow", "slowly"}
+
+
+def photo_score(text: str, scene: set[str], name: set[str]) -> int:
+    """How well a photo's title + description fit a scene: scene words count double."""
+    import re
+
+    from .research import _stem
+    words = {_stem(w) for w in re.findall(r"[a-z0-9]+", text.lower())}
+    return 2 * len(scene & words) + len(name & words)
+
+
+def _ranked(photos: list, q: str, sc, topic: str) -> list:
+    """Hits that mention what was searched for, best scene match first (ties: search
+    order)."""
+    from .research import _stem, topic_terms
+    words = {_stem(w) for w in topic_terms(q)}
+    scene, name = _scene_words(sc, topic)
+    hits = [(photo_score(f"{ph.title} {ph.description}", scene, name), -i, ph)
+            for i, ph in enumerate(photos)
+            if not words or any(w in f"{ph.title} {ph.description}".lower() for w in words)]
+    return [ph for *_k, ph in sorted(hits, key=lambda h: (h[0], h[1]), reverse=True)]
+
+
+def low_resolution(path: Path, max_upscale: float) -> tuple[int, int] | None:
+    """(width, height) when a picture would be enlarged more than ``max_upscale`` times to
+    fill the vertical frame (it will look soft), else None."""
+    from . import media
+    from .providers.commons import sharp_enough
+    try:
+        w, h, _ = media.media_dims(path)
+    except Exception:  # noqa: BLE001 (unreadable file: reported elsewhere)
+        return None
+    if w and h and not sharp_enough(w, h, max_upscale):
+        return w, h
+    return None
+
+
+_FACE_CACHES: dict[Path, object] = {}
+
+
+def person_in_foreground(s: Settings, path: Path) -> str:
+    """Why the picture shows a person in the foreground ("" = it does not): a face big
+    enough to recognise (>= visuals.max_face_px video pixels at the deepest close-up) or a
+    person filling >= visuals.max_person_frac of the screen height (any view)."""
+    v = s.visuals
+    if not v.max_face_px and not v.max_person_frac:
+        return ""
+    from .faces import FaceCache
+    cache = _FACE_CACHES.setdefault(s.cache_dir, FaceCache(s.cache_dir))
+    models, sha = s.project_root / "models", sha256_file(path)
+    try:
+        if v.max_face_px:
+            px = cache.face_px(path, sha, models)  # type: ignore[attr-defined]
+            if px >= v.max_face_px:
+                return f"face {px} px tall"
+        if v.max_person_frac:
+            frac = cache.person_frac(path, sha, models)  # type: ignore[attr-defined]
+            if frac >= v.max_person_frac:
+                return f"person fills {frac:.0%} of the screen height"
+    except Exception as e:  # noqa: BLE001 (no model / unreadable: do not stop the search)
+        log.warning("person check failed for %s: %s", path.name, e)
+    return ""
+
+
+def _download_sharp(s: Settings, dest: Path, fetch) -> bool:
+    """Download (or reuse) a photo; False if the file is smaller than its listing said
+    (some sites serve a reduced copy) or shows a recognisable person in the foreground."""
+    if dest.is_file() and low_resolution(dest, s.render.max_upscale):
+        dest.unlink()  # cached at the old, smaller download size
+    if not dest.is_file():
+        fetch(dest)
+    if low_resolution(dest, s.render.max_upscale):
+        log.info("%s: downloaded copy is too small", dest.name)
+        dest.unlink(missing_ok=True)
+        return False
+    if person_in_foreground(s, dest):
+        log.info("%s: recognisable person in the foreground, skipped", dest.name)
+        dest.unlink(missing_ok=True)
+        return False
+    return True
+
+
 def _commons_pick(s: Settings, db: Database, sc, topic: str, used_titles: set[str],
                   tried: set[str]) -> tuple[LibraryAsset | None, str, list[str]]:
-    """First acceptable Commons photo for the scene; returns (asset, title, queries)."""
+    """Best-matching Commons photo for the scene; returns (asset, title, queries)."""
     from .providers import commons
-    from .research import _stem, topic_terms
     v = s.visuals
     queries = commons_queries(sc, topic)
     for q in queries:
-        words = {_stem(w) for w in topic_terms(q)}
-        for photo in commons.search(q, v.commons_licenses, v.commons_min_width,
-                                    v.commons_candidates, exclude=used_titles | tried):
-            hay = f"{photo.title} {photo.description}".lower()
-            if words and not any(w in hay for w in words):
-                continue  # search hit that does not mention what we asked for
+        found = commons.search(q, v.commons_licenses, v.commons_min_width,
+                               v.commons_candidates, exclude=used_titles | tried,
+                               max_upscale=s.render.max_upscale)
+        for photo in _ranked(found, q, sc, topic)[:3]:
             dest = s.cache_dir / "commons" / safe_filename(photo.title)[:100]
             if dest.suffix.lower() not in (".jpg", ".jpeg", ".png"):
                 dest = dest.with_suffix(".jpg")
-            if not dest.is_file():
-                commons.download(photo, dest)
+            if not _download_sharp(s, dest, lambda d, ph=photo: commons.download(ph, d)):
+                continue
             a = library.add_asset(
                 db, s.library_dir, dest, license=photo.license, license_url=photo.license_url,
                 commercial_use=True, source_url=photo.page_url, creator=photo.artist,
@@ -106,24 +197,20 @@ def _commons_pick(s: Settings, db: Database, sc, topic: str, used_titles: set[st
 
 def _openverse_pick(s: Settings, db: Database, sc, topic: str, used_titles: set[str],
                     tried: set[str]) -> tuple[LibraryAsset | None, str]:
-    """First acceptable Openverse photo for the scene; returns (asset, candidate key)."""
+    """Best-matching Openverse photo for the scene; returns (asset, candidate key)."""
     from .providers import openverse
-    from .research import _stem, topic_terms
     v = s.visuals
     for q in commons_queries(sc, topic)[:4]:
-        words = {_stem(w) for w in topic_terms(q)}
-        for photo in openverse.search(q, v.commons_min_width, v.commons_candidates,
-                                      exclude=used_titles | tried):
-            hay = f"{photo.title} {photo.description}".lower()
-            if words and not any(w in hay for w in words):
-                continue
+        found = openverse.search(q, v.commons_min_width, v.commons_candidates,
+                                 exclude=used_titles | tried, max_upscale=s.render.max_upscale)
+        for photo in _ranked(found, q, sc, topic)[:5]:
             dest = s.cache_dir / "openverse" / f"{safe_filename(photo.id)[:60]}.jpg"
-            if not dest.is_file():
-                try:
-                    openverse.download(photo, dest)
-                except FacelessError as e:
-                    log.info("openverse %s: %s", photo.id, e)
+            try:
+                if not _download_sharp(s, dest, lambda d, ph=photo: openverse.download(ph, d)):
                     continue
+            except FacelessError as e:
+                log.info("openverse %s: %s", photo.id, e)
+                continue
             a = library.add_asset(
                 db, s.library_dir, dest, license=photo.license, license_url=photo.license_url,
                 commercial_use=True, source_url=photo.page_url, creator=photo.artist,
@@ -133,6 +220,38 @@ def _openverse_pick(s: Settings, db: Database, sc, topic: str, used_titles: set[
                 move=True)
             return a, photo.key
     return None, ""
+
+
+def _source_pick(src: _Sources, sc, topic: str, used_titles: set[str], tried: set[str]
+                 ) -> tuple[LibraryAsset | None, str, str]:
+    """Best free photo from the job's Wikipedia sources that fits the scene; returns
+    (asset, Commons file title, article title)."""
+    from .providers import commons
+    s = src.s
+    scene, name = _scene_words(sc, topic)
+    # Only photos whose title/description share a word with the scene: the others still
+    # show the subject, but a photo search for the scene's own words fits it better.
+    best = max(((photo_score(f"{ph.title} {ph.description} {art}", scene, name), -i, ph, art)
+                for i, (ph, art) in enumerate(src.source_photos())
+                if ph.title not in used_titles | tried
+                and photo_score(f"{ph.title} {ph.description} {art}", scene, set())),
+               key=lambda h: (h[0], h[1]), default=None)
+    if best is None:
+        return None, "", ""
+    photo, article = best[2], best[3]
+    dest = s.cache_dir / "commons" / safe_filename(photo.title)[:100]
+    if dest.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+        dest = dest.with_suffix(".jpg")
+    if not _download_sharp(s, dest, lambda d: commons.download(photo, d)):
+        tried.add(photo.title)
+        return _source_pick(src, sc, topic, used_titles, tried)
+    a = library.add_asset(
+        src.db, s.library_dir, dest, license=photo.license, license_url=photo.license_url,
+        commercial_use=True, source_url=photo.page_url, creator=photo.artist,
+        attribution=commons.attribution(photo),
+        attribution_required=photo.attribution_required, provider="commons",
+        title=photo.title, tags=sorted(scene | name), notes=photo.description, move=True)
+    return a, photo.title, article
 
 
 def narration_sha(sc) -> str:
@@ -159,7 +278,34 @@ class _Sources:
         self._comfy = None
         self._comfy_checked = False
         self._pexels = None
+        self._source_photos: list | None = None
         self.errors: list[str] = []
+
+    def source_photos(self) -> list:
+        """(photo, article title) for every free photo in the job's Wikipedia sources,
+        read once per job."""
+        if self._source_photos is None:
+            from .providers import commons
+            self._source_photos = []
+            data = read_json(self.paths.research) if self.paths.research.is_file() else {}
+            seen: set[str] = set()
+            for source in (data or {}).get("sources", []):
+                url = str(source.get("url") or "")
+                if "wikipedia.org/wiki/" not in url:
+                    continue
+                article = str(source.get("title") or "").replace(" (Wikipedia)", "")
+                try:
+                    photos = commons.article_photos(url, self.s.visuals.commons_licenses,
+                                                    self.s.visuals.commons_min_width,
+                                                    self.s.render.max_upscale)
+                except FacelessError as e:
+                    self.errors.append(f"photos from {url}: {e}")
+                    continue
+                for ph in photos:
+                    if ph.title not in seen:
+                        seen.add(ph.title)
+                        self._source_photos.append((ph, article))
+        return self._source_photos
 
     def comfy(self):
         if not self._comfy_checked:
@@ -189,8 +335,11 @@ def pick_for_scene(src: _Sources, sc, index: int, script: Script, topic: str,
                    used_ids: set[str], used_titles: set[str], order: list[str] | None = None,
                    tried: set[str] | None = None, seed_offset: int = 0) -> SceneAsset:
     s, db, paths = src.s, src.db, src.paths
+    from .providers.commons import sharp_enough
     pool = [a for a in library.list_assets(db) if a.kind in ("video", "image")
-            and a.commercial_use and a.provider in ("local", "upload")]
+            and a.commercial_use and a.provider in ("local", "upload")
+            and (a.kind == "video" or not a.width or not a.height or
+                 sharp_enough(a.width, a.height, s.render.max_upscale))]
     tried = tried or set()
     for source in order or src.order:
         try:
@@ -198,9 +347,20 @@ def pick_for_scene(src: _Sources, sc, index: int, script: Script, topic: str,
                 ranked = sorted(((library.score(a, sc.search_terms, sc.visual), a)
                                  for a in pool if a.id not in used_ids),
                                 key=lambda t: -t[0])
-                if ranked and ranked[0][0] > 0:
-                    return _from_library(ranked[0][1], sc.id, s.library_dir,
-                                         f"your library: matched {ranked[0][0]} tag(s)", [])
+                for score, la in ranked[:5]:
+                    if score <= 0:
+                        break
+                    if la.kind == "image" and person_in_foreground(s, s.library_dir / la.path):
+                        continue
+                    return _from_library(la, sc.id, s.library_dir,
+                                         f"your library: matched {score} tag(s)", [])
+            elif source == "sources":
+                a, title, article = _source_pick(src, sc, topic, used_titles, tried)
+                if a is not None and a.id not in used_ids:
+                    used_titles.add(title)
+                    return _from_library(a, sc.id, s.library_dir,
+                                         f"photo from your source: {article or 'Wikipedia'}",
+                                         sorted(tried | {title}))
             elif source == "commons":
                 a, title, _q = _commons_pick(s, db, sc, topic, used_titles, tried)
                 if a is not None and a.id not in used_ids:
@@ -300,7 +460,8 @@ def scene_action(s: Settings, db: Database, paths: JobPaths, script: Script, sce
         new = _from_library(a, scene_id, s.library_dir, stamp, [])
         new.rights = RightsStatus.CONFIRMED
     elif action in ("photo", "ai"):
-        order = [o for o in s.visuals.order if o in ("commons", "openverse")] or ["commons"] \
+        order = [o for o in s.visuals.order if o in ("sources", "commons", "openverse")] \
+            or ["commons"] \
             if action == "photo" else ["comfyui"]
         attempts = sum(1 for _ in cur.candidates) if action == "photo" else \
             int(cur.reason.rsplit("#", 1)[-1]) + 1 if "#" in cur.reason else 1
@@ -344,8 +505,15 @@ def _ai_image(s: Settings, db: Database, comfy, paths: JobPaths, sc, topic: str 
     prompt = ", ".join(x for x in [sc.visual or topic, *sc.search_terms[:2],
                                    f"subject: {topic}" if topic else "", s.comfyui.style,
                                    "vertical composition, no text, no logos"] if x)
-    out = s.cache_dir / "comfyui" / f"{paths.root.name}-{sc.id}-{seed}.png"
-    res = comfy.generate(prompt, out, seed)
+    for attempt in range(3):
+        out = s.cache_dir / "comfyui" / f"{paths.root.name}-{sc.id}-{seed}.png"
+        res = comfy.generate(prompt, out, seed)
+        # no recognisable (even if invented) person in the foreground: try another seed
+        if attempt == 2 or not person_in_foreground(s, res.path):
+            break
+        log.info("%s: AI image shows a person in the foreground; new seed", sc.id)
+        res.path.unlink(missing_ok=True)
+        seed += 104729
     return library.add_asset(
         db, s.library_dir, res.path, move=True, provider="comfyui", ai_generated=True,
         license=f"AI-generated with {res.model} ({s.comfyui.checkpoint_license})",
