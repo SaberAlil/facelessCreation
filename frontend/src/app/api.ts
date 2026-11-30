@@ -43,7 +43,7 @@ export interface JobDetail {
   approvals: Record<string, boolean>;
   files: Record<string, boolean>;
   timing: { duration: number; provider: string; demo: boolean } | null;
-  options: { subtitles: string; voice: string; look?: string };
+  options: { subtitles: string; voice: string; look?: string; format?: string };
   steps: Step[];
   task: Task | null;
 }
@@ -92,7 +92,7 @@ export interface ReviewView { title: string | null; checklist: CheckItem[]; appr
 export interface CalendarRow {
   day: number; date: string | null; topic: string; original_topic: string;
   source_row: number; job: { id: string; state: JobState } | null;
-  extra: Record<string, unknown>;
+  extra: Record<string, unknown>; series?: string;
 }
 
 export interface Overview {
@@ -115,6 +115,11 @@ export interface ApprovalResult { approved: boolean; hash: string; task: Task | 
 export const LANGUAGES: Record<string, string> = {
   en: 'English', it: 'Italian', es: 'Spanish', fr: 'French', de: 'German',
   pt: 'Portuguese', none: 'No subtitles',
+};
+
+/** Video formats (same list as the server, formats.FORMATS). */
+export const FORMATS: Record<string, string> = {
+  why: 'Why … explainer', ranked: 'Ranked countdown (#5 → #1)', facts: '5 surprising facts',
 };
 
 /** Video looks (same list as the server, compliance.LOOKS): each video gets a different one. */
@@ -156,7 +161,7 @@ export class Api {
   doctor(network = false) { return this.p(this.http.get<any[]>(`/api/doctor?network=${network}`)); }
 
   // calendar & jobs
-  calendar(from = 1, to = 400) {
+  calendar(from = 1, to = 5000) {
     return this.p(this.http.get<CalendarRow[]>(`/api/calendar?from_day=${from}&to_day=${to}`));
   }
   importCalendar(file: File, replace: boolean) {
@@ -172,7 +177,7 @@ export class Api {
   job(id: string) { return this.p(this.http.get<JobDetail>(`/api/jobs/${id}`)); }
   run(id: string, stage: string) { return this.p(this.http.post<Task>(`/api/jobs/${id}/run/${stage}`, {})); }
   task(taskId: string) { return this.p(this.http.get<Task>(`/api/tasks/${taskId}`)); }
-  setOptions(id: string, body: { subtitles?: string; voice?: string; look?: string }) {
+  setOptions(id: string, body: { subtitles?: string; voice?: string; look?: string; format?: string }) {
     return this.p(this.http.put<{ options: { subtitles: string; voice: string } }>(`/api/jobs/${id}/options`, body));
   }
 
@@ -190,8 +195,12 @@ export class Api {
 
   // pictures
   assets(id: string) { return this.p(this.http.get<AssetsView>(`/api/jobs/${id}/assets`)); }
-  picture(id: string, scene: string, action: 'photo' | 'ai') {
-    return this.p(this.http.post<Task>(`/api/jobs/${id}/scenes/${scene}/picture`, { action }));
+  /** Pick every automatic picture again; your own choices are kept. */
+  repickPictures(id: string) {
+    return this.p(this.http.post<Task>(`/api/jobs/${id}/assets/repick`, {}));
+  }
+  picture(id: string, scene: string, action: 'photo' | 'ai' | 'search', query = '') {
+    return this.p(this.http.post<Task>(`/api/jobs/${id}/scenes/${scene}/picture`, { action, query }));
   }
   upload(id: string, scene: string, file: File) {
     const fd = new FormData();

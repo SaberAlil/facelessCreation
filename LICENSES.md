@@ -91,7 +91,7 @@ Angular 22 (MIT), RxJS (Apache-2.0), TypeScript (Apache-2.0), Vitest (MIT). Full
 | Font: DejaVu Sans Bold (`fonts-dejavu-core` 2.37) | Bitstream Vera license + public domain changes: free, commercial use allowed |
 | Captions font: Montserrat ExtraBold (`@fontsource/montserrat` 5.3.0, Remotion renderer) | SIL Open Font License 1.1: free, commercial use allowed |
 | Library media you import | Whatever you record with `faceless library add --license …` (required) |
-| Pexels (optional) | Pexels License (free, attribution appreciated not required; no selling unaltered copies) |
+| Pexels videos and photos (used when `PEXELS_API_KEY` is set) | Pexels License (free for commercial use, attribution appreciated not required; no selling unaltered copies, no implying endorsement by people shown). Creator and page recorded; credits exported. |
 | Background music (optional) | Only tracks you import with a commercial, cross-platform license |
 
 No third-party stock footage or music was used in the test videos produced so far.

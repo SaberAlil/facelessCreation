@@ -159,10 +159,12 @@ class OptionsBody(BaseModel):
     subtitles: str | None = None
     voice: str | None = None
     look: str | None = None
+    format: str | None = None
 
 
 class PictureAction(BaseModel):
-    action: Literal["photo", "ai"]
+    action: Literal["photo", "ai", "search"]
+    query: str = Field(default="", max_length=80)  # for "search": what to show
 
 
 class SettingsBody(BaseModel):
@@ -259,13 +261,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # ---------------------------------------------------------- calendar
     @app.get("/api/calendar")
-    def calendar(from_day: int = 1, to_day: int = 400) -> list[dict]:
-        from .calendar import calendar_range
+    def calendar(from_day: int = 1, to_day: int = 5000) -> list[dict]:
+        from .calendar import calendar_range, series_of
         jobs = {j["day"]: j for j in pl.studio.list_jobs() if j["day"] is not None}
         rows = calendar_range(pl.studio.db, day_from=from_day, day_to=to_day)
         for r in rows:
             j = jobs.get(r["day"])
             r["job"] = {"id": j["id"], "state": j["state"]} if j else None
+            r["series"] = series_of(r)
         return rows
 
     @app.post("/api/calendar/import")
@@ -387,7 +390,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def put_options(body: OptionsBody, job_id: str = Depends(job)) -> dict:
         from .pipeline import LANGUAGES
         from .providers.tts import VOICES
-        return {"options": pl.set_job_options(job_id, body.subtitles, body.voice, body.look),
+        return {"options": pl.set_job_options(job_id, body.subtitles, body.voice, body.look,
+                                              body.format),
                 "languages": LANGUAGES, "voices": VOICES, "looks": _looks()}
 
     # ---------------------------------------------------------- settings
@@ -606,10 +610,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         h = pl.approve_assets(job_id, _reviewer(body), body.notes)
         return {"approved": True, "hash": h, "task": _continue(job_id, body)}
 
+    @app.post("/api/jobs/{job_id}/assets/repick", status_code=202)
+    def repick(job_id: str = Depends(job)) -> Task:
+        """Pick every automatic picture again (with the current sources and rules); pictures
+        you chose yourself (uploads, searches, "another") are kept."""
+        return _queue(job_id, "repick-pictures", lambda: pl.assets(job_id, rebuild=False))
+
     @app.post("/api/jobs/{job_id}/scenes/{scene_id}/picture", status_code=202)
     def scene_picture(scene_id: str, body: PictureAction, job_id: str = Depends(job)) -> Task:
         return _queue(job_id, f"picture-{body.action}",
-                      lambda: pl.scene_picture(job_id, scene_id, body.action))
+                      lambda: pl.scene_picture(job_id, scene_id, body.action,
+                                               query=body.query))
 
     @app.post("/api/jobs/{job_id}/scenes/{scene_id}/upload")
     async def scene_upload(scene_id: str, file: UploadFile = File(...),
@@ -693,12 +704,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if name in FILES:
             path = p.root / FILES[name]
         elif name.startswith("scene-"):
-            # preview image of a scene's visual (procedural PNG or library still)
+            # preview of a scene's visual (still or stock clip)
             m = pl.manifest(job_id)
             sid = name[len("scene-"):]
             a = next((x for x in (m.scenes if m else []) if x.scene_id == sid), None)
-            if a is None or a.kind == "video":
-                raise NotFoundError("no still for that scene")
+            if a is None or a.kind == "missing":
+                raise NotFoundError("no picture for that scene")
             from .assets import asset_file
             path = asset_file(p, a)
         else:

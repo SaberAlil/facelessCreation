@@ -46,6 +46,13 @@ Change the subtitle language: `faceless set JOB --subtitles it` (en, it, es, fr,
 Optional AI images need the image generator running on the laptop:
 `docker compose -f .devcontainer/compose.yaml -f .devcontainer/compose.local.yaml --profile comfyui up -d comfyui`
 
+**3 videos a day:** `content/faceless_calendar_3_per_day.xlsx` has three videos per December
+day: a *Why* explainer, a *Ranked* countdown (#5 → #1) and *5 facts* (column "Series").
+`faceless batch --from 2026-12-01 --to 2026-12-07 --llm` prepares a whole week (21 videos) up to
+your approvals. New topics: add rows to `content/december_2026_extra_topics.tsv` (or a new plan
+file) and run `python backend/scripts/build_three_per_day_calendar.py`, then
+`faceless calendar import content/faceless_calendar_3_per_day.xlsx --replace`.
+
 **Calendar sources:** the "Research / sources" column holds one link per line (Wikipedia
 pages and research papers work best). `backend/scripts/fill_calendar_sources.py` fills it
 from `content/calendar_source_plan.tsv` (see `content/calendar_sources_report.csv`).

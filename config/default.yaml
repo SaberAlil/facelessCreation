@@ -124,6 +124,7 @@ visuals:
   - library
   - sources
   - commons
+  - pexels
   - openverse
   - comfyui
   commons_licenses:
@@ -146,10 +147,11 @@ visuals:
   max_person_frac: 0.5
 reviewer: ''
 stock:
-  pexels_enabled: false
+  pexels_enabled: true
   max_download_mb: 80
   timeout_s: 30.0
   per_scene_candidates: 3
+  search_results: 40
 comfyui:
   enabled: true
   use_by_default: true

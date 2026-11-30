@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 2: several calendar entries per date (no UNIQUE on date)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -67,8 +67,8 @@ CREATE TABLE IF NOT EXISTS approvals (
 );
 
 CREATE TABLE IF NOT EXISTS calendar (
-  day INTEGER PRIMARY KEY,
-  date TEXT UNIQUE,
+  day INTEGER PRIMARY KEY,        -- entry number (one video); several entries may share a date
+  date TEXT,
   topic TEXT NOT NULL,
   original_topic TEXT NOT NULL,
   source_file TEXT NOT NULL,
@@ -91,6 +91,7 @@ class Database:
         path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as c:
             c.executescript(SCHEMA)
+            _migrate_calendar(c)
             c.execute(
                 "INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', ?)",
                 (str(SCHEMA_VERSION),),
@@ -122,6 +123,24 @@ class Database:
         with self.connect() as c:
             cur = c.execute(sql, params)
             return cur.lastrowid or cur.rowcount
+
+
+def _migrate_calendar(c: sqlite3.Connection) -> None:
+    """Schema 1 → 2: drop UNIQUE(date) so a date can hold several videos (rows are kept)."""
+    row = c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='calendar'"
+                    ).fetchone()
+    if not row or "date TEXT UNIQUE" not in row[0]:
+        return
+    c.executescript("""
+        ALTER TABLE calendar RENAME TO calendar_v1;
+        CREATE TABLE calendar (
+          day INTEGER PRIMARY KEY, date TEXT, topic TEXT NOT NULL, original_topic TEXT NOT NULL,
+          source_file TEXT NOT NULL, source_sheet TEXT, source_row INTEGER NOT NULL, extra TEXT);
+        INSERT INTO calendar SELECT * FROM calendar_v1;
+        DROP TABLE calendar_v1;
+        CREATE INDEX IF NOT EXISTS calendar_date ON calendar(date, day);
+        UPDATE meta SET value = '2' WHERE key = 'schema_version';
+    """)
 
 
 def loads(value: str | None, default: Any = None) -> Any:

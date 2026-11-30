@@ -1,7 +1,9 @@
-"""Optional Pexels video provider (official API, key from PEXELS_API_KEY).
+"""Pexels stock videos and photos (official API, free key from PEXELS_API_KEY).
 
 Downloads are bounded in size, limited to Pexels' own CDN hosts, and every file is
 recorded with its page URL, creator and the Pexels License. Free to use; no paid calls.
+Footage selection follows the approach of github.com/gyoridavid/short-video-maker (MIT):
+vertical full-HD files, clips at least as long as the scene, no clip twice in a video.
 """
 
 from __future__ import annotations
@@ -20,7 +22,8 @@ from ..util import FacelessError, ProviderUnavailable, tmp_path_for
 log = logging.getLogger("faceless")
 
 API = "https://api.pexels.com"
-ALLOWED_DOWNLOAD_HOSTS = ("videos.pexels.com", "player.vimeo.com", "vod-progressive.akamaized.net")
+ALLOWED_DOWNLOAD_HOSTS = ("videos.pexels.com", "player.vimeo.com", "vod-progressive.akamaized.net",
+                          "images.pexels.com")
 PEXELS_LICENSE = "Pexels License"
 PEXELS_LICENSE_URL = "https://www.pexels.com/license/"
 
@@ -40,11 +43,34 @@ class PexelsProvider:
                                    headers={"Authorization": key})
 
     def search(self, query: str, per_page: int = 6) -> list[dict]:
+        """Portrait videos for a query, in Pexels' relevance order."""
         params = {"query": query, "orientation": "portrait", "per_page": per_page,
                   "size": "medium"}
+        data = self._get(f"{API}/videos/search", params)
+        return [c for v in data.get("videos", []) if (c := self._candidate(v))]
+
+    def search_photos(self, query: str, per_page: int = 15) -> list[dict]:
+        """Portrait photos for a query (fallback when no video fits)."""
+        params = {"query": query, "orientation": "portrait", "per_page": per_page,
+                  "size": "large"}
+        out = []
+        for p in self._get(f"{API}/v1/search", params).get("photos", []):
+            src = (p.get("src") or {}).get("original")
+            if not src or not p.get("width") or not p.get("height"):
+                continue
+            out.append({"id": p.get("id"), "page_url": p.get("url", ""),
+                        "creator": p.get("photographer", ""),
+                        "creator_url": p.get("photographer_url", ""), "width": p["width"],
+                        "height": p["height"], "kind": "image", "description": p.get("alt", ""),
+                        # Pexels resizes on request: 2880 px tall is plenty for 1080x1920
+                        "link": f"{src}?auto=compress&cs=tinysrgb&fit=max&h=2880",
+                        "thumb": (p.get("src") or {}).get("medium", "")})
+        return out
+
+    def _get(self, url: str, params: dict) -> dict:
         for attempt in range(3):
             try:
-                r = self.client.get(f"{API}/videos/search", params=params)
+                r = self.client.get(url, params=params)
             except httpx.HTTPError as e:
                 if attempt == 2:
                     raise FacelessError(f"Pexels search failed: {e}") from e
@@ -57,9 +83,8 @@ class PexelsProvider:
             if r.status_code in (401, 403):
                 raise ProviderUnavailable("Pexels rejected the API key")
             r.raise_for_status()
-            return [self._candidate(v) for v in r.json().get("videos", [])
-                    if self._candidate(v)]
-        return []
+            return r.json()
+        return {}
 
     @staticmethod
     def _candidate(v: dict) -> dict | None:
@@ -69,11 +94,13 @@ class PexelsProvider:
         pool = portrait or files
         if not pool:
             return None
-        best = min(pool, key=lambda f: abs(f["height"] - 1920))
+        # the file closest to 1920 px tall, preferring full HD or more over smaller files
+        best = min(pool, key=lambda f: (f["height"] < 1920, abs(f["height"] - 1920)))
         user = v.get("user") or {}
         return {"id": v.get("id"), "page_url": v.get("url", ""), "creator": user.get("name", ""),
                 "creator_url": user.get("url", ""), "duration": v.get("duration"),
-                "width": best["width"], "height": best["height"], "link": best["link"]}
+                "width": best["width"], "height": best["height"], "link": best["link"],
+                "kind": "video", "thumb": v.get("image", "")}
 
     def download(self, cand: dict, dest: Path) -> Path:
         host = urlparse(cand["link"]).hostname or ""

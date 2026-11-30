@@ -441,7 +441,11 @@ def parse_research_cell(cell: str) -> tuple[list[tuple[str, str]], list[str]]:
             continue
         m = _URL.search(line)
         if m:
-            url = m.group(0).rstrip(").,]")
+            url = m.group(0).rstrip(".,]")
+            # keep brackets that belong to the URL (".../Black_Friday_(shopping)"), drop
+            # one that only closes the surrounding text
+            while url.endswith(")") and url.count(")") > url.count("("):
+                url = url[:-1].rstrip(".,]")
             rest = (line[: m.start()] + line[m.end():]).strip(" |:-–")
             links.append((url, rest))
         else:

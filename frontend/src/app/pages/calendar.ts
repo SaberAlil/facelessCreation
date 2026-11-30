@@ -28,7 +28,9 @@ interface Month { key: string; label: string; rows: CalendarRow[] }
         @for (r of m.rows; track r.day) {
           <div class="line">
             <div class="date">{{ r.date?.slice(8) }}<span class="small muted"> {{ weekday(r.date) }}</span></div>
-            <div class="topic">{{ r.topic }}
+            <div class="topic">
+              @if (r.series && r.series !== 'why') { <span class="chip series">{{ r.series === 'ranked' ? 'Ranked' : 'Facts' }}</span> }
+              {{ r.topic }}
               <div class="small muted">{{ sources(r) }}</div></div>
             <div class="act">
               @if (r.job) {
@@ -61,6 +63,7 @@ interface Month { key: string; label: string; rows: CalendarRow[] }
             padding: .65rem 0; border-bottom: 1px solid var(--line); }
     .line:last-child { border-bottom: none; }
     .date { font-weight: 700; font-size: 1.1rem; }
+    .chip.series { margin-right: .35rem; font-size: .72rem; }
     .act { display: flex; gap: .5rem; align-items: center; }
     @media (max-width: 640px) { .line { grid-template-columns: 3rem 1fr; } .act { grid-column: 2; } }
     .import { margin-top: 2rem; }

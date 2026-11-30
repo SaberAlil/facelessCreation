@@ -9,7 +9,7 @@ from pathlib import Path
 
 from rich.console import Console
 
-from .calendar import calendar_range
+from .calendar import calendar_range, series_of
 from .pipeline import Gate, Pipeline
 from .util import FacelessError
 
@@ -77,11 +77,12 @@ def run_batch(pl: Pipeline, console: Console, date_from: str | None, date_to: st
               days: str | None, limit: int, dry_run: bool, resume_jobs: bool, llm: bool,
               research_dir: Path | None, concurrency: int = 1) -> list[dict]:
     plan = plan_batch(pl, date_from, date_to, days, limit)
-    console.print(f"batch: {len(plan)} day(s); paid API spend: $0.00 (no paid providers "
+    console.print(f"batch: {len(plan)} video(s); paid API spend: $0.00 (no paid providers "
                   "are used; Pexels is free and optional)")
     for it in plan:
         j = it["job"]
-        console.print(f"  day {it['day']} {it['date'] or ''} — {it['topic']}  "
+        console.print(f"  #{it['day']} {it['date'] or ''} ({series_of(it['row'])}) "
+                      f"— {it['topic']}  "
                       + (f"[dim]{j['id']} {j['state']}[/]" if j else "[dim]new[/]"))
     if dry_run:
         console.print("[yellow]dry run: nothing created or rendered[/]")

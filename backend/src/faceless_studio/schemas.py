@@ -97,6 +97,7 @@ class Scene(Strict):
     search_terms: list[str] = Field(default_factory=list, max_length=8)
     overlay: str = Field(default="", max_length=80)
     claim_ids: list[str] = Field(default_factory=list)
+    badge: str = Field(default="", max_length=12)  # on-screen item label: "#5", "FACT 1"
 
     @field_validator("search_terms")
     @classmethod

@@ -102,6 +102,13 @@ class Pipeline:
             write_json(f, opts)
         opts.setdefault("subtitles", self.s.subtitles.burn_language)
         opts.setdefault("voice", self.s.tts.voice)
+        if "format" not in opts:
+            from .calendar import series_of
+            try:
+                ref = self.studio.job_input(job_id).calendar_ref
+            except Exception:  # noqa: BLE001 (job without input yet)
+                ref = None
+            opts["format"] = series_of(ref)
         return opts
 
     def _stored_options(self, job_id: str) -> dict:
@@ -114,10 +121,17 @@ class Pipeline:
         return {"name": name, **compliance.LOOKS.get(name, compliance.LOOKS["punchy"])}
 
     def set_job_options(self, job_id: str, subtitles: str | None = None,
-                        voice: str | None = None, look: str | None = None) -> dict:
+                        voice: str | None = None, look: str | None = None,
+                        fmt: str | None = None) -> dict:
         from . import compliance
         from .providers.tts import VOICES
         opts = self.job_options(job_id)
+        if fmt is not None:
+            from .formats import FORMATS
+            if fmt not in FORMATS:
+                raise FacelessError(f"unknown format {fmt!r}; choose one of "
+                                    f"{', '.join(FORMATS)}")
+            opts["format"] = fmt
         if look is not None:
             if look not in compliance.LOOKS:
                 raise FacelessError(f"unknown look {look!r}; choose one of "
@@ -382,10 +396,16 @@ class Pipeline:
         cell = self.calendar_research_cell(job_id)
         cfg = self.s.research
 
+        # ranked / facts videos need five items, so they read more of each source
+        chars = cfg.excerpt_chars if self.job_options(job_id)["format"] == "why" \
+            else min(4000, cfg.excerpt_chars * 3)  # Source.excerpt holds at most 4000
+
+        sources = cfg.max_sources if chars == cfg.excerpt_chars else max(cfg.max_sources, 6)
+
         def fn(metrics: StageMetrics) -> dict:
             metrics.device = "network"
             r, log_lines = research.build_research(
-                job.topic, cell, cfg.max_sources, cfg.excerpt_chars, cfg.auto_wikipedia)
+                job.topic, cell, sources, chars, cfg.auto_wikipedia)
             research.save_research(p.research, r)
             return {"sources": [s.id for s in r.sources], "claims": len(r.claims),
                     "log": log_lines, "from_calendar": bool(cell)}
@@ -426,11 +446,18 @@ class Pipeline:
                 prov = OllamaScriptProvider(self.s.llm, self.s.resources, self.s.locks_dir)
                 sc = prov.generate(job.topic, res, self.s.channel.name,
                                    self.s.script.target_words_min,
-                                   self.s.script.target_words_max, metrics)
+                                   self.s.script.target_words_max, metrics,
+                                   fmt=self.job_options(job_id)["format"])
                 sc.provider_meta["unload_verified"] = getattr(prov, "last_unload_verified",
                                                               None)
             else:
                 raise FacelessError("give --script FILE, --text, or --llm")
+            from .formats import paragraph_badges
+            if not any(x.badge for x in sc.scenes):  # scripts you write: "Number five: …"
+                for x, b in zip(sc.scenes, paragraph_badges(
+                        [x.narration for x in sc.scenes], self.job_options(job_id)["format"]),
+                        strict=True):
+                    x.badge = b
             report = research.check_script(sc, res, self.s.script)
             if p.script.is_file():
                 p.drafts.mkdir(parents=True, exist_ok=True)
@@ -579,15 +606,16 @@ class Pipeline:
         return m
 
     def scene_picture(self, job_id: str, scene_id: str, action: str,
-                      upload: Path | None = None, comfy_transport: Any = None
-                      ) -> AssetManifest:
-        """Another Commons photo, a new AI image, or your own upload for one scene."""
+                      upload: Path | None = None, comfy_transport: Any = None,
+                      query: str = "") -> AssetManifest:
+        """Another photo/clip, a search with your words, a new AI image, or your own
+        upload for one scene."""
         if self.manifest(job_id) is None:
             raise GateError("no pictures yet", hint="run the Pictures step first")
         sc = self.require_script(job_id)
         m = assets_mod.scene_action(self.s, self.studio.db, self.paths(job_id), sc, scene_id,
                                     action, self.studio.job_input(job_id).topic, upload,
-                                    comfy_transport)
+                                    comfy_transport, query)
         self._record_manual_assets(job_id, f"{action} {scene_id}")
         return m
 

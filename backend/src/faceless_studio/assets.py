@@ -271,14 +271,22 @@ class _Sources:
                  comfy_transport=None, use_pexels: bool = False):
         self.s, self.db, self.paths = s, db, paths
         self.order = list(order)
-        if use_pexels and "pexels" not in self.order:
+        if not (use_pexels or s.stock.pexels_enabled):
+            self.order = [o for o in self.order if o != "pexels"]
+        elif "pexels" not in self.order:
             self.order.insert(self.order.index("commons") + 1 if "commons" in self.order
                               else 0, "pexels")
         self.comfy_transport = comfy_transport
         self._comfy = None
         self._comfy_checked = False
         self._pexels = None
+        self._pexels_checked = False
         self._source_photos: list | None = None
+        # spoken length of each scene (for clips at least as long as the scene)
+        self.seconds: dict[str, float] = {}
+        if paths.timing.is_file():
+            for x in read_json(paths.timing).get("scenes", []):
+                self.seconds[x["scene_id"]] = float(x["end"]) - float(x["start"])
         self.errors: list[str] = []
 
     def source_photos(self) -> list:
@@ -325,9 +333,15 @@ class _Sources:
         return self._comfy
 
     def pexels(self):
-        if self._pexels is None:
+        """The Pexels client, or None without a key (reported once, not per scene)."""
+        if not self._pexels_checked:
+            self._pexels_checked = True
             from .providers.stock import PexelsProvider
-            self._pexels = PexelsProvider(self.s.stock)
+            from .util import ProviderUnavailable
+            try:
+                self._pexels = PexelsProvider(self.s.stock)
+            except ProviderUnavailable as e:
+                self.errors.append(f"Pexels unavailable: {e}")
         return self._pexels
 
 
@@ -340,8 +354,13 @@ def pick_for_scene(src: _Sources, sc, index: int, script: Script, topic: str,
             and a.commercial_use and a.provider in ("local", "upload")
             and (a.kind == "video" or not a.width or not a.height or
                  sharp_enough(a.width, a.height, s.render.max_upscale))]
-    tried = tried or set()
-    for source in order or src.order:
+    tried = tried if tried is not None else set()
+    sequence = list(order or src.order)
+    if "pexels" in sequence and not _named_scene(sc, topic):
+        # a generic scene (cash register, shopping cart): real stock footage first
+        sequence.remove("pexels")
+        sequence.insert(1 if sequence[:1] == ["library"] else 0, "pexels")
+    for source in sequence:
         try:
             if source == "library":
                 ranked = sorted(((library.score(a, sc.search_terms, sc.visual), a)
@@ -373,10 +392,13 @@ def pick_for_scene(src: _Sources, sc, index: int, script: Script, topic: str,
                     used_titles.add(key)
                     return _from_library(a, sc.id, s.library_dir, "Openverse photo",
                                          sorted(tried | {key}))
-            elif source == "pexels" and sc.search_terms:
-                a = _pexels_pick(s, db, src.pexels(), sc.search_terms, used_ids)
+            elif source == "pexels":
+                a, key = _pexels_pick(src, sc, used_ids, used_titles, tried)
                 if a is not None:
-                    return _from_library(a, sc.id, s.library_dir, "Pexels", [])
+                    used_titles.add(key)
+                    what = "video" if a.kind == "video" else "photo"
+                    return _from_library(a, sc.id, s.library_dir, f"Pexels stock {what}",
+                                         sorted(tried | {key}))
             elif source == "comfyui":
                 comfy = src.comfy()
                 if comfy is not None:
@@ -436,9 +458,10 @@ def build_manifest(s: Settings, db: Database, paths: JobPaths, script: Script,
 
 def scene_action(s: Settings, db: Database, paths: JobPaths, script: Script, scene_id: str,
                  action: str, topic: str, upload: Path | None = None,
-                 comfy_transport=None) -> AssetManifest:
-    """Replace one scene's picture: "photo" (next Commons photo), "ai" (new AI image) or
-    "upload" (a file you provide; you confirm you own it or may use it)."""
+                 comfy_transport=None, query: str = "") -> AssetManifest:
+    """Replace one scene's picture: "photo" (next real photo or stock clip), "search" (the
+    best clip/photo for words you type), "ai" (new AI image) or "upload" (a file you
+    provide; you confirm you own it or may use it)."""
     m = load_manifest(paths)
     if m is None:
         raise FacelessError("no pictures yet: run the Pictures step first")
@@ -459,9 +482,22 @@ def scene_action(s: Settings, db: Database, paths: JobPaths, script: Script, sce
                               title=upload.name, tags=sc.search_terms, move=True)
         new = _from_library(a, scene_id, s.library_dir, stamp, [])
         new.rights = RightsStatus.CONFIRMED
+    elif action == "search":
+        words = " ".join(query.split())[:80]
+        if not words:
+            raise FacelessError("type what the picture should show")
+        # your words replace the scene's search terms; stock footage first
+        sc = sc.model_copy(update={"search_terms": [words], "visual": words})
+        new = pick_for_scene(src, sc, idx, script, topic, used_ids, used_titles,
+                             ["pexels", "sources", "commons", "openverse"],
+                             tried=set(cur.candidates))
+        if new.kind == "missing":
+            raise FacelessError("; ".join(src.errors[-2:]) or
+                                f"nothing suitable found for '{words}': try other words")
+        new.reason = f"{stamp} search '{words}': {new.reason}"
     elif action in ("photo", "ai"):
-        order = [o for o in s.visuals.order if o in ("sources", "commons", "openverse")] \
-            or ["commons"] \
+        order = [o for o in s.visuals.order
+                 if o in ("sources", "commons", "pexels", "openverse")] or ["commons"] \
             if action == "photo" else ["comfyui"]
         attempts = sum(1 for _ in cur.candidates) if action == "photo" else \
             int(cur.reason.rsplit("#", 1)[-1]) + 1 if "#" in cur.reason else 1
@@ -480,22 +516,105 @@ def scene_action(s: Settings, db: Database, paths: JobPaths, script: Script, sce
     return m
 
 
-def _pexels_pick(s: Settings, db: Database, pexels, terms: list[str], used: set[str]
-                 ) -> LibraryAsset | None:
+def _named_scene(sc, topic: str) -> bool:
+    """The scene shows a specific named thing (IKEA, Black Friday): its first search term
+    has a capitalised word or names the topic's subject. Such scenes look in your sources
+    and Commons first; others look in Pexels stock first."""
+    first = (sc.search_terms or [""])[0]
+    words = first.split()
+    # "IKEA store", "Black Friday crowd" (but not "Shopping cart": a capital first letter
+    # alone is just how the writer started the phrase)
+    if any(len(w) > 1 and w.isupper() for w in words) or \
+            any(w[:1].isupper() for w in words[1:]):
+        return True
+    return any(p.lower() in first.lower() for p in _proper_nouns(topic))
+
+
+def _video_has_person(s: Settings, video: Path) -> str:
+    """Person check on two frames of a clip (at 25% and 65% of its length)."""
+    import tempfile
+
+    from . import media
+    from .util import run
+    dur = media.media_dims(video)[2] or 4.0
+    with tempfile.TemporaryDirectory(dir=s.cache_dir) as d:
+        for share in (0.25, 0.65):
+            frame = Path(d) / f"f{share}.jpg"
+            run(["ffmpeg", "-v", "error", "-y", "-ss", f"{dur * share:.2f}", "-i", str(video),
+                 "-frames:v", "1", "-q:v", "3", str(frame)], timeout=60)
+            why = person_in_foreground(s, frame) if frame.is_file() else ""
+            if why:
+                return why
+    return ""
+
+
+def _pexels_pick(src: _Sources, sc, used_ids: set[str], used_titles: set[str],
+                 tried: set[str]) -> tuple[LibraryAsset | None, str]:
+    """Best Pexels clip for the scene (photo if no clip fits); returns (asset, key).
+
+    Like github.com/gyoridavid/short-video-maker: the scene's short search terms in order,
+    vertical files only, clips at least as long as the scene, nothing twice in a video.
+    Added here: sharpness, and no person in the foreground (checked on the preview image
+    before downloading, then on two frames of the clip)."""
+    from .providers.commons import sharp_enough
     from .providers.stock import PEXELS_LICENSE, PEXELS_LICENSE_URL
-    for term in terms[:2]:
-        for cand in pexels.search(term, per_page=s.stock.per_scene_candidates + 2):
-            dest = s.cache_dir / "pexels" / f"pexels-{cand['id']}.mp4"
-            if not dest.is_file():
-                pexels.download(cand, dest)
-            a = library.add_asset(
-                db, s.library_dir, dest, license=PEXELS_LICENSE, license_url=PEXELS_LICENSE_URL,
-                commercial_use=True, source_url=cand["page_url"], creator=cand["creator"],
-                attribution=f"Video by {cand['creator']} on Pexels", provider="pexels",
-                tags=term.split(), title=f"pexels {cand['id']}", move=True)
-            if a.id not in used:
-                return a
-    return None
+    pexels = src.pexels()
+    if pexels is None:
+        return None, ""
+    s, db = src.s, src.db
+    need = src.seconds.get(sc.id, 3.0) + 1.0
+    terms = [t for t in sc.search_terms if t][:3] or ([sc.visual] if sc.visual else [])
+    for kind in ("video", "image"):
+        for term in terms:
+            found = pexels.search(term, s.stock.search_results) if kind == "video" \
+                else pexels.search_photos(term)
+            checked = 0
+            for c in found:
+                key = f"pexels:{kind}:{c['id']}"
+                if key in used_titles or key in tried:
+                    continue
+                if kind == "video" and (c.get("duration") or 0) < need:
+                    continue  # shorter than the scene
+                if not sharp_enough(c["width"], c["height"], s.render.max_upscale):
+                    continue
+                if checked >= s.stock.per_scene_candidates + 3:
+                    break  # bounded downloads per term
+                checked += 1
+                tried.add(key)
+                if c.get("thumb"):
+                    thumb = s.cache_dir / "pexels" / f"thumb-{kind}-{c['id']}.jpg"
+                    try:
+                        if not thumb.is_file():
+                            pexels.download({"link": c["thumb"]}, thumb)
+                        if person_in_foreground(s, thumb):
+                            continue
+                    except FacelessError as e:
+                        log.info("pexels preview %s: %s", c["id"], e)
+                ext = "mp4" if kind == "video" else "jpg"
+                dest = s.cache_dir / "pexels" / f"pexels-{kind}-{c['id']}.{ext}"
+                try:
+                    if not dest.is_file():
+                        pexels.download(c, dest)
+                except FacelessError as e:
+                    log.info("pexels %s: %s", c["id"], e)
+                    continue
+                if low_resolution(dest, s.render.max_upscale) or (
+                        _video_has_person(s, dest) if kind == "video"
+                        else person_in_foreground(s, dest)):
+                    dest.unlink(missing_ok=True)
+                    continue
+                what = "Video" if kind == "video" else "Photo"
+                a = library.add_asset(
+                    db, s.library_dir, dest, license=PEXELS_LICENSE,
+                    license_url=PEXELS_LICENSE_URL, commercial_use=True,
+                    source_url=c["page_url"], creator=c["creator"],
+                    attribution=f"{what} by {c['creator']} on Pexels", provider="pexels",
+                    tags=term.lower().split(), title=f"pexels {kind} {c['id']}",
+                    notes=c.get("description", ""), move=True)
+                if a.id in used_ids:
+                    continue
+                return a, key
+    return None, ""
 
 
 def _ai_image(s: Settings, db: Database, comfy, paths: JobPaths, sc, topic: str = "",

@@ -1,7 +1,7 @@
 import { Component, OnDestroy, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Api, JobDetail, LANGUAGES, LOOKS, Task, VOICES, errorText } from '../api';
+import { Api, FORMATS, JobDetail, LANGUAGES, LOOKS, Task, VOICES, errorText } from '../api';
 import { ScriptStep } from './steps/script-step';
 import { PicturesStep } from './steps/pictures-step';
 import { VideoStep } from './steps/video-step';
@@ -20,6 +20,11 @@ import { PublishStep } from './steps/publish-step';
             @if (d.timing) { · {{ d.timing.duration.toFixed(0) }} s }</div>
         </div>
         <div class="opts">
+          <label class="small" title="What kind of script the AI writes. After changing it, rewrite the script.">Format
+            <select [ngModel]="d.options.format" (ngModelChange)="setFormat($event)" [disabled]="!!running()">
+              @for (f of formats; track f[0]) { <option [value]="f[0]">{{ f[1] }}</option> }
+            </select>
+          </label>
           <label class="small">Voice
             <span class="row">
               <select [ngModel]="d.options.voice" (ngModelChange)="setVoice($event)" [disabled]="!!running()">
@@ -108,6 +113,7 @@ export class JobPage implements OnDestroy {
   langs = Object.entries(LANGUAGES);
   voices = Object.entries(VOICES);
   looks = Object.entries(LOOKS);
+  formats = Object.entries(FORMATS);
   playing = signal('');
   private timer: ReturnType<typeof setTimeout> | null = null;
   private chosePanel = false;
@@ -189,6 +195,13 @@ export class JobPage implements OnDestroy {
       // Narration already recorded: record it again with the new voice, then redo the video
       if (d && d.steps[0].status === 'done') await this.cont();
       else await this.refresh();
+    } catch (e) { this.error.set(errorText(e)); }
+  }
+
+  async setFormat(format: string) {
+    try {
+      await this.api.setOptions(this.id(), { format });
+      await this.refresh();
     } catch (e) { this.error.set(errorText(e)); }
   }
 

@@ -30,6 +30,7 @@ def settings(tmp_path: Path):
         "FACELESS__VISUALS__ORDER": "[library, graphics]",
         # fast FFmpeg renderer; test_remotion.py renders with Remotion
         "FACELESS__RENDER__ENGINE": "ffmpeg",
+        "FACELESS__STOCK__PEXELS_ENABLED": "false",  # never call the real Pexels API
     }
     return load_settings(root=REPO, environ=env)
 

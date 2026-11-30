@@ -6,7 +6,7 @@ import {
   AbsoluteFill, Easing, Img, interpolate, Loop, OffthreadVideo, Sequence, spring,
   staticFile, useCurrentFrame, useVideoConfig,
 } from 'remotion';
-import type { Caption, CaptionStyle, Scene, ShortProps, Transition } from './types';
+import type { Badge, Caption, CaptionStyle, Scene, ShortProps, Transition } from './types';
 
 // Montserrat ExtraBold (SIL Open Font License), bundled: no network at render time
 loadFont({ family: 'Montserrat', url: montserrat800, weight: '800' });
@@ -144,6 +144,26 @@ const CaptionView: React.FC<{ c: Caption; st: CaptionStyle }> = ({ c, st }) => {
   );
 };
 
+/** Item badge for ranked / facts videos: "#5" or "FACT 1", pops in when the item starts. */
+const BadgeView: React.FC<{ b: Badge; st: CaptionStyle }> = ({ b, st }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const pop = spring({ frame, fps, config: { damping: 11, stiffness: 240, mass: 0.6 } });
+  const big = b.text.startsWith('#');
+  return (
+    <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'flex-start' }}>
+      <div style={{
+        marginTop: 230, padding: big ? '6px 46px' : '14px 40px', borderRadius: 28,
+        background: st.accent, color: '#111111', fontFamily: 'Montserrat, DejaVu Sans, sans-serif',
+        fontWeight: 800, fontSize: big ? 150 : 84, lineHeight: 1.05, letterSpacing: '0.02em',
+        boxShadow: '0 14px 40px rgba(0,0,0,.45)',
+        transform: `scale(${interpolate(pop, [0, 1], [0.4, 1])}) rotate(${interpolate(pop, [0, 1], [-8, -3])}deg)`,
+        opacity: clamp01(pop * 2.5),
+      }}>{b.text}</div>
+    </AbsoluteFill>
+  );
+};
+
 export const Short: React.FC<ShortProps> = (props) => {
   const { scenes, captions, captionStyle, transitionFrames: T, durationInFrames } = props;
   const frame = useCurrentFrame();
@@ -163,6 +183,11 @@ export const Short: React.FC<ShortProps> = (props) => {
           );
         })}
       </AbsoluteFill>
+      {(props.badges ?? []).map((b, i) => (
+        <Sequence key={`b${i}`} from={b.from} durationInFrames={Math.max(1, b.to - b.from)} layout="none">
+          <BadgeView b={b} st={captionStyle} />
+        </Sequence>
+      ))}
       {captions.map((c, i) => (
         <Sequence key={i} from={c.from} durationInFrames={Math.max(1, c.to - c.from)} layout="none">
           <CaptionView c={c} st={captionStyle} />

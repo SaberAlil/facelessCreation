@@ -14,6 +14,9 @@ from .db import Database
 from .util import FacelessError, ValidationFailed, user_file
 
 DAY_HEADERS = ("day", "day #", "day number", "day_no", "day no", "#", "no", "number")
+SERIES_HEADERS = ("series", "format")
+SERIES = ("why", "ranked", "facts")
+MAX_PER_DATE = 3  # videos per day
 DATE_HEADERS = ("date", "publish date", "publish_date", "scheduled date", "post date")
 TOPIC_HEADERS = ("topic", "title", "video topic", "video title", "subject", "idea", "headline")
 
@@ -184,8 +187,8 @@ def parse_calendar(
         if day in seen_days:
             errors.append(f"row {rownum}: duplicate day {day} (first at row {seen_days[day]})")
             continue
-        if d and d in seen_dates:
-            errors.append(f"row {rownum}: duplicate date {d} (first at row {seen_dates[d]})")
+        if d and seen_dates.get(d, 0) >= MAX_PER_DATE:
+            errors.append(f"row {rownum}: more than {MAX_PER_DATE} videos on {d}")
             continue
         key = topic.lower()
         if key in seen_topics:
@@ -194,11 +197,15 @@ def parse_calendar(
             continue
         seen_days[day] = rownum
         if d:
-            seen_dates[d] = rownum
+            seen_dates[d] = seen_dates.get(d, 0) + 1
         seen_topics[key] = rownum
         extra = {h: (c.isoformat() if isinstance(c, date | datetime) else c)
                  for h, c in zip(headers, cells, strict=False)
                  if h and h not in (tcol, dcol, ncol) and c not in (None, "")}
+        series = series_of({"extra": extra})
+        if series not in SERIES:
+            errors.append(f"row {rownum}: unknown series {series!r} (use {', '.join(SERIES)})")
+            continue
         rows.append(CalendarRow(day, d, topic, original, rownum, extra))
     if errors:
         shown = "\n".join(errors[:25])
@@ -228,13 +235,24 @@ def store_calendar(db: Database, imp: CalendarImport, replace: bool = False) -> 
     return len(imp.rows)
 
 
+def series_of(row: dict | None) -> str:
+    """The video format of a calendar row ("Series"/"Format" column): why (default),
+    ranked or facts."""
+    extra = (row or {}).get("extra") or {}
+    for k, v in extra.items():
+        if _norm(k) in SERIES_HEADERS and str(v).strip():
+            return str(v).strip().lower()
+    return "why"
+
+
 def calendar_entry(db: Database, day: int | None = None, on_date: str | None = None
                    ) -> dict[str, Any]:
     if day is not None:
         row = db.one("SELECT * FROM calendar WHERE day = ?", (day,))
         what = f"day {day}"
-    elif on_date:
-        row = db.one("SELECT * FROM calendar WHERE date = ?", (_to_date(on_date),))
+    elif on_date:  # the first video of that date (see calendar_range for all of them)
+        row = db.one("SELECT * FROM calendar WHERE date = ? ORDER BY day",
+                     (_to_date(on_date),))
         what = f"date {on_date}"
     else:
         raise FacelessError("give --day or --date")
@@ -250,7 +268,7 @@ def calendar_range(db: Database, start: str | None = None, end: str | None = Non
     if start or end:
         rows = db.all(
             "SELECT * FROM calendar WHERE date IS NOT NULL AND date >= ? AND date <= ? "
-            "ORDER BY date",
+            "ORDER BY date, day",
             (_to_date(start) or "0000-01-01", _to_date(end) or "9999-12-31"),
         )
     else:

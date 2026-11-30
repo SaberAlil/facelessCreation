@@ -59,8 +59,9 @@ def test_xlsx_with_title_rows_and_real_dates(tmp_path):
 
 @pytest.mark.parametrize("rows,msg", [
     ([["Day", "Topic"], [1, "A topic"], [1, "Other"]], "duplicate day"),
-    ([["Day", "Date", "Topic"], [1, "2027-01-01", "A"], [2, "2027-01-01", "B"]],
-     "duplicate date"),
+    ([["Day", "Date", "Topic"], [1, "2027-01-01", "A"], [2, "2027-01-01", "B"],
+      [3, "2027-01-01", "C"], [4, "2027-01-01", "D"]], "more than 3 videos"),
+    ([["Day", "Topic", "Series"], [1, "A", "vlog"]], "unknown series"),
     ([["Day", "Topic"], [1, "Same"], [2, "same"]], "duplicate topic"),
     ([["Day", "Topic"], [1, ""]], "empty topic"),
     ([["Day", "Date", "Topic"], [1, "next tuesday", "A"]], "unrecognised date"),
@@ -98,3 +99,40 @@ def test_batch_creates_once_and_stops_at_gates(pipeline):
     assert len(pipeline.studio.list_jobs()) == 7  # no duplicate jobs for days 1-3
     assert {r["job"] for r in again[:3]} == {r["job"] for r in res}
     assert run_batch(pipeline, con, None, None, "1-7", 7, True, True, False, None) == []
+
+
+def test_three_videos_per_date_with_series(tmp_path, studio):
+    from faceless_studio.calendar import calendar_range, series_of, store_calendar
+    p = _xlsx(tmp_path / "three.xlsx", [
+        ["Day", "Date", "Series", "Topic"],
+        [1, "2027-01-01", "why", "Why prices end in 99"],
+        [2, "2027-01-01", "ranked", "Ranking 5 pricing tricks"],
+        [3, "2027-01-01", "facts", "5 facts about receipts"],
+        [4, "2027-01-02", "", "Why coffee has sizes"]])
+    imp = parse_calendar(p)
+    store_calendar(studio.db, imp)
+    rows = calendar_range(studio.db, start="2027-01-01", end="2027-01-01")
+    assert [series_of(r) for r in rows] == ["why", "ranked", "facts"]
+    assert series_of(calendar_range(studio.db, day_from=4, day_to=4)[0]) == "why"  # default
+
+
+def test_old_database_migrated_keeps_rows(tmp_path):
+    import sqlite3
+
+    from faceless_studio.db import Database
+    db_file = tmp_path / "old.sqlite3"
+    c = sqlite3.connect(db_file)
+    c.executescript("""
+        CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        INSERT INTO meta VALUES ('schema_version', '1');
+        CREATE TABLE calendar (day INTEGER PRIMARY KEY, date TEXT UNIQUE, topic TEXT NOT NULL,
+          original_topic TEXT NOT NULL, source_file TEXT NOT NULL, source_sheet TEXT,
+          source_row INTEGER NOT NULL, extra TEXT);
+        INSERT INTO calendar VALUES (1, '2027-01-01', 'A', 'A', 'f.xlsx', NULL, 2, '{}');""")
+    c.commit()
+    c.close()
+    db = Database(db_file)
+    assert db.one("SELECT topic FROM calendar WHERE day = 1")["topic"] == "A"
+    db.execute("INSERT INTO calendar VALUES (2, '2027-01-01', 'B', 'B', 'f.xlsx', NULL, 3, '{}')")
+    assert len(db.all("SELECT * FROM calendar WHERE date = '2027-01-01'")) == 2
+    assert db.one("SELECT value FROM meta WHERE key = 'schema_version'")["value"] == "2"

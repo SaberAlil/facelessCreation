@@ -9,15 +9,22 @@ import { Api, AssetsView, SceneAsset, Script, Step, Task, errorText } from '../.
       <div class="card"><p class="muted">{{ step().status === 'todo' ? 'Pictures are chosen after you approve the script.'
         : 'Finding a picture for each scene…' }}</p></div>
     } @else {
-      <p class="muted">One picture per scene, shown for as long as that part is spoken. Real photos come from
-        your Wikipedia sources, Wikimedia Commons and Openverse; if a picture does not fit, replace it.</p>
+      <p class="muted">One picture or clip per scene, shown for as long as that part is spoken. Named things
+        (IKEA, Black Friday) come from your Wikipedia sources and Wikimedia Commons; everyday scenes from Pexels
+        stock videos. If one does not fit, type what it should show in 🔍, or press ↻ or ⬆.</p>
+      <div class="row repick">
+        <button (click)="repickAll()" [disabled]="busy()"
+                title="Find every picture again with the current sources. Pictures you chose yourself are kept.">⟳ Re-pick all pictures</button>
+        <span class="small muted">Keeps the ones you chose yourself (uploads, 🔍, ↻).</span>
+      </div>
       <div class="grid">
         @for (a of v()!.manifest.scenes; track a.scene_id; let i = $index) {
           <div class="card pic" [class.missing]="a.kind === 'missing'">
             @if (a.kind === 'missing') {
               <div class="img empty">No picture yet</div>
             } @else if (a.kind === 'video') {
-              <div class="img empty">Video clip</div>
+              <video class="img" [src]="api.fileUrl(jobId(), 'scene-' + a.scene_id, a.library_id ?? '' + version())"
+                     muted loop autoplay playsinline></video>
             } @else {
               <img class="img" [src]="api.fileUrl(jobId(), 'scene-' + a.scene_id, a.library_id ?? '' + version())" alt="Scene {{ i + 1 }}" />
             }
@@ -34,8 +41,12 @@ import { Api, AssetsView, SceneAsset, Script, Step, Task, errorText } from '../.
                 @if (a.source_url) { <a [href]="a.source_url" target="_blank" rel="noopener noreferrer">{{ a.creator || 'source' }}</a> · }
                 {{ a.license }}</div>
             }
+            <form class="row search" (submit)="search(a, q.value); $event.preventDefault()">
+              <input #q placeholder="Show instead… e.g. receipt printer" maxlength="80" [disabled]="busy()" />
+              <button type="submit" [disabled]="busy()" title="Find a stock clip or photo for these words">🔍</button>
+            </form>
             <div class="row actions">
-              <button (click)="act(a, 'photo')" [disabled]="busy()" title="Find another real photo">↻ Another photo</button>
+              <button (click)="act(a, 'photo')" [disabled]="busy()" title="Find another real photo or stock clip">↻ Another</button>
               <button (click)="act(a, 'ai')" [disabled]="busy()" title="Generate an AI image for this scene">✦ AI image</button>
               <label class="button" title="Use your own photo or clip">⬆ Upload
                 <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4" hidden (change)="upload(a, $event)" /></label>
@@ -62,6 +73,10 @@ import { Api, AssetsView, SceneAsset, Script, Step, Task, errorText } from '../.
     .text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .credit { word-break: break-word; }
     .actions { gap: .35rem; margin-top: auto; }
+    .search { gap: .3rem; flex-wrap: nowrap; }
+    .repick { gap: .6rem; align-items: center; margin-bottom: .8rem; }
+    .search input { flex: 1; min-width: 0; padding: .3rem .45rem; font-size: .82rem; }
+    .search button { padding: .3rem .5rem; }
     .actions button, .actions .button { padding: .35rem .55rem; font-size: .82rem; }
     .approve { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
   `,
@@ -96,7 +111,8 @@ export class PicturesStep {
 
   sourceName(a: SceneAsset) {
     return a.kind === 'missing' ? 'missing' : ({ commons: 'Real photo', openverse: 'Real photo', comfyui: 'AI image', upload: 'Your upload',
-      local: 'Your library', pexels: 'Pexels', procedural: 'Graphic' } as Record<string, string>)[a.provider] ?? a.provider;
+      local: 'Your library', pexels: a.kind === 'video' ? 'Stock video (Pexels)' : 'Stock photo (Pexels)',
+      procedural: 'Graphic' } as Record<string, string>)[a.provider] ?? a.provider;
   }
 
   missingText() {
@@ -107,6 +123,19 @@ export class PicturesStep {
 
   async act(a: SceneAsset, action: 'photo' | 'ai') {
     try { this.task.emit(await this.api.picture(this.jobId(), a.scene_id, action)); }
+    catch (e) { this.error.set(errorText(e)); }
+  }
+
+  async repickAll() {
+    const note = this.v()?.approved ? ' This withdraws the approval of the pictures (and of the video, if made).' : '';
+    if (!confirm('Pick every picture again? Pictures you chose yourself are kept.' + note)) return;
+    try { this.task.emit(await this.api.repickPictures(this.jobId())); }
+    catch (e) { this.error.set(errorText(e)); }
+  }
+
+  async search(a: SceneAsset, words: string) {
+    if (!words.trim()) return;
+    try { this.task.emit(await this.api.picture(this.jobId(), a.scene_id, 'search', words.trim())); }
     catch (e) { this.error.set(errorText(e)); }
   }
 

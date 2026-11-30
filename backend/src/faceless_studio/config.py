@@ -172,8 +172,10 @@ class VisualsConfig(_Section):
     # Where scene pictures come from, in order. No generated graphics: if every source
     # fails for a scene, the assets step stops and asks you to pick or upload a photo.
     # "sources" = free photos shown in the job's Wikipedia source articles.
+    # "pexels" moves first for scenes that name nothing specific (a cash register, a
+    # shopping cart); named things (IKEA, Black Friday) keep sources/Commons first.
     order: list[str] = Field(default_factory=lambda: ["library", "sources", "commons",
-                                                      "openverse", "comfyui"])
+                                                      "pexels", "openverse", "comfyui"])
     commons_licenses: list[str] = Field(default_factory=lambda: [
         "public domain", "pd", "cc0", "cc by 1.0", "cc by 2.0", "cc by 2.5", "cc by 3.0",
         "cc by 4.0", "cc-by-1.0", "cc-by-2.0", "cc-by-2.5", "cc-by-3.0", "cc-by-4.0"])
@@ -188,10 +190,12 @@ class VisualsConfig(_Section):
 
 
 class StockConfig(_Section):
-    pexels_enabled: bool = False
+    # Pexels stock videos/photos; used only when PEXELS_API_KEY is set (in .env)
+    pexels_enabled: bool = True
     max_download_mb: int = 80
     timeout_s: float = 30.0
     per_scene_candidates: int = 3
+    search_results: int = 40  # results looked at per search term
 
 
 class ComfyConfig(_Section):
@@ -330,12 +334,29 @@ def _read_yaml(path: Path) -> dict[str, Any]:
     return data
 
 
+def load_dotenv(path: Path) -> None:
+    """KEY=VALUE lines from .env into the environment (variables already set win).
+    Values are never logged or printed."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.removeprefix("export ").split("=", 1)
+        key, value = key.strip(), value.strip().strip('"').strip("'")
+        if key.isidentifier() and key not in os.environ:
+            os.environ[key] = value
+
+
 def load_settings(
     root: Path | None = None,
     extra_file: Path | None = None,
     environ: dict[str, str] | None = None,
 ) -> Settings:
     root = (root or find_project_root()).resolve()
+    if environ is None:
+        load_dotenv(root / ".env")
     merged: dict[str, Any] = {}
     for f in [root / "config" / "default.yaml", root / "config" / "local.yaml", extra_file]:
         if f is not None:

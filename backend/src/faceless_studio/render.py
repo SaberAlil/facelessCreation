@@ -378,8 +378,10 @@ def _render_remotion(s: Settings, paths: JobPaths, script: Script, timing: Voice
             video_frames.append(0)
         scenes.append((asset, f"media/{name}", int(w or r.width), int(h or r.height), i))
         shot_plans.append(shot_plan(asset, n, r.fps, r.punch_in_min_s))
+    badge_of = {sc.id: sc.badge for sc in script.scenes}
     plan = remotion.build_plan(s, scenes, frames, total, captions or [], shot_plans,
-                               video_frames, look)
+                               video_frames, look,
+                               [badge_of.get(a.scene_id, "") for a in manifest.scenes])
     video = work / "video.mp4"
     took = remotion.render_video(s, plan, public, video, preview, paths.render_log, progress)
     if progress:

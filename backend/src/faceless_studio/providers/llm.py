@@ -186,9 +186,14 @@ narration.
 paragraph, as a photographer would describe it (e.g. "wide shot of an IKEA store showroom \
 with a winding walkway and shoppers"). Never abstract shapes, diagrams, arrows, charts, \
 icons or text. No identifiable famous people.
-- stock_search_terms: 2-3 short photo search queries (2-4 words) that name the real \
-things to show, including the company or product named in the topic when there is one \
-(e.g. "IKEA store interior", "furniture showroom", "shopping cart aisle").
+- stock_search_terms: exactly 3 short search queries (1-3 words each) for stock VIDEO \
+and photo libraries, best first. Name things a camera can film: objects, places, actions \
+(e.g. "receipt printer", "supermarket checkout", "shopping cart"). NEVER abstract ideas \
+("decoy effect", "psychology", "strategy", "consumer behavior"): turn an idea into what \
+it looks like (an idea about prices becomes "price tags"). If the paragraph is about a \
+specific named place, brand, product or event, the FIRST query names it \
+("IKEA store interior", "Black Friday crowd"); otherwise use no names. No people as \
+the main subject ("hands holding receipt", not "woman shopping").
 - overlay: at most 5 words, or empty.
 - claims: every factual statement in the narration, each with supporting_source_ids taken \
 from the research ids. If no research supports a statement, give it an empty list and \
@@ -212,14 +217,17 @@ def research_block(research: Research) -> str:
     return f"<research>\n{json.dumps(data, ensure_ascii=False, indent=1)}\n</research>"
 
 
-def build_messages(topic: str, research: Research, channel: str, wmin: int, wmax: int
-                   ) -> list[dict[str, str]]:
+def build_messages(topic: str, research: Research, channel: str, wmin: int, wmax: int,
+                   fmt: str = "why") -> list[dict[str, str]]:
     from ..compliance import prompt_note
     system = EDITORIAL_BRIEF.format(channel=channel, wmin=wmin, wmax=wmax) + "\n" + \
         PROSE_RULES.format(wmin=wmin, wmax=wmax)
     note = prompt_note(topic)
     if note:
         system += "\n" + note
+    from ..formats import prose_note
+    if prose_note(fmt):
+        system += "\n" + prose_note(fmt)
     return [{"role": "system", "content": system},
             {"role": "user", "content": f"Topic: {topic}\n\n{research_block(research)}"}]
 
@@ -436,8 +444,8 @@ class OllamaScriptProvider:
                 log.warning("%s", e)
 
     def _draft_prose(self, st: dict, topic: str, research: Research, channel: str,
-                     wmin: int, wmax: int) -> tuple[str, int, int]:
-        messages = build_messages(topic, research, channel, wmin, wmax)
+                     wmin: int, wmax: int, fmt: str = "why") -> tuple[str, int, int]:
+        messages = build_messages(topic, research, channel, wmin, wmax, fmt)
         best: tuple[int, str, int] | None = None
         for attempt in range(1, self.cfg.max_attempts + 1):
             text = clean_prose(self._call(st, messages, None))
@@ -514,17 +522,28 @@ class OllamaScriptProvider:
                     log.warning("Ollama model still loaded; VRAM may be busy")
 
     def generate(self, topic: str, research: Research, channel: str, wmin: int, wmax: int,
-                 metrics: StageMetrics | None = None) -> Script:
+                 metrics: StageMetrics | None = None, fmt: str = "why") -> Script:
+        from ..formats import paragraph_badges, split_items
         with self._session(metrics, "ollama-draft") as st:
             prose, prose_attempts, gap = self._draft_prose(st, topic, research, channel,
-                                                           wmin, wmax)
-            paragraphs = split_beats(split_paragraphs(prose))
+                                                           wmin, wmax, fmt)
+            # beats never cross paragraphs, so every beat of a ranked item / fact keeps
+            # that item's badge ("#5", "FACT 1")
+            paragraphs, badges = [], []
+            items = split_items(split_paragraphs(prose), fmt)
+            for para, badge in zip(items, paragraph_badges(items, fmt), strict=True):
+                beats = split_beats([para])
+                paragraphs += beats
+                badges += [badge] * len(beats)
             raw, json_attempts = self._structure(st, paragraphs, topic, research, channel)
-            return to_script(raw, self.cfg.model, {
+            script = to_script(raw, self.cfg.model, {
                 "prose_attempts": prose_attempts, "json_attempts": json_attempts,
                 "words": word_count(prose), "length_ok": gap == 0,
                 "num_ctx": st["num_ctx"], "cpu_only": st["cpu_only"],
-                "stats": st["stats"]}, paragraphs)
+                "stats": st["stats"], "format": fmt}, paragraphs)
+            for sc, badge in zip(script.scenes, badges, strict=False):
+                sc.badge = badge
+            return script
 
     def translate(self, sentences: list[str], language: str,
                   metrics: StageMetrics | None = None) -> list[str]:

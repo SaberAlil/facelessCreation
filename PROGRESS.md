@@ -161,6 +161,26 @@ Known limitations of this round:
 - Tests: backend 104 passed (+1 model test), frontend 7 passed, ruff clean
 - Not done: stock video (needs Pexels/Pixabay keys), background music (needs licensed tracks), larger script model (needs a download you approve)
 
+## Update 30 Nov 2026: Pexels stock footage, concrete search terms, search per scene
+
+- [x] Pexels (free key, `PEXELS_API_KEY` in `.env`, read by the app at startup; on by default when the key is set): portrait **videos** first, photos as fallback. Approach from github.com/gyoridavid/short-video-maker (MIT; ideas only, no code copied): short search terms in order, vertical files, clips at least as long as the scene (+1 s), nothing twice in a video. Added: file closest to 1080x1920 (full HD preferred), sharpness check, person check on the Pexels preview image before downloading and on two frames of each clip, bounded downloads per term, credits "Video by … on Pexels"
+- [x] Per-scene source order: scenes that name something (IKEA, Black Friday: an all-caps word, a capitalised word after the first, or the topic's own name) keep your sources/Commons first; everyday scenes look in Pexels first
+- [x] Script writer: exactly 3 short (1-3 word) filmable search terms per scene, best first, never abstract ideas, the name first only for named things, no people as the main subject
+- [x] Pictures step: **⟳ Re-pick all pictures** button (picks every automatic picture again with the current sources and rules; uploads, 🔍 searches and ↻ choices are kept; asks before withdrawing approvals)
+- [x] Pictures step: 🔍 "Show instead…" box per scene (your words → best clip/photo, kept as a manual choice), "↻ Another" also tries Pexels, stock clips play in the preview
+- Live Pexels check (30 Nov 2026, real key): 40 portrait videos per search term, nearly all full HD or larger; 4 scenes ("receipt printer", "supermarket checkout", "price tags", "shopping cart") each got a matching clip in 3-6 s including download, sharpness and person checks (1-2 clips tried per scene); no people in the foreground, hands only
+- Tests: backend 137 passed (+1 model test; Pexels replaced by a local fake, no network), frontend 7 passed, ruff clean
+
+## Update 29 Nov 2026 (late): 3 videos a day, Ranked and Facts formats
+
+- [x] Calendar holds up to 3 videos per date (database schema 2: no UNIQUE on date; existing databases are migrated in place, rows kept). Optional "Series" column: `why` (default), `ranked`, `facts`. Batch / `make --from D --to D` prepare all videos of each date
+- [x] Formats (`formats.py`): **Ranked** countdown #5 → #1 (the order is stated as the channel's own ranking; items and facts must come from the research) and **Facts** (5 facts written in the research). On-screen badge "#5" / "FACT 1" in the look's colour, popping in when each item starts (Remotion). Format picker on the video page; the series shows in the dashboard calendar
+- [x] List formats read 3x longer source excerpts (max 4000 chars) and up to 6 sources
+- [x] Fixed: calendar links with brackets (e.g. `wiki/Black_Friday_(shopping)`) were cut before the closing bracket, so the article was not found
+- [x] December topic list: `content/december_2026_extra_topics.tsv` (31 Ranked + 31 Facts topics, none repeating the 365-day calendar) → `backend/scripts/build_three_per_day_calendar.py` → `content/faceless_calendar_3_per_day.xlsx` (427 videos: 93 in December, then 1 a day). Every Wikipedia article verified live (one missing title skipped); 40 Crossref papers kept after removing 17 irrelevant automatic matches (report: `content/december_2026_extra_sources_report.csv`). Imported into the app (database backed up first)
+- Live drafts with qwen3:4b: "Ranking 5 pricing tricks from least to most sneaky" → hook + #5 decoy effect … #1 loss leader + payoff (172 words). "5 surprising facts about Black Friday" → 5 facts from the Wikipedia article (127 words; the model ran the facts together in one paragraph, now split per fact). Rankings that promised measured data ("most effective") were reworded: the model rightly refused to invent comparisons
+- Tests: backend 132 passed (+1 model test), frontend 7 passed, ruff clean
+
 ## Update 29 Nov 2026 (night): no recognisable people in the foreground
 
 - [x] Face check (OpenCV 5.1 + YuNet, MIT, 232 KB; ~70 ms per photo): a picture is skipped when a face would be ≥ 110 px tall in the video at the deepest close-up (`visuals.max_face_px`, 0 = off). Applies to Commons, Openverse and source-article photos, your library pictures picked automatically, and AI images (regenerated with a new seed, at most twice). Small faces in a crowd and people seen from behind pass

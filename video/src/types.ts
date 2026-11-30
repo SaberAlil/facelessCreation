@@ -43,6 +43,8 @@ export type CaptionStyle = {
   uppercase?: boolean;
 };
 
+export type Badge = { text: string; from: number; to: number }; // "#5", "FACT 1"
+
 export type ShortProps = {
   width: number;
   height: number;
@@ -52,4 +54,5 @@ export type ShortProps = {
   scenes: Scene[];
   captions: Caption[];
   captionStyle: CaptionStyle;
+  badges?: Badge[];
 };

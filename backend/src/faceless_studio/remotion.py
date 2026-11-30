@@ -100,7 +100,8 @@ def caption_events(caps: list[Caption], words: list[Word] | None, fps: int,
 
 def build_plan(s: Settings, scenes: list[tuple[SceneAsset, Path, int, int, int]],
                frames: list[int], total: int, captions: list[dict], shot_plans: list[list],
-               video_frames: list[int], look: dict | None = None) -> dict:
+               video_frames: list[int], look: dict | None = None,
+               badges: list[str] | None = None) -> dict:
     """The props for the Remotion composition. ``scenes``: (asset, public path, width,
     height, index) per scene; ``shot_plans``: render.shot_plan() per scene; ``look``:
     compliance.LOOKS entry (transitions, caption accent, capitals) for this video."""
@@ -123,8 +124,18 @@ def build_plan(s: Settings, scenes: list[tuple[SceneAsset, Path, int, int, int]]
             "transition": "none" if i == 0 else trs[(i - 1) % len(trs)],
             "shots": plan_shots})
         start += n
+    # Item badges ("#5", "FACT 1"): one span per run of scenes with the same badge
+    spans: list[dict] = []
+    for sc, b in zip(out_scenes, badges or [""] * len(out_scenes), strict=True):
+        if not b:
+            continue
+        if spans and spans[-1]["text"] == b and spans[-1]["to"] == sc["from"]:
+            spans[-1]["to"] = sc["from"] + sc["frames"]
+        else:
+            spans.append({"text": b, "from": sc["from"], "to": sc["from"] + sc["frames"]})
     return {
         "width": W, "height": H, "fps": r.fps, "durationInFrames": total,
+        "badges": spans,
         "transitionFrames": max(0, round(look.get("transition_s", r.transition_s) * r.fps)),
         "scenes": out_scenes, "captions": captions,
         "captionStyle": {

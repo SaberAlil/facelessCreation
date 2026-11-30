@@ -7,6 +7,7 @@ from conftest import SAMPLES, SHORT_SCRIPT, needs_ffmpeg
 from fastapi.testclient import TestClient
 
 from faceless_studio.api import create_app
+from faceless_studio.util import run
 
 H = {"X-Faceless": "1"}
 
@@ -157,3 +158,30 @@ def test_fit_stage_rerecords_and_continues(client, tone_tts, monkeypatch, resear
     assert done["status"] == "done", (done["error"], done["hint"])
     assert pl.timing(jid).duration < before
     assert pl.studio.last_run(jid, "voice", "ok")["details"]["speedup"] > 1.0
+
+
+@needs_ffmpeg
+def test_repick_all_pictures_keeps_your_own(client, tone_tts, research_file, tmp_path):
+    """Re-pick all: automatic pictures are picked again, your uploads are kept."""
+    pl = client.app_.state.pipeline
+    jid = client.post("/api/jobs", json={"topic": "Repick test"}, headers=H).json()["id"]
+    pl.set_research(jid, research_file)
+    pl.draft(jid, pasted_text=SHORT_SCRIPT)
+    pl.approve_script(jid, "t", acknowledge_flags=True)
+    pl.voice(jid, tts=tone_tts)
+    pl.assets(jid)
+    img = tmp_path / "mine.png"
+    run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1080x1920",
+         "-frames:v", "1", str(img)], timeout=30)
+    pl.scene_picture(jid, "s01", "upload", upload=img)
+    mine = next(a for a in pl.manifest(jid).scenes if a.scene_id == "s01")
+    before = pl.studio.db.all("SELECT id FROM stage_runs WHERE job_id = ? AND stage = 'assets'",
+                              (jid,))
+    t = client.post(f"/api/jobs/{jid}/assets/repick", headers=H).json()
+    assert _wait(client, t)["status"] == "done"
+    after = pl.studio.db.all("SELECT id FROM stage_runs WHERE job_id = ? AND stage = 'assets'",
+                             (jid,))
+    assert len(after) == len(before) + 1  # the pictures step really ran again
+    kept = next(a for a in pl.manifest(jid).scenes if a.scene_id == "s01")
+    assert kept.sha256 == mine.sha256 and kept.reason.startswith("manual")
+    assert client.post(f"/api/jobs/{jid}/assets/repick").status_code == 403  # header needed
