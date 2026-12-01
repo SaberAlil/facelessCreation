@@ -9,7 +9,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 3  # 2: several calendar entries per date; 3: 5WKnow topics + events
+SCHEMA_VERSION = 4  # 2: several calendar entries per date; 3: 5WKnow topics + events;
+# 4: topic job history, persistent tasks, schedule, publications, analytics (additive)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -112,6 +113,111 @@ CREATE TABLE IF NOT EXISTS topic_jobs (
   PRIMARY KEY (topic_id, format)
 );
 
+-- pairs replaced after a question change (the old jobs are kept, not deleted)
+CREATE TABLE IF NOT EXISTS topic_jobs_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  topic_id TEXT NOT NULL REFERENCES topics(topic_id),
+  format TEXT NOT NULL,
+  job_id TEXT NOT NULL REFERENCES jobs(id),
+  created TEXT NOT NULL,
+  archived TEXT NOT NULL,
+  reason TEXT NOT NULL
+);
+
+-- durable task queue (taskqueue.py): allowlisted types, JSON parameters, leases
+CREATE TABLE IF NOT EXISTS tasks (
+  id TEXT PRIMARY KEY,
+  type TEXT NOT NULL,
+  params TEXT NOT NULL,             -- JSON, validated per type
+  job_id TEXT,
+  topic_id TEXT,
+  status TEXT NOT NULL,             -- queued | running | done | failed | dead | cancelled
+  priority INTEGER NOT NULL DEFAULT 5,   -- lower runs first
+  idempotency_key TEXT UNIQUE,
+  depends_on TEXT NOT NULL DEFAULT '[]', -- JSON list of task ids that must be done
+  attempts INTEGER NOT NULL DEFAULT 0,
+  max_attempts INTEGER NOT NULL DEFAULT 3,
+  not_before TEXT NOT NULL,         -- UTC ISO; retry backoff and scheduled execution
+  lease_owner TEXT,
+  lease_until TEXT,
+  cancel_requested INTEGER NOT NULL DEFAULT 0,
+  created TEXT NOT NULL,
+  started TEXT,
+  finished TEXT,
+  result TEXT,
+  error TEXT,
+  error_class TEXT,                 -- gate | transient | permanent | bug | lost
+  progress TEXT
+);
+CREATE INDEX IF NOT EXISTS tasks_claim ON tasks(status, priority, not_before);
+
+CREATE TABLE IF NOT EXISTS task_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  task_id TEXT NOT NULL REFERENCES tasks(id),
+  ts TEXT NOT NULL,
+  level TEXT NOT NULL,
+  message TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS task_log_task ON task_log(task_id, id);
+
+-- owner switches that must survive restarts: queue_paused, emergency_stop, mode
+CREATE TABLE IF NOT EXISTS control (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated TEXT NOT NULL,
+  reason TEXT
+);
+
+-- one row per planned/actual upload (publishing.py); never two for the same artifact
+CREATE TABLE IF NOT EXISTS publications (
+  id TEXT PRIMARY KEY,
+  job_id TEXT NOT NULL REFERENCES jobs(id),
+  topic_id TEXT,
+  platform TEXT NOT NULL,           -- youtube | tiktok
+  scheduled_utc TEXT,
+  status TEXT NOT NULL,             -- planned | validated | uploading | uploaded |
+                                    -- needs_check | manual | published | failed | cancelled
+  mode TEXT NOT NULL,               -- dry_run | live | manual
+  artifact_sha256 TEXT NOT NULL,
+  idempotency_key TEXT NOT NULL UNIQUE,
+  remote_id TEXT,
+  url TEXT,
+  error TEXT,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  log TEXT NOT NULL DEFAULT '[]',
+  created TEXT NOT NULL,
+  updated TEXT NOT NULL
+);
+
+-- analytics observations: snapshots are never overwritten by later ones
+CREATE TABLE IF NOT EXISTS analytics_snapshots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  platform TEXT NOT NULL,
+  remote_id TEXT NOT NULL,
+  job_id TEXT,
+  observed_at TEXT NOT NULL,        -- UTC ISO
+  period TEXT NOT NULL,             -- lifetime | day | range
+  period_start TEXT,
+  period_end TEXT,
+  metrics TEXT NOT NULL,            -- JSON: known metric names, null = unavailable
+  source TEXT NOT NULL,             -- manual-csv | manual-json | api
+  imported TEXT NOT NULL,
+  UNIQUE (platform, remote_id, observed_at, period, period_start, period_end)
+);
+
+CREATE TABLE IF NOT EXISTS revenue_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,               -- actual | forecast
+  source TEXT NOT NULL,             -- youtube | tiktok | affiliate | sponsorship | ...
+  period_start TEXT NOT NULL,
+  period_end TEXT NOT NULL,
+  amount REAL NOT NULL,
+  currency TEXT NOT NULL,
+  note TEXT,
+  created TEXT NOT NULL,
+  UNIQUE (kind, source, period_start, period_end, currency)
+);
+
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   ts TEXT NOT NULL,
@@ -133,7 +239,7 @@ class Database:
                 "INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', ?)",
                 (str(SCHEMA_VERSION),),
             )
-            # 2 → 3 only adds tables (created above): record the new version
+            # 2 → 3 → 4 only add tables (created above): record the new version
             c.execute("UPDATE meta SET value = ? WHERE key = 'schema_version' AND "
                       "CAST(value AS INTEGER) < ?", (str(SCHEMA_VERSION), SCHEMA_VERSION))
 

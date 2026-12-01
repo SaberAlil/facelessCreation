@@ -194,7 +194,9 @@ class CaptionEdit(BaseModel):
 # --------------------------------------------------------------------- app
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, background: bool = False) -> FastAPI:
+    """``background``: also run the durable queue worker and the scheduler threads (the
+    real server does; tests drive them directly)."""
     s = settings or get_settings()
     pl = Pipeline(Studio(s))
     worker = Worker(pl)
@@ -227,6 +229,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     def job(job_id: str) -> str:
         return pl.studio.get_job(job_id)["id"]
+
+    # ------------------------------------------------- 5WKnow Studio (V2)
+    from .studio_api import attach
+    attach(app, pl, background)
 
     # ------------------------------------------------------------ system
     @app.get("/api/health")
@@ -738,7 +744,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         d = pl.paths(job_id).export_dir
         files = sorted(f for f in d.iterdir() if f.is_file()) if d.is_dir() else []
         texts = {f.stem: f.read_text(encoding="utf-8") for f in files
-                 if f.name in ("youtube.txt", "tiktok.txt", "instagram.txt")}
+                 if f.name in ("youtube-title.txt", "youtube.txt", "tiktok.txt", "instagram.txt",
+                              "UPLOAD-CHECKLIST.txt")}
         meta = d / "metadata.json"
         labels = json.loads(meta.read_text(encoding="utf-8")).get("ai_labels", {}) \
             if meta.is_file() else {}
@@ -789,7 +796,7 @@ FILES = {
 
 
 def _lazy_app() -> FastAPI:
-    return create_app()
+    return create_app(background=True)
 
 
 def __getattr__(name: str) -> Any:  # ``uvicorn faceless_studio.api:app``

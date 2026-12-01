@@ -357,6 +357,30 @@ class FiveWConfig(_Section):
         return v
 
 
+class StudioConfig(_Section):
+    """5WKnow Studio operation (master prompt V2 §20-24). Safe defaults: approval mode,
+    live publishing off, never backfill missed days automatically."""
+    mode: Literal["manual", "approval", "autopilot"] = "approval"
+    # storage guard: never start work that would leave less than this free
+    min_free_gb: float = Field(2.0, ge=0.5)
+    short_job_gb: float = Field(0.4, gt=0)  # peak space of one Short (render work incl.)
+    long_job_gb: float = Field(1.2, gt=0)   # peak space of one long video
+    source_cache_days: int = Field(30, ge=1)  # cached source texts older than this refresh
+    keep_thumbnail_versions: int = Field(3, ge=1)
+    # persistent task queue
+    task_max_attempts: int = Field(3, ge=1, le=10)
+    task_backoff_s: float = Field(60.0, ge=1)  # doubled after every failed attempt
+    task_lease_s: float = Field(900.0, ge=30)  # a worker silent this long lost its task
+    worker_poll_s: float = Field(5.0, gt=0)
+    # scheduling: the long video goes out first, its Short this many minutes later
+    short_after_long_minutes: int = Field(45, ge=0, le=720)
+    rotate_slots: bool = False  # experiment: rotate categories between the five slots
+    production_start: str = ""  # first date to produce ("" = today); never backfilled
+    backfill_missed: bool = False  # True only if the owner wants missed days made later
+    reserve_days: int = Field(7, ge=0, le=30)
+    hashtags_max: int = Field(5, ge=1, le=10)
+
+
 class Settings(_Section):
     project_root: Path = Path(".")
     paths: PathsConfig = Field(default_factory=PathsConfig)
@@ -375,6 +399,7 @@ class Settings(_Section):
     cache: CacheConfig = Field(default_factory=CacheConfig)
     long: LongConfig = Field(default_factory=LongConfig)
     fivew: FiveWConfig = Field(default_factory=FiveWConfig)
+    studio: StudioConfig = Field(default_factory=StudioConfig)
 
     def duration_gate(self) -> DurationGate:
         """The final-length rule for these settings (long videos: inclusive 360-600 s;

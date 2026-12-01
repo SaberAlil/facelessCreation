@@ -25,6 +25,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from . import quantities as Q
 from .research import WIKI_UA, _stem, _wiki_get, fetch_any
 from .schemas import Research, Script, Source
 from .util import FacelessError
@@ -176,11 +177,23 @@ def source_text(src: Source, cache_dir: Path) -> str:
     return text
 
 
-_NUM = re.compile(r"\d[\d,.]*\d|\d")
-
-
 def _numbers(text: str) -> set[str]:
-    return {re.sub(r"[,.]", "", m.rstrip(".,")) for m in _NUM.findall(text)}
+    """Comparable quantities (value, kind, unit, currency): "3.14" ≠ "314", "10%" ≠ "10"."""
+    return Q.keys(text)
+
+
+_NEG = re.compile(r"\b(not|no|never|none|neither|nor|without|cannot|can't|isn't|wasn't|"
+                  r"aren't|weren't|didn't|doesn't|don't|hasn't|haven't|hadn't|won't|"
+                  r"wouldn't|couldn't|shouldn't|nobody|nothing|nowhere)\b", re.I)
+_CAUSAL = re.compile(r"\b(because|cause[sd]?|causing|due to|leads? to|led to|results? in|"
+                     r"resulted in|responsible for|thanks to|so that|therefore|triggers?|"
+                     r"triggered|produces?|produced|makes?|made)\b", re.I)
+_CORREL = re.compile(r"\b(linked (?:to|with)|associated with|correlat\w+|tied to|"
+                     r"connected (?:to|with)|related to)\b", re.I)
+
+
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if len(s.strip()) > 3]
 
 
 def _names(text: str) -> set[str]:
@@ -189,6 +202,10 @@ def _names(text: str) -> set[str]:
     for sent in re.split(r"(?<=[.!?])\s+", text):
         words = re.findall(r"[A-Za-z][A-Za-z'-]+", sent)
         out |= {w.lower() for w in words[1:] if w[0].isupper() and w.lower() not in _STOPWORDS}
+        # "Marie Curie discovered…": a first word followed by a capitalised one is a name
+        if len(words) > 1 and words[0][0].isupper() and words[1][0].isupper() and \
+                words[0].lower() not in _STOPWORDS:
+            out.add(words[0].lower())
     return out
 
 
@@ -198,34 +215,93 @@ def _content(text: str) -> set[str]:
 
 
 def supports(claim: str, source_text: str, min_overlap: float = 0.6) -> tuple[bool, str]:
-    """Word-overlap support: (ok, reason). All numbers and names of the claim must be in
-    the source, and at least ``min_overlap`` of its content words."""
-    low = source_text.lower()
-    src_nums = _numbers(source_text)
-    missing_nums = sorted(_numbers(claim) - src_nums)
-    if missing_nums:
-        return False, f"numbers not in source: {', '.join(missing_nums)}"
-    missing_names = sorted(n for n in _names(claim) if n not in low)
-    if missing_names:
-        return False, f"names not in source: {', '.join(missing_names)}"
+    """(ok, reason): see ``assess``. Kept for callers that only need yes/no."""
+    verdict, why, _ = assess(claim, source_text, min_overlap)
+    return verdict == "supports", why
+
+
+def assess(claim: str, source_text: str, min_overlap: float = 0.6
+           ) -> tuple[str, str, str]:
+    """Structured support check of one claim against one source.
+
+    The claim must be matched by **one passage** (1-3 consecutive sentences), not by words
+    scattered over the whole document. In that passage:
+      - every quantity of the claim has a matching quantity (value, sign, percent, scale,
+        currency, unit, approximate/bound — see ``quantities.matches``);
+      - every name (capitalised word) of the claim appears;
+      - at least ``min_overlap`` of the claim's content words appear;
+      - the negation is the same (a "not" on one side only is a contradiction);
+      - a causal claim ("because", "led to") needs causal wording, and a source that only
+        reports a correlation ("linked to", "associated with") does not support it.
+    Returns (verdict, reason, passage) with verdict "supports" | "contradicts" | "none".
+    This is a structured lexical check, not semantic entailment: paraphrases can be
+    missed (safe direction) and the result is recorded as such for human review.
+    """
     words = _content(claim)
     if not words:
-        return False, "no content words"
-    src_words = _content(source_text)
-    share = len(words & src_words) / len(words)
-    if share < min_overlap:
-        return False, f"only {share:.0%} of the claim's words in source"
-    return True, f"{share:.0%} word overlap"
+        return "none", "no content words", ""
+    names = _names(claim)
+    cq = Q.parse(claim)
+    claim_neg = len(_NEG.findall(claim)) % 2
+    causal = bool(_CAUSAL.search(claim))
+    sents = _sentences(source_text)
+    sent_words = [_content(s) & words for s in sents]
+    best: tuple[float, str] = (0.0, "")
+    fails: list[str] = []
+    contradiction = ""
+    for i in range(len(sents)):
+        for n in (1, 2, 3):
+            if i + n > len(sents):
+                break
+            share = len(set().union(*sent_words[i:i + n])) / len(words)
+            if share < min_overlap and share <= best[0]:
+                continue
+            passage = " ".join(sents[i:i + n])
+            low = passage.lower()
+            if share > best[0]:
+                best = (share, passage)
+            if share < min_overlap:
+                continue
+            if any(nm not in low for nm in names):
+                fails.append("names: " + ", ".join(sorted(nm for nm in names
+                                                          if nm not in low)))
+                continue
+            sq = Q.parse(passage)
+            ok, why = Q.supported(cq, sq)
+            if not ok:
+                conflict = Q.conflicting(cq, sq)
+                if conflict and n == 1:
+                    contradiction = contradiction or f"{conflict[0]}: “{passage[:160]}”"
+                fails.append("; ".join(why))
+                continue
+            if len(_NEG.findall(passage)) % 2 != claim_neg:
+                if n == 1:
+                    contradiction = contradiction or \
+                        f"negation differs from the source: “{passage[:160]}”"
+                continue
+            if causal and not _CAUSAL.search(passage):
+                fails.append("claim states a cause, source does not" +
+                             (" (only a correlation)" if _CORREL.search(passage) else ""))
+                continue
+            return "supports", f"{share:.0%} of the claim's words in one passage", passage
+    if contradiction:
+        return "contradicts", contradiction, ""
+    if fails:
+        return "none", fails[0], best[1]
+    return "none", f"no passage has {min_overlap:.0%} of the claim's words (best " \
+                   f"{best[0]:.0%})", best[1]
 
 
 @dataclass
 class ClaimEvidence:
     claim_id: str
     text: str
-    status: str  # verified | primary | single_source | unsupported
+    status: str  # verified | primary | single_source | conflicting | unsupported
     supported_by: list[str] = field(default_factory=list)
     sites: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    contradicted_by: list[str] = field(default_factory=list)
+    passages: dict[str, str] = field(default_factory=dict)  # source id → supporting text
 
 
 @dataclass
@@ -236,15 +312,23 @@ class EvidenceReport:
     uncovered_numbers: list[str]
     problems: list[str]
     checked: str = field(default_factory=lambda: date.today().isoformat())
+    uncovered_names: list[str] = field(default_factory=list)
+    needs_human_review: bool = True  # lexical checks never replace a human fact check
 
     def to_dict(self) -> dict:
         return asdict(self)
 
 
+METHOD = ("structured passage check against cached source text: quantities (value, sign, "
+          "percent, scale, currency, unit, approximation), names, negation, causation, "
+          "contradiction; lexical, not semantic entailment")
+
+
 def check_evidence(script: Script, research: Research, min_sites: int = 2,
-                   texts: dict[str, str] | None = None) -> EvidenceReport:
-    """Claim-by-claim support check (see module doc). ``texts``: full source texts by
-    source id (default: the research excerpts). Fails closed."""
+                   texts: dict[str, str] | None = None, question: str = "") -> EvidenceReport:
+    """Claim-by-claim support check (see module doc and ``assess``). ``texts``: full source
+    texts by source id (default: the research excerpts). Fails closed: a claim any source
+    contradicts is "conflicting" and blocks until a human resolves it."""
     if texts is None:
         texts = {s.id: f"{s.title}. {s.excerpt}" for s in research.sources if s.excerpt}
     primary = {s.id for s in research.sources if s.notes.upper().startswith("PRIMARY:")}
@@ -253,13 +337,19 @@ def check_evidence(script: Script, research: Research, min_sites: int = 2,
     for c in script.claims:
         ce = ClaimEvidence(c.id, c.text, "unsupported")
         for sid, text in texts.items():
-            ok, why = supports(c.text, text)
-            if ok:
+            verdict, why, passage = assess(c.text, text)
+            if verdict == "supports":
                 ce.supported_by.append(sid)
+                ce.passages[sid] = passage[:600]
+            elif verdict == "contradicts":
+                ce.contradicted_by.append(sid)
+                ce.notes.append(f"{sid} contradicts: {why}")
             elif sid in c.source_ids:
                 ce.notes.append(f"{sid}: {why}")
-        ce.sites = sorted({sites[s] for s in ce.supported_by})
-        if len(ce.sites) >= min_sites:
+        ce.sites = sorted({sites.get(s, s) for s in ce.supported_by})
+        if ce.contradicted_by:
+            ce.status = "conflicting"
+        elif len(ce.sites) >= min_sites:
             ce.status = "verified"
         elif any(s in primary for s in ce.supported_by):
             ce.status = "primary"
@@ -268,7 +358,11 @@ def check_evidence(script: Script, research: Research, min_sites: int = 2,
         out.append(ce)
     claimed = set().union(*(_numbers(c.text) for c in script.claims)) if script.claims \
         else set()
-    uncovered = sorted(_numbers(script.narration) - claimed)
+    uncovered = sorted({q.raw for q in Q.parse(script.narration)
+                        if Q.key(q) not in claimed})
+    claim_low = " ".join(c.text for c in script.claims).lower() + " " + question.lower() + \
+        " " + script.title.lower()
+    uncovered_names = sorted(n for n in _names(script.narration) if n not in claim_low)
     problems = []
     if not script.claims:
         problems.append("the script lists no claims to check")
@@ -279,7 +373,10 @@ def check_evidence(script: Script, research: Research, min_sites: int = 2,
     if uncovered:
         problems.append("numbers in the narration that no claim covers: "
                         + ", ".join(uncovered[:10]))
+    if uncovered_names:
+        problems.append("names in the narration that no claim covers: "
+                        + ", ".join(uncovered_names[:10]))
     return EvidenceReport(
-        status="insufficient" if problems else "verified",
-        method="word-overlap support against cached source text (not semantic entailment)",
-        claims=out, uncovered_numbers=uncovered, problems=problems)
+        status="insufficient" if problems else "verified", method=METHOD,
+        claims=out, uncovered_numbers=uncovered, problems=problems,
+        uncovered_names=uncovered_names)

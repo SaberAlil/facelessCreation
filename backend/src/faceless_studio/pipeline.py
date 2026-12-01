@@ -367,7 +367,8 @@ class Pipeline:
         if not appr:
             return False
         current = {"script": self.script_approval_hash, "assets": self.assets_output_hash,
-                   "final": self.final_approval_hash}[kind](job_id)
+                   "final": self.final_approval_hash,
+                   "evidence": self.evidence_input_hash}[kind](job_id)
         return current is not None and appr["artifact_hash"] == current
 
     # ---------------------------------------------------------------- state
@@ -497,60 +498,154 @@ class Pipeline:
 
         return self._run_stage(job_id, "research", None, fn, lambda: files_hash(p.research))
 
+    def evidence_input_hash(self, job_id: str) -> str | None:
+        """What an evidence check covers: the script and the research it was checked on."""
+        return self.script_approval_hash(job_id)
+
     def evidence(self, job_id: str) -> dict:
         """Evidence gate: check every claim of the script against the sources, save
-        evidence.json, and record the result on the job's topic (5WKnow plan)."""
+        evidence.json (with the hash of the script + research it checked), and update the
+        topic's combined status (both videos must pass, see ``topic_evidence_status``)."""
         from .evidence import check_evidence, source_text
         res = self.research(job_id)
         texts = {s.id: f"{s.title}. {source_text(s, self.s.cache_dir)}" for s in res.sources} \
             if self.s.research.full_text_evidence else None
         rep = check_evidence(self.require_script(job_id), res,
-                             self.s.research.min_independent_sites, texts).to_dict()
+                             self.s.research.min_independent_sites, texts,
+                             question=self.studio.job_input(job_id).topic).to_dict()
+        rep["inputs_hash"] = self.evidence_input_hash(job_id)
         write_json(self.paths(job_id).root / "evidence.json", rep)
-        tid = self.topic_id(job_id)
-        if tid:
-            from .topics import revise
-            try:
-                revise(self.studio.db, tid, f"evidence check of {job_id}",
-                       research_status=rep["status"])
-            except Exception as e:  # noqa: BLE001 (topic not imported: report only)
-                log.warning("topic %s not updated: %s", tid, e)
+        self._sync_topic_evidence(job_id, f"evidence check of {job_id}")
         return rep
+
+    def evidence_state(self, job_id: str) -> dict:
+        """The job's evidence result *now*: missing | stale (script or research changed
+        since the check) | insufficient | verified | accepted (owner accepted the listed
+        problems for exactly this script + research)."""
+        f = self.paths(job_id).root / "evidence.json"
+        if not f.is_file():
+            return {"status": "missing", "current": False, "problems": []}
+        rep = read_json(f)
+        current = rep.get("inputs_hash") is not None and \
+            rep.get("inputs_hash") == self.evidence_input_hash(job_id)
+        status = rep.get("status", "insufficient") if current else "stale"
+        if status == "insufficient" and self.approval_valid(job_id, "evidence"):
+            status = "accepted"
+        return {"status": status, "current": current, "problems": rep.get("problems", []),
+                "checked": rep.get("checked")}
+
+    def accept_evidence(self, job_id: str, reason: str, reviewer: str | None = None) -> dict:
+        """The owner fact-checked the open problems by hand and accepts them, for exactly
+        this script + research (any later change invalidates the acceptance)."""
+        if len(reason.strip()) < 10:
+            raise ValidationFailed("say what you checked (at least 10 characters)")
+        st = self.evidence_state(job_id)
+        if st["status"] in ("missing", "stale"):
+            raise GateError("run the evidence check on the current script first",
+                            hint=f"faceless evidence {job_id}")
+        h = self.evidence_input_hash(job_id)
+        assert h
+        self.studio.approve(job_id, "evidence", h, reviewer, reason,
+                            {"problems": st["problems"]})
+        self._sync_topic_evidence(job_id, f"evidence accepted for {job_id}")
+        return self.evidence_state(job_id)
+
+    def topic_evidence_status(self, topic_id: str) -> str:
+        """Combined status of a topic's Short and long video. ``verified`` only when both
+        current checks pass; ``insufficient`` when a current check fails; ``stale`` when a
+        check no longer matches its script; ``accepted`` when the owner accepted problems."""
+        rows = self.studio.db.all("SELECT job_id FROM topic_jobs WHERE topic_id = ?",
+                                  (topic_id,))
+        states = [self.evidence_state(r["job_id"])["status"] for r in rows]
+        if len(states) < 2 or "missing" in states:
+            return "insufficient" if "insufficient" in states else "unverified"
+        if "insufficient" in states:
+            return "insufficient"
+        if "stale" in states:
+            return "stale"
+        return "verified" if all(x == "verified" for x in states) else "accepted"
+
+    def _sync_topic_evidence(self, job_id: str, reason: str) -> None:
+        tid = self.topic_id(job_id)
+        if not tid:
+            return
+        from .topics import revise
+        try:
+            revise(self.studio.db, tid, reason,
+                   research_status=self.topic_evidence_status(tid))
+        except Exception as e:  # noqa: BLE001 (topic not imported: report only)
+            log.warning("topic %s not updated: %s", tid, e)
 
     def make_pair(self, topic_id: str) -> dict[str, str]:
         """The Short and the long video for a 5WKnow topic (created once; again returns the
-        same jobs). Both are animated, share one research file and one evidence check."""
+        same jobs). Both are animated, share one research file and one evidence check.
+
+        Concurrency-safe: a per-topic cross-process lock serialises callers, and a job is
+        only kept when its ``topic_jobs`` row is written; a job directory left by a crash
+        (no row) is removed by ``reconcile_pairs``."""
         from .topics import get_topic, revise
-        t = get_topic(self.studio.db, topic_id)
-        jobs = {r["format"]: r["job_id"] for r in self.studio.db.all(
-            "SELECT format, job_id FROM topic_jobs WHERE topic_id = ?", (topic_id,))}
-        ref = {"topic_id": topic_id, "source_file": self._base_s.fivew.topics_file,
-               "sheet": None, "row": None, "original_topic": t["original_question"],
-               "extra": {"W": t["category"], "Series": "why", "Domain": t["domain"],
-                         "Subject": t["subject"]}}
-        for fmt in ("short", "long"):
-            if fmt in jobs:
-                continue
-            j = self.studio.create_job(t["question"], None, t["date"], ref,
-                                       notes=f"5WKnow {topic_id} ({fmt})")
-            if fmt == "long":
-                self.make_long(j.id)
-            f = self.paths(j.id).root / "options.json"
-            write_json(f, {**self._stored_options(j.id), "visuals": "animated",
-                           "format": "why"})
-            self.studio.db.execute(
-                "INSERT INTO topic_jobs(topic_id, format, job_id, created) VALUES (?,?,?,?)",
-                (topic_id, fmt, j.id, utcnow()))
-            jobs[fmt] = j.id
-        if t["status"] == "planned":
-            revise(self.studio.db, topic_id, "short and long jobs created",
-                   status="researching")
+        with file_lock(self.s.locks_dir, f"topic-{topic_id}", "make_pair", 120):
+            t = get_topic(self.studio.db, topic_id)
+            jobs = {r["format"]: r["job_id"] for r in self.studio.db.all(
+                "SELECT format, job_id FROM topic_jobs WHERE topic_id = ?", (topic_id,))}
+            ref = {"topic_id": topic_id, "source_file": self._base_s.fivew.topics_file,
+                   "sheet": None, "row": None, "original_topic": t["original_question"],
+                   "extra": {"W": t["category"], "Series": "why", "Domain": t["domain"],
+                             "Subject": t["subject"]}}
+            for fmt in ("short", "long"):
+                if fmt in jobs:
+                    continue
+                j = self.studio.create_job(t["question"], None, t["date"], ref,
+                                           notes=f"5WKnow {topic_id} ({fmt})")
+                try:
+                    if fmt == "long":
+                        self.make_long(j.id)
+                    f = self.paths(j.id).root / "options.json"
+                    write_json(f, {**self._stored_options(j.id), "visuals": "animated",
+                                   "format": "why"})
+                    self.studio.db.execute(
+                        "INSERT INTO topic_jobs(topic_id, format, job_id, created) "
+                        "VALUES (?,?,?,?)", (topic_id, fmt, j.id, utcnow()))
+                except BaseException:
+                    self._discard_job(j.id)  # never leave a half-made job behind
+                    raise
+                jobs[fmt] = j.id
+            if t["status"] == "planned":
+                revise(self.studio.db, topic_id, "short and long jobs created",
+                       status="researching")
         return jobs
+
+    def _discard_job(self, job_id: str) -> None:
+        """Remove a job that never became part of a topic pair (no artifacts of value)."""
+        db = self.studio.db
+        with db.connect() as c:
+            for table in ("transitions", "stage_runs", "approvals"):
+                c.execute(f"DELETE FROM {table} WHERE job_id = ?", (job_id,))  # noqa: S608
+            c.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
+        shutil.rmtree(self.paths(job_id).root, ignore_errors=True)
+
+    def reconcile_pairs(self, dry_run: bool = True) -> list[str]:
+        """Jobs created for a 5WKnow topic that never got their ``topic_jobs`` row (crash
+        between the two steps) and have no script yet: listed, and removed unless dry_run."""
+        linked = {r["job_id"] for r in self.studio.db.all(
+            "SELECT job_id FROM topic_jobs UNION SELECT job_id FROM topic_jobs_history")}
+        orphans = []
+        for row in self.studio.list_jobs():
+            if row["id"] in linked or not self.topic_id(row["id"]):
+                continue
+            if self.paths(row["id"]).script.is_file():
+                continue  # has work in it: leave for the owner
+            orphans.append(row["id"])
+            if not dry_run:
+                self._discard_job(row["id"])
+        return orphans
 
     def produce_topic(self, topic_id: str, on_step: Callable[[str], None] | None = None
                       ) -> dict[str, Any]:
         """Both videos of a topic up to script review: create the pair, research once,
         write the Short and the long script, then run the evidence check on each."""
+        from .storage import pair_gb, require_space
+        require_space(self.s, pair_gb(self.s), f"producing topic {topic_id}")
         jobs = self.make_pair(topic_id)
         self.prepare_research(jobs["short"])
         self.share_research(jobs["short"], jobs["long"])
@@ -1040,6 +1135,9 @@ class Pipeline:
                                      force_encoder=encoder)
         stage = "preview" if preview else "render"
         in_hash = self.render_input_hash(job_id, preview)
+        from .storage import require_space
+        require_space(self.s, self.s.studio.long_job_gb if self.shape(job_id) == "long"
+                      else self.s.studio.short_job_gb, f"rendering {job_id}")
 
         def fn(metrics: StageMetrics) -> dict:
             # One render at a time across processes and batch workers.
@@ -1086,6 +1184,11 @@ class Pipeline:
             required=False)
         rp = research.research_problems(self.research(job_id))
         add("research complete", not rp, "; ".join(rp[:4]) or "ok", required=False)
+        if self.topic_id(job_id):  # 5WKnow: evidence gate (V2 §9.2), current for this script
+            ev = self.evidence_state(job_id)
+            add("evidence verified (or accepted by the owner) for the current script",
+                ev["status"] in ("verified", "accepted"),
+                ev["status"] + (": " + "; ".join(ev["problems"][:2]) if ev["problems"] else ""))
         add("narration current", self.stage_fresh(job_id, "voice"))
         vt = self.timing(job_id)
         add("narration is production voice (not demo)", bool(vt and not vt.demo),

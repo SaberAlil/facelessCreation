@@ -61,9 +61,12 @@ export class PublishStep {
   copied = signal('');
   error = signal('');
   long = () => this.job().options.shape === 'long'; // horizontal video: YouTube only
-  platforms = () => this.long() ? [{ key: 'youtube', name: 'YouTube (long video)' }]
-    : [{ key: 'youtube', name: 'YouTube Shorts' }, { key: 'tiktok', name: 'TikTok' },
-       { key: 'instagram', name: 'Instagram Reels' }];
+  platforms = () => this.long()
+    ? [{ key: 'youtube-title', name: 'YouTube title' }, { key: 'youtube', name: 'YouTube description (long video)' },
+       { key: 'UPLOAD-CHECKLIST', name: 'Before you upload (do not paste)' }]
+    : [{ key: 'youtube-title', name: 'YouTube Shorts title' }, { key: 'youtube', name: 'YouTube Shorts description' },
+       { key: 'tiktok', name: 'TikTok caption' }, { key: 'instagram', name: 'Instagram Reels caption' },
+       { key: 'UPLOAD-CHECKLIST', name: 'Before you upload (do not paste)' }];
 
   constructor() { effect(() => { this.version(); this.load(); }); }
 

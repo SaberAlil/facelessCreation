@@ -186,12 +186,16 @@ def test_export_package_contents(pipeline, short_script, research_file, tone_tts
     names = sorted(f.name for f in out.iterdir())
     thumbs = [n for n in names if "-thumb" in n]  # generated thumbnails (with Remotion)
     assert [n for n in names if n not in thumbs] == sorted([
-        f"{j}.mp4", f"{j}-cover.png", f"{j}.en.srt", "youtube.txt", "tiktok.txt",
-        "instagram.txt", "sources.json", "metadata.json", "review.json", "AI-LABELS.txt"])
+        f"{j}.mp4", f"{j}-cover.png", f"{j}.en.srt", "youtube-title.txt", "youtube.txt",
+        "tiktok.txt", "instagram.txt", "sources.json", "metadata.json", "review.json",
+        "AI-LABELS.txt", "UPLOAD-CHECKLIST.txt", "titles.json"])
     assert not thumbs or {f"{j}-thumbnail.jpg", f"{j}-thumbnail-vertical.jpg"} <= set(thumbs)
     yt = (out / "youtube.txt").read_text()
+    # publishable text only; operator instructions live in UPLOAD-CHECKLIST.txt (V2 §9.5)
+    assert (out / "youtube-title.txt").read_text().strip() == "Test Video Title"
+    assert "AI label" not in yt and "Before posting" not in yt and "](" not in yt
     # synthetic narration, real/generated pictures only: AI label recommended, not required
-    assert "TITLE: Test Video Title" in yt and "AI label: RECOMMENDED" in yt
+    assert "AI label: RECOMMENDED" in (out / "UPLOAD-CHECKLIST.txt").read_text()
     # cross-links: YouTube text → TikTok account, TikTok text → YouTube channel
     assert "More on TikTok: https://www.tiktok.com/@5wknow" in yt
     assert "youtube.com/channel/UCTGh2B4agMbzSHFVEhKjk2w" in (out / "tiktok.txt").read_text()

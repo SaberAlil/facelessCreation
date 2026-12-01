@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import csv
+import re
 import shutil
 from pathlib import Path
+from urllib.parse import quote, urlsplit, urlunsplit
 
 from . import compliance
 from .config import Settings
@@ -13,10 +15,84 @@ from .schemas import AssetManifest, JobInput, Research, Script, VoiceTiming
 from .util import atomic_write_text, sha256_file, utcnow, write_json
 
 DISCLOSURE = (
-    "Before posting (delete this part):\n"
     "- Add #ad / paid-partnership disclosure if this post contains affiliate links or "
     "sponsorship.\n"
 )
+# Platform field limits (checked 2026-12; YouTube counts the description in bytes and
+# refuses "<" and ">"). Configurable values would only ever be lower than these.
+YOUTUBE_TITLE_MAX = 100
+YOUTUBE_DESCRIPTION_MAX_BYTES = 5000
+CAPTION_MAX = 2200  # TikTok and Instagram captions (conservative common limit)
+
+_PATH_SAFE = "/:@!$&'*+,;=-._~"
+_QUERY_SAFE = "/?:@!$&'*+,;=-._~"
+
+
+def source_url(value: str) -> str:
+    """A plain, clickable http(s) URL for a description, or "" when unsafe/invalid.
+
+    Markdown is removed (``[title](url)``, ``<url>``, ``\\(``), unsafe characters are
+    percent-encoded ("(" → "%28") while valid existing escapes, the query and the fragment
+    are kept (no double encoding). Credentials, control characters and other schemes
+    (javascript:, data:, file:) are refused."""
+    raw = value.strip()
+    m = re.fullmatch(r"\[[^\]]*\]\((.+)\)", raw)
+    if m:
+        raw = m.group(1).strip()
+    raw = raw.strip("<>").replace("\\", "")
+    if not raw or any(ord(c) < 32 or ord(c) == 127 or c.isspace() for c in raw):
+        return ""
+    try:
+        parts = urlsplit(raw)
+        if parts.scheme.lower() not in ("http", "https") or not parts.hostname or \
+                parts.username or parts.password:
+            return ""
+    except ValueError:
+        return ""
+
+    def enc(v: str, safe: str) -> str:
+        v = re.sub(r"%(?![0-9A-Fa-f]{2})", "%25", v)  # a lone % becomes %25
+        return quote(v, safe=safe + "%")
+
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), enc(parts.path, _PATH_SAFE),
+                       enc(parts.query, _QUERY_SAFE), enc(parts.fragment, _QUERY_SAFE)))
+
+
+def source_lines(sources, max_bytes: int = 3000) -> tuple[str, int]:
+    """Sources as "title" + newline + URL entries, never cut inside an entry. Returns the
+    text and how many sources did not fit (they stay listed in sources.json)."""
+    entries: list[str] = []
+    left = 0
+    for src in sources:
+        url = source_url(str(src.url)) if src.url else ""
+        if not url:
+            continue
+        title = " ".join(re.sub(r"[<>\\*_`\[\]]", "", src.title).split())[:150]
+        entry = f"{title}\n{url}"
+        if len("\n\n".join([*entries, entry]).encode()) > max_bytes:
+            left += 1
+            continue
+        entries.append(entry)
+    return "\n\n".join(entries), left
+
+
+def _youtube_clean(text: str) -> str:
+    """No Markdown links (YouTube shows them literally) and no "<"/">" (refused)."""
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^()\s]+(?:\([^()\s]*\)[^()\s]*)*)\)",
+                  lambda m: f"{m.group(1)}: {source_url(m.group(2)) or m.group(2)}", text)
+    return text.replace("<", "‹").replace(">", "›")
+
+
+def fit_description(blocks: list[str], max_bytes: int = YOUTUBE_DESCRIPTION_MAX_BYTES
+                    ) -> str:
+    """Join description blocks in priority order; a block that would pass the limit is
+    left out whole (never cut mid-sentence or mid-URL)."""
+    out: list[str] = []
+    for b in blocks:
+        b = b.strip()
+        if b and len("\n\n".join([*out, b]).encode()) <= max_bytes:
+            out.append(b)
+    return "\n\n".join(out) + "\n"
 
 
 def _credits(manifest: AssetManifest) -> list[str]:
@@ -32,21 +108,31 @@ def _credits(manifest: AssetManifest) -> list[str]:
     return lines
 
 
-def _platform_text(title: str, body: str, tags: list[str], credits: list[str],
-                   label: dict | None = None, disclaimers: list[str] | None = None) -> str:
-    parts = [title.strip(), "", body.strip()]
-    if disclaimers:
-        parts += ["", " ".join(disclaimers)]
-    if credits:
-        parts += ["", "Credits: " + "; ".join(credits)]
-    if tags:
-        parts += ["", " ".join(tags)]
-    parts += ["", "---", DISCLOSURE.rstrip("\n")]
-    if label:
-        parts.append(f"- AI label: {label['label'].upper()} ({'; '.join(label['why'])})")
-        if label["label"] != "not needed":
-            parts.append(f"  {label['how']}")
-    return "\n".join(p for p in parts if p is not None).strip() + "\n"
+def _caption(body: str, tags: list[str], credits: list[str],
+             disclaimers: list[str] | None, max_chars: int = CAPTION_MAX) -> str:
+    """Publishable caption text only (no operator instructions)."""
+    blocks = [body.strip(), " ".join(disclaimers or []),
+              ("Credits: " + "; ".join(credits)) if credits else "", " ".join(tags)]
+    out: list[str] = []
+    for blk in blocks:
+        if blk and len("\n\n".join([*out, blk])) <= max_chars:
+            out.append(blk)
+    return "\n\n".join(out) + "\n"
+
+
+def upload_checklist(labels: dict, platforms: list[str], extra: list[str]) -> str:
+    """Operator instructions, kept out of the text you paste on the platforms."""
+    lines = ["Upload checklist (do not paste this text on the platforms)", "",
+             DISCLOSURE.rstrip("\n")]
+    for k in platforms:
+        lab = labels.get(k)
+        if lab:
+            lines.append(f"- {k.capitalize()} AI label: {lab['label'].upper()} "
+                         f"({'; '.join(lab['why'])})")
+            if lab["label"] != "not needed":
+                lines.append(f"  {lab['how']}")
+    lines += [f"- {x}" for x in extra]
+    return "\n".join(lines) + "\n"
 
 
 def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
@@ -58,7 +144,11 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     base = f"{job.id}"
-    shutil.copy2(paths.final, tmp / f"{base}.mp4")
+    # one canonical master (render/final.mp4): the export holds a relative read-only link,
+    # not a second copy (V2 §9.6). Re-rendering replaces final.mp4 atomically and changes
+    # its hash, which invalidates the final approval and this export.
+    import os
+    os.symlink(os.path.join("..", paths.render_dir.name, paths.final.name), tmp / f"{base}.mp4")
     shutil.copy2(paths.render_dir / "cover.png", tmp / f"{base}-cover.png")
     import json as _json
     lang = _json.loads(paths.captions_json.read_text(encoding="utf-8")).get("language", "en")
@@ -83,14 +173,29 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
             plan_file.read_text(encoding="utf-8"))), timing, s.render.fps))
         if chapters:
             yt_body = f"{yt_body}\n\nChapters:\n" + "\n".join(chapters)
-    if research.sources:  # source-bearing description
-        yt_body += "\n\nSources:\n" + "\n".join(
-            f"- {x.title}: {x.url}" for x in research.sources if x.url)[:3000]
+    notes: list[str] = []
+    src_text, left = source_lines(research.sources) if research.sources else ("", 0)
+    if left:
+        notes.append(f"{left} more source(s) did not fit the description: see sources.json")
+    blocks = [yt_body]
+    if src_text:  # source-bearing description: title line, URL line
+        blocks.append("Sources:\n" + src_text)
+    if disclaimers:
+        blocks.append(" ".join(disclaimers))
+    if credits:
+        blocks.append("Credits: " + "; ".join(credits))
     if s.fivew.tiktok_url:  # cross-link: YouTube → TikTok
-        yt_body += f"\n\nMore on TikTok: {s.fivew.tiktok_url}"
-    atomic_write_text(tmp / "youtube.txt", _platform_text(
-        f"TITLE: {yt_title[:100]}", yt_body, tags[:5], credits,
-        labels["youtube"], disclaimers))
+        blocks.append(f"More on TikTok: {s.fivew.tiktok_url}")
+    blocks.append(" ".join(tags[:5]))
+    from .titles import candidates as title_candidates
+    extra = (job.calendar_ref or {}).get("extra") or {}
+    titles = title_candidates(job.topic, script.title, yt_title, str(extra.get("Subject", "")),
+                              "long" if s.render.width > s.render.height else "short")
+    write_json(tmp / "titles.json", titles)  # variants kept for future A/B comparison
+    yt_title = titles["selected"] or yt_title
+    atomic_write_text(tmp / "youtube-title.txt", _youtube_clean(yt_title)[:YOUTUBE_TITLE_MAX]
+                      + "\n")
+    atomic_write_text(tmp / "youtube.txt", fit_description([_youtube_clean(b) for b in blocks]))
     thumbs = paths.root / "thumbnails"
     # 5WKnow thumbnails: the chosen ones and every candidate (also when none was chosen)
     for name in ("thumbnail.jpg", "thumbnail-vertical.jpg"):
@@ -109,11 +214,13 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
         tt_body = p.tiktok_caption or script.hook
         if s.fivew.youtube_url:  # cross-link: TikTok → YouTube (long deep dives there)
             tt_body += f"\n\nFull deep dives on YouTube: {s.fivew.youtube_url}"
-        atomic_write_text(tmp / "tiktok.txt", _platform_text(
-            "", tt_body, tags, credits, labels["tiktok"], disclaimers))
-        atomic_write_text(tmp / "instagram.txt", _platform_text(
-            "", p.instagram_caption or script.hook, tags, credits, labels["instagram"],
-            disclaimers))
+        atomic_write_text(tmp / "tiktok.txt", _caption(tt_body, tags[:5], credits, disclaimers))
+        atomic_write_text(tmp / "instagram.txt", _caption(
+            p.instagram_caption or script.hook, tags[:5], credits, disclaimers))
+        notes.append("TikTok and Instagram do not make links in captions clickable")
+    platforms = ["youtube"] if s.render.width > s.render.height else \
+        ["youtube", "tiktok", "instagram"]
+    atomic_write_text(tmp / "UPLOAD-CHECKLIST.txt", upload_checklist(labels, platforms, notes))
     atomic_write_text(tmp / "AI-LABELS.txt", compliance.labels_text(labels))
 
     sources = {
@@ -132,7 +239,8 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
     write_json(tmp / "sources.json", sources)
     files = {}
     for f in sorted(tmp.iterdir()):
-        files[f.name] = {"sha256": sha256_file(f), "bytes": f.stat().st_size}
+        files[f.name] = {"sha256": sha256_file(f), "bytes": f.stat().st_size,
+                         **({"link_to": "render/final.mp4"} if f.is_symlink() else {})}
     metadata = {
         "job": job.model_dump(), "title": script.title, "exported": utcnow(),
         "channel": s.channel.name, "duration_s": validation.get("duration"),

@@ -332,8 +332,14 @@ def history_file(s: Settings) -> Path:
 def generate(s: Settings, job_root: Path, script: Script, plan: ScenePlan | None,
              category: str, question: str, subject: str, use_llm: bool = True,
              context: str = "") -> dict:
-    """Render, check and choose the thumbnails of one video into job_root/thumbnails."""
-    out_dir = job_root / "thumbnails"
+    """Render, check and choose the thumbnails of one video into job_root/thumbnails.
+
+    Built in a staging folder: the previous valid set is only replaced when a new
+    candidate passes QA (then it is kept in thumbnail_versions/, last KEEP_VERSIONS).
+    When no candidate passes, the previous set stays and the rejected attempt is kept in
+    thumbnails.rejected/ for inspection (V2 §9.7, §18)."""
+    final_dir = job_root / "thumbnails"
+    out_dir = job_root / ".thumbnails.new"
     shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True)
     hist_f = history_file(s)
@@ -350,7 +356,7 @@ def generate(s: Settings, job_root: Path, script: Script, plan: ScenePlan | None
     hs = heroes(plan, script, category, subject)
     picks = candidates(hs, category, history)
     logo = s.watermark_file()
-    public = job_root / "thumbnails" / ".public"
+    public = out_dir / ".public"
     (public / "media").mkdir(parents=True)
     if logo:
         shutil.copyfile(logo, public / "media" / f"logo{logo.suffix}")
@@ -399,6 +405,13 @@ def generate(s: Settings, job_root: Path, script: Script, plan: ScenePlan | None
         {"text": t, "highlight": h, "problems": p} for t, h, p in checked],
         "candidates": results, "chosen": best and best["file"],
         "chosen_vertical": vert and vert["file"], "render_failures": failed}
+    if not (best or vert):  # nothing valid: keep the previous set untouched
+        report["kept_previous"] = final_dir.is_dir()
+        write_json(out_dir / "thumbnails.json", report)
+        rejected = job_root / "thumbnails.rejected"
+        shutil.rmtree(rejected, ignore_errors=True)
+        out_dir.replace(rejected)
+        return report
     write_json(out_dir / "thumbnails.json", report)
     if best:
         shutil.copyfile(out_dir / best["file"], out_dir / "thumbnail.jpg")
@@ -409,9 +422,29 @@ def generate(s: Settings, job_root: Path, script: Script, plan: ScenePlan | None
             history.append({"ts": utcnow(), "job": job_root.name, "template": r["template"],
                             "hash": r["hash"], "vertical": r["file"].endswith("-v.jpg"),
                             "headline": r["headline"]})
+    _swap_in(out_dir, final_dir, job_root / "thumbnail_versions")
     hist_f.parent.mkdir(parents=True, exist_ok=True)
     write_json(hist_f, history[-500:])
     return report
+
+
+KEEP_VERSIONS = 3
+
+
+def _swap_in(new: Path, final: Path, versions: Path) -> None:
+    """Replace ``final`` with ``new``; the old valid set moves to versions/<timestamp>."""
+    if final.is_dir():
+        versions.mkdir(parents=True, exist_ok=True)
+        stamp = utcnow().replace(":", "").replace("-", "")[:15]
+        dest = versions / stamp
+        n = 1
+        while dest.exists():
+            dest = versions / f"{stamp}-{n}"
+            n += 1
+        final.replace(dest)
+        for old in sorted(versions.iterdir())[:-KEEP_VERSIONS]:
+            shutil.rmtree(old, ignore_errors=True)
+    new.replace(final)
 
 
 def job_inputs(pl: Any, job_id: str) -> dict[str, Any]:

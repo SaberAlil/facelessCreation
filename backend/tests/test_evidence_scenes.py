@@ -47,7 +47,7 @@ def test_word_overlap_support():
     ok, why = supports("Schwarzschild found the solution in 1915.", ARTICLE)
     assert not ok and "1915" in why
     ok, why = supports("Stephen Hawking coined the term black hole.", ARTICLE)
-    assert not ok and "hawking" in why
+    assert not ok  # V2: no single passage names Hawking (reason wording changed)
 
 
 def _script(claims: list[tuple[str, str]], narration: str) -> Script:

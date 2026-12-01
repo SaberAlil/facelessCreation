@@ -130,13 +130,49 @@ mall illustration). Suite: 208 passed.
 Not yet: performance-based template selection (needs YouTube analytics, Stage G); licensed
 archival portraits for WHO thumbnails (ImageReveal path exists, no automatic search yet).
 
+## Checkpoint 6 — 1 Dec 2026 (V2 master prompt: Phases 0, 1, 5, 6, 7-9 partly)
+
+Spec V2: `5wknow-master/5wknow-master/MASTER_IMPLEMENTATION_V2.md`. Requirement status:
+`docs/IMPLEMENTATION_CHECKLIST.md` (authoritative). Work is on local branch `5wknow-studio`.
+
+- Phase 0: upgrade branch `origin/5wknow-studio-upgrade` (`daf017b`) reviewed, **not merged**
+  (its URL encoder had a pasted-code bug); its ideas re-implemented with tests. Baseline
+  210 passed. Disk 99 % full (5.9 GB free).
+- Phase 1 (tested): evidence V2 (`quantities.py`, passage-level `evidence.assess`,
+  negation/causation/contradiction, uncovered names); evidence tied to script+research
+  hash, stale detection, owner acceptance, combined pair status; question validation for
+  every path, near-duplicates, question change archives the old pair; concurrency-safe
+  pair creation + `reconcile_pairs`; export: publishable texts only, `youtube-title.txt`,
+  `UPLOAD-CHECKLIST.txt`, URL sanitising, 5000-byte limit, canonical master symlink;
+  atomic versioned thumbnails; storage guard/forecast/cleanup/backup/restore.
+- Phase 5 (tested): durable queue `taskqueue.py` (leases, heartbeats, retries, dead letter,
+  pause, cancel, emergency stop, idempotency, dependencies), real SIGKILL recovery test,
+  `automation.py` (modes, daily orchestration, autopilot rules, scheduler tick, reserve),
+  `schedule.py` (Europe/Rome, DST gap/fold, long first + Short 45 min later).
+- Phase 6: `qa.py` QA manifest (hard/warn/review, not_run never passes, FFmpeg
+  black/freeze/silence scans).
+- Phases 8–9: `publishing.py` (dry run, manual URL recording, needs_check, missed slots,
+  live gated and not implemented), `analytics.py` (validated all-or-nothing imports,
+  snapshot history, revenue actual vs forecast), `reports.py` weekly report.
+- API `studio_api.py` + CLI `cli_studio.py` (same functions); server starts the worker and a
+  scheduler thread that acts only when the owner enables it.
+- Frontend: sidebar shell, brand tokens, light/dark; pages Studio, Topics, Factory, Quality,
+  Publishing, Insights, System (build OK, 14 frontend tests).
+- Docs: ARCHITECTURE, OPERATIONS, SECURITY, PUBLISHING_SETUP, TROUBLESHOOTING, USER_GUIDE,
+  API_REFERENCE (generated), IMPLEMENTATION_CHECKLIST, TEST_RESULTS; CLAUDE.md updated.
+
+Effects on existing jobs: their `evidence.json` files predate the hash → shown as
+"stale" until the evidence check runs again; their export packages are in the old text
+format until re-exported (`faceless export JOB`).
+
 ## Next step (start here)
 
-1. Draft a new pair with the fixed research (5 second sources) and measure evidence again.
-2. Stage E: data step for charts/comparisons — numbers only from verified claims, then the
-   planner may use BarChart/SizeComparison/etc.; daily orchestration (`faceless daily
-   --date`) that makes all five topics of a date and stops at reviews; resume after crash.
-3. Shorts length: 86.9 s is inside the gate but near 90 — consider 165–185 words.
+1. Evidence-backed visual data layer (numbers only from verified claims) so the planner can
+   use the 10 unused scene types (BarChart … ImageReveal).
+2. Topic scoring with "unavailable" metrics + replacement suggestions for blocked topics.
+3. Hook candidates (≥ 5) and title candidates (≥ 5) with rule-based scoring.
+4. Acceptance A on one topic (needs evidence to pass), then benchmark (Acceptance G).
+5. Deliberately broken sample videos for the black/frozen/silence QA tests.
 
 ## Known blockers / decisions for the owner
 
@@ -147,5 +183,5 @@ archival portraits for WHO thumbnails (ImageReveal path exists, no automatic sea
 
 ## Test log
 
-- 2026-12-01: `pytest -q` → 145 passed (baseline); after Stage B → 171 passed; after
+- 2026-12-01: V2 session → 273 passed (see docs/TEST_RESULTS.md). Earlier: `pytest -q` → 145 passed (baseline); after Stage B → 171 passed; after
   B2/C → 181; after D → 192; after checkpoint 4 → 194 passed, ruff clean.

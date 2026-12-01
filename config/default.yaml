@@ -248,3 +248,20 @@ fivew:
     WHEN: '18:00'
     WHY: '21:00'
   long_offset_minutes: 60
+studio:
+  mode: approval
+  min_free_gb: 2.0
+  short_job_gb: 0.4
+  long_job_gb: 1.2
+  source_cache_days: 30
+  keep_thumbnail_versions: 3
+  task_max_attempts: 3
+  task_backoff_s: 60.0
+  task_lease_s: 900.0
+  worker_poll_s: 5.0
+  short_after_long_minutes: 45
+  rotate_slots: false
+  production_start: ''
+  backfill_missed: false
+  reserve_days: 7
+  hashtags_max: 5

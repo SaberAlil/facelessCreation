@@ -147,4 +147,4 @@ def test_old_database_migrated_keeps_rows(tmp_path):
     assert db.one("SELECT topic FROM calendar WHERE day = 1")["topic"] == "A"
     db.execute("INSERT INTO calendar VALUES (2, '2027-01-01', 'B', 'B', 'f.xlsx', NULL, 3, '{}')")
     assert len(db.all("SELECT * FROM calendar WHERE date = '2027-01-01'")) == 2
-    assert db.one("SELECT value FROM meta WHERE key = 'schema_version'")["value"] == "3"
+    assert db.one("SELECT value FROM meta WHERE key = 'schema_version'")["value"] == "4"

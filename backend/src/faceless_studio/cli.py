@@ -930,7 +930,7 @@ def export(job_id: JobArg) -> None:
     console.print(f"[green]exported[/] {o.details['dir']}")
     for f in o.details["files"]:
         console.print(f"  {f}")
-    console.print("Publishing is manual. Read the disclosure reminder in youtube.txt.")
+    console.print("Publishing is manual: read UPLOAD-CHECKLIST.txt before posting.")
 
 
 # ------------------------------------------------------------------- make
@@ -1064,6 +1064,8 @@ def gpu_status() -> None:
     holder = lock.read_text().strip() if lock.is_file() else ""
     console.print(f"GPU lock: {holder or 'free'}")
 
+
+from . import cli_studio  # noqa: E402,F401  (5WKnow Studio commands: daily, queue, qa …)
 
 if __name__ == "__main__":
     app()

@@ -26,6 +26,62 @@ def normalize(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
 
 
+_STOP = {"the", "a", "an", "of", "and", "or", "to", "in", "on", "for", "is", "are", "was",
+         "were", "do", "does", "did", "who", "what", "where", "when", "why", "how", "it",
+         "its", "from", "with", "by", "at", "as", "that", "this", "first", "so"}
+
+
+def content_words(text: str) -> set[str]:
+    """Words that carry the question's meaning (stemmed: plural "s" dropped)."""
+    return {w[:-1] if len(w) > 4 and w.endswith("s") else w
+            for w in normalize(text).split() if w not in _STOP and len(w) > 2}
+
+
+def similarity(a: str, b: str) -> float:
+    """Jaccard similarity of content words: ≥ 0.75 is a near-duplicate question."""
+    x, y = content_words(a), content_words(b)
+    return len(x & y) / len(x | y) if x and y else 0.0
+
+
+def validate_question(question: str, category: str) -> str:
+    """One rule for imported, edited, generated and replacement questions: 10-300
+    characters, ends with "?", starts with its category word (WHO → "Who …")."""
+    q = " ".join(question.split())
+    if not 10 <= len(q) <= 300 or not q.endswith("?"):
+        raise ValidationFailed("the question must be 10-300 characters and end with '?'")
+    if category not in CATEGORIES:
+        raise ValidationFailed(f"unknown category {category!r}")
+    if not q.lower().startswith(category.lower()):
+        raise ValidationFailed(f"a {category} question must start with "
+                               f"'{category.capitalize()}'")
+    return q
+
+
+def duplicates(db: Database, question: str, exclude: str = "", threshold: float = 0.75
+               ) -> list[dict[str, Any]]:
+    """Topics (other than ``exclude``) and earlier produced videos asking the same or a
+    nearly identical question (normalised text, then content-word similarity)."""
+    n = normalize(question)
+    out = []
+    for r in db.all("SELECT topic_id, date, question FROM topics WHERE topic_id != ?",
+                    (exclude,)):
+        sim = 1.0 if normalize(r["question"]) == n else similarity(question, r["question"])
+        if sim >= threshold:
+            out.append({"kind": "topic", "id": r["topic_id"], "date": r["date"],
+                        "question": r["question"], "similarity": round(sim, 2)})
+    own = {x["job_id"] for x in db.all(
+        "SELECT job_id FROM topic_jobs WHERE topic_id = ? UNION "
+        "SELECT job_id FROM topic_jobs_history WHERE topic_id = ?", (exclude, exclude))}
+    for r in db.all("SELECT id, topic FROM jobs"):
+        if r["id"] in own:
+            continue
+        sim = 1.0 if normalize(r["topic"]) == n else similarity(question, r["topic"])
+        if sim >= threshold:
+            out.append({"kind": "video", "id": r["id"], "question": r["topic"],
+                        "similarity": round(sim, 2)})
+    return sorted(out, key=lambda x: -x["similarity"])
+
+
 def load_plan(path: Path) -> list[dict[str, Any]]:
     """Validated topics from topics.json: one WHO/WHAT/WHERE/WHEN/WHY per date, consecutive
     dates, unique ids and questions. Raises ValidationFailed listing every problem."""
@@ -63,8 +119,10 @@ def load_plan(path: Path) -> list[dict[str, Any]]:
             if tid in seen_ids:
                 errors.append(f"duplicate topic_id {tid}")
             seen_ids.add(tid)
-            if len(q) < 10 or len(q) > 300 or not q.endswith("?"):
-                errors.append(f"{tid}: question must be a 10-300 character question")
+            try:
+                validate_question(q, cat)
+            except ValidationFailed as e:
+                errors.append(f"{tid}: {e}")
             n = normalize(q)
             if n in seen_q:
                 errors.append(f"{tid}: same question as {seen_q[n]}")
@@ -128,7 +186,13 @@ def get_topic(db: Database, topic_id: str) -> dict[str, Any]:
 
 
 def revise(db: Database, topic_id: str, reason: str, **changes: str) -> dict[str, Any]:
-    """Change a topic's question/status/research_status, keeping the history."""
+    """Change a topic's question/status/research_status, keeping the history.
+
+    A new question goes through the same checks as an import (``validate_question``, no
+    duplicate or near-duplicate of another topic or produced video). Research, scripts and
+    approvals made for the old question no longer apply: the topic's current Short/long
+    jobs are moved to ``topic_jobs_history`` (kept on disk, never deleted) so the next
+    "make" creates a new pair for the new wording, and research starts again."""
     allowed = {"question", "status", "research_status", "subject"}
     bad = set(changes) - allowed
     if bad:
@@ -138,6 +202,19 @@ def revise(db: Database, topic_id: str, reason: str, **changes: str) -> dict[str
     if not reason.strip():
         raise ValidationFailed("give a reason for the change")
     t = get_topic(db, topic_id)
+    new_question = "question" in changes and \
+        " ".join(changes["question"].split()) != t["question"]
+    if "question" in changes:
+        changes["question"] = validate_question(changes["question"], t["category"])
+        if new_question:
+            dup = duplicates(db, changes["question"], exclude=topic_id)
+            if dup:
+                d = dup[0]
+                raise ValidationFailed(
+                    f"too similar to {d['kind']} {d['id']} ({d['similarity']:.0%}): "
+                    f"{d['question']}")
+            changes.setdefault("research_status", "unverified")
+            changes.setdefault("status", "planned")
     now = utcnow()
     hist = json.loads(t["revisions"])
     for k, v in changes.items():
@@ -147,8 +224,19 @@ def revise(db: Database, topic_id: str, reason: str, **changes: str) -> dict[str
         sets = ", ".join(f"{k} = ?" for k in changes)
         c.execute(f"UPDATE topics SET {sets}, revisions = ?, updated = ? WHERE topic_id = ?",  # noqa: S608 (keys allowlisted)
                   (*changes.values(), json.dumps(hist), now, topic_id))
+        archived = []
+        if new_question:
+            for r in c.execute("SELECT * FROM topic_jobs WHERE topic_id = ?",
+                               (topic_id,)).fetchall():
+                c.execute("INSERT INTO topic_jobs_history(topic_id, format, job_id, created, "
+                          "archived, reason) VALUES (?,?,?,?,?,?)",
+                          (topic_id, r["format"], r["job_id"], r["created"], now,
+                           f"question changed: {reason}"))
+                archived.append(r["job_id"])
+            c.execute("DELETE FROM topic_jobs WHERE topic_id = ?", (topic_id,))
         c.execute("INSERT INTO events(ts, topic_id, kind, detail) VALUES (?,?,?,?)",
-                  (now, topic_id, "topic_revised", json.dumps({**changes, "reason": reason})))
+                  (now, topic_id, "topic_revised",
+                   json.dumps({**changes, "reason": reason, "archived_jobs": archived})))
     return get_topic(db, topic_id)
 
 
