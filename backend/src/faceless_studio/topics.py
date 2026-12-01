@@ -138,6 +138,15 @@ def revise(db: Database, topic_id: str, reason: str, **changes: str) -> dict[str
     if not reason.strip():
         raise ValidationFailed("give a reason for the change")
     t = get_topic(db, topic_id)
+    if "question" in changes:
+        q = " ".join(changes["question"].split())
+        if not 10 <= len(q) <= 300 or not q.endswith("?"):
+            raise ValidationFailed("question must be a 10-300 character question")
+        if any(normalize(row["question"]) == normalize(q) for row in db.all(
+                "SELECT question FROM topics WHERE topic_id != ?", (topic_id,))):
+            raise ValidationFailed("duplicate question")
+        changes["question"] = q
+        changes["research_status"] = "unverified"
     now = utcnow()
     hist = json.loads(t["revisions"])
     for k, v in changes.items():

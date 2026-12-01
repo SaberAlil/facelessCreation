@@ -6,11 +6,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <header class="top">
-      <a class="brand" routerLink="/">▶ Faceless Studio</a>
+      <a class="brand" routerLink="/">5WKnow Studio</a>
       <nav>
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
         <a routerLink="/calendar" routerLinkActive="active">Calendar</a>
         <a routerLink="/videos" routerLinkActive="active">Videos</a>
+        <a routerLink="/studio" routerLinkActive="active">Production</a>
         <a routerLink="/settings" routerLinkActive="active">Settings</a>
       </nav>
     </header>

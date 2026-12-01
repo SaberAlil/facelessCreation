@@ -511,8 +511,15 @@ class Pipeline:
         if tid:
             from .topics import revise
             try:
-                revise(self.studio.db, tid, f"evidence check of {job_id}",
-                       research_status=rep["status"])
+                pair = self.studio.db.all("SELECT job_id FROM topic_jobs WHERE topic_id = ?", (tid,))
+                statuses = []
+                for item in pair:
+                    ep = self.paths(item["job_id"]).root / "evidence.json"
+                    statuses.append(read_json(ep).get("status") if ep.is_file() else None)
+                status = ("insufficient" if "insufficient" in statuses else
+                          "verified" if len(statuses) == 2 and all(x == "verified" for x in statuses)
+                          else "unverified")
+                revise(self.studio.db, tid, f"evidence check of {job_id}", research_status=status)
             except Exception as e:  # noqa: BLE001 (topic not imported: report only)
                 log.warning("topic %s not updated: %s", tid, e)
         return rep
@@ -552,6 +559,8 @@ class Pipeline:
         """Both videos of a topic up to script review: create the pair, research once,
         write the Short and the long script, then run the evidence check on each."""
         jobs = self.make_pair(topic_id)
+        if shutil.disk_usage(self.paths(jobs["short"]).root).free < 2 * 1024**3:
+            raise GateError("Less than 2 GiB free disk space; free storage before production")
         self.prepare_research(jobs["short"])
         self.share_research(jobs["short"], jobs["long"])
         evidence: dict[str, str | None] = {}

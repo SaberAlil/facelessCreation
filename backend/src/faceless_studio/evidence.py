@@ -176,11 +176,11 @@ def source_text(src: Source, cache_dir: Path) -> str:
     return text
 
 
-_NUM = re.compile(r"\d[\d,.]*\d|\d")
+_NUM = re.compile(r"(?<![\w.])[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?")
 
 
 def _numbers(text: str) -> set[str]:
-    return {re.sub(r"[,.]", "", m.rstrip(".,")) for m in _NUM.findall(text)}
+    return {m.replace(",", "").replace("−", "-").lstrip("+").rstrip(".") for m in _NUM.findall(text)}
 
 
 def _names(text: str) -> set[str]:

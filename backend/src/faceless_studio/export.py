@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import shutil
+from urllib.parse import quote, urlsplit, urlunsplit
 from pathlib import Path
 
 from . import compliance
@@ -17,6 +18,38 @@ DISCLOSURE = (
     "- Add #ad / paid-partnership disclosure if this post contains affiliate links or "
     "sponsorship.\n"
 )
+
+
+def source_url(value: str) -> str:
+    """Plain HTTPS/HTTP URL, preserving escapes and URL structure."""
+    raw = value.strip().replace("\\(", "(").replace("\\)", ")")
+    try:
+        parts = urlsplit(raw)
+        if parts.scheme not in ("https", "http") or not parts.hostname or parts.username or parts.password:
+            return ""
+        if any(ord(c) < 32 or ord(c) == 127 for c in raw):
+            return ""
+        import re
+        def encode(v: str, safe: str) -> str:
+            return quote(re.sub(r"%(?![0-9A-Fa-f]{2})", "%25", v), safe=safe + "%")
+        return urlunsplit((parts.scheme, parts.netloc,
+                           encode(parts.path, "/:@!def _credits(*+,;=-._~"),
+                           encode(parts.query, "/?:@!def _credits(*+,;=-._~"),
+                           encode(parts.fragment, "/?:@!def _credits(*+,;=-._~")))
+    except ValueError:
+        return ""
+
+
+def source_lines(sources, limit: int = 3000) -> str:
+    entries = []
+    for source in sources:
+        url = source_url(str(source.url)) if source.url else ""
+        if not url:
+            continue
+        entry = " ".join(source.title.split()) + "\n" + url
+        if len("\n\n".join(entries + [entry])) <= limit:
+            entries.append(entry)
+    return "\n\n".join(entries)
 
 
 def _credits(manifest: AssetManifest) -> list[str]:
@@ -84,8 +117,7 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
         if chapters:
             yt_body = f"{yt_body}\n\nChapters:\n" + "\n".join(chapters)
     if research.sources:  # source-bearing description
-        yt_body += "\n\nSources:\n" + "\n".join(
-            f"- {x.title}: {x.url}" for x in research.sources if x.url)[:3000]
+        yt_body += "\n\nSources:\n" + source_lines(research.sources)
     if s.fivew.tiktok_url:  # cross-link: YouTube → TikTok
         yt_body += f"\n\nMore on TikTok: {s.fivew.tiktok_url}"
     atomic_write_text(tmp / "youtube.txt", _platform_text(

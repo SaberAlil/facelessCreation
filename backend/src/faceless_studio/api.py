@@ -229,6 +229,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return pl.studio.get_job(job_id)["id"]
 
     # ------------------------------------------------------------ system
+    from .studio_control import attach_studio
+    attach_studio(app, pl, worker)
+
     @app.get("/api/health")
     def health() -> dict:
         return {"ok": True, "version": __version__}
