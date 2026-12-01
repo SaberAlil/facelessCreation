@@ -31,7 +31,7 @@ faceless = "faceless_studio.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-faceless_studio = ["templates/*", "py.typed"]
+faceless_studio = ["templates/*", "data/*", "py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

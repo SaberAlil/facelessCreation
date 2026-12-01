@@ -1,0 +1,58 @@
+{
+  "timezone": "Europe/Rome",
+  "note": "Extra day before the main plan (5wknow-master/topics.json starts 2026-12-02): shopping season topics. Editorial proposals, not verified claims.",
+  "start_date": "2026-12-01",
+  "end_date": "2026-12-01",
+  "days": [
+    {
+      "date": "2026-12-01",
+      "topics": [
+        {
+          "category": "WHO",
+          "topic_id": "2026-12-01-who",
+          "domain": "Retail history",
+          "subject": "Victor Gruen",
+          "question": "Who invented the modern shopping mall?",
+          "status": "planned",
+          "research_status": "unverified"
+        },
+        {
+          "category": "WHAT",
+          "topic_id": "2026-12-01-what",
+          "domain": "Consumer psychology",
+          "subject": "Gruen transfer",
+          "question": "What is the Gruen transfer, and how do shopping malls use it?",
+          "status": "planned",
+          "research_status": "unverified"
+        },
+        {
+          "category": "WHERE",
+          "topic_id": "2026-12-01-where",
+          "domain": "Retail history",
+          "subject": "Black Friday (shopping)",
+          "question": "Where did the name Black Friday for shopping come from?",
+          "status": "planned",
+          "research_status": "unverified"
+        },
+        {
+          "category": "WHEN",
+          "topic_id": "2026-12-01-when",
+          "domain": "Retail history",
+          "subject": "Cyber Monday",
+          "question": "When did Cyber Monday start, and why did it catch on?",
+          "status": "planned",
+          "research_status": "unverified"
+        },
+        {
+          "category": "WHY",
+          "topic_id": "2026-12-01-why",
+          "domain": "Economics",
+          "subject": "loss leader",
+          "question": "Why do stores sell some products at a loss on Black Friday?",
+          "status": "planned",
+          "research_status": "unverified"
+        }
+      ]
+    }
+  ]
+}

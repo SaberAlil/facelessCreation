@@ -59,9 +59,10 @@ def test_xlsx_with_title_rows_and_real_dates(tmp_path):
 
 @pytest.mark.parametrize("rows,msg", [
     ([["Day", "Topic"], [1, "A topic"], [1, "Other"]], "duplicate day"),
-    ([["Day", "Date", "Topic"], [1, "2027-01-01", "A"], [2, "2027-01-01", "B"],
-      [3, "2027-01-01", "C"], [4, "2027-01-01", "D"]], "more than 3 videos"),
+    ([["Day", "Date", "Topic"], *[[i, "2027-01-01", f"T{i}"] for i in range(1, 7)]],
+     "more than 5 videos"),
     ([["Day", "Topic", "Series"], [1, "A", "vlog"]], "unknown series"),
+    ([["Day", "Topic", "W"], [1, "A", "how"]], "unknown W"),
     ([["Day", "Topic"], [1, "Same"], [2, "same"]], "duplicate topic"),
     ([["Day", "Topic"], [1, ""]], "empty topic"),
     ([["Day", "Date", "Topic"], [1, "next tuesday", "A"]], "unrecognised date"),
@@ -70,6 +71,17 @@ def test_rejects_bad_rows(tmp_path, rows, msg):
     p = _xlsx(tmp_path / "bad.xlsx", rows)
     with pytest.raises(ValidationFailed, match=msg):
         parse_calendar(p)
+
+
+def test_five_w_per_day(tmp_path):
+    from faceless_studio.calendar import series_of, w_of
+    ws = ["why", "what", "when", "who", "where"]
+    p = _xlsx(tmp_path / "5w.xlsx", [["Day", "Date", "Series", "W", "Topic"],
+                                     *[[i + 1, "2027-01-01", "facts" if w == "when" else "why",
+                                        w.upper(), f"Topic {w}"] for i, w in enumerate(ws)]])
+    rows = [{"extra": r.extra} for r in parse_calendar(p).rows]
+    assert [w_of(r) for r in rows] == ws
+    assert series_of(rows[2]) == "facts" and w_of({"extra": {}}) == ""
 
 
 def test_missing_topic_column(tmp_path):
@@ -135,4 +147,4 @@ def test_old_database_migrated_keeps_rows(tmp_path):
     assert db.one("SELECT topic FROM calendar WHERE day = 1")["topic"] == "A"
     db.execute("INSERT INTO calendar VALUES (2, '2027-01-01', 'B', 'B', 'f.xlsx', NULL, 3, '{}')")
     assert len(db.all("SELECT * FROM calendar WHERE date = '2027-01-01'")) == 2
-    assert db.one("SELECT value FROM meta WHERE key = 'schema_version'")["value"] == "2"
+    assert db.one("SELECT value FROM meta WHERE key = 'schema_version'")["value"] == "3"

@@ -162,6 +162,8 @@ def test_clean_prose_and_paragraphs():
     one_block = "One two three four. Five six seven eight. Nine ten eleven twelve. Thirteen."
     assert len(split_paragraphs(one_block, target_words=4)) == 4
     assert clean_prose("reasoning without a start tag</think>Actual text.") == "Actual text."
+    assert clean_prose("The end of the story. (155 words)") == "The end of the story."
+    assert clean_prose("Text here.\n\nWord count: 160") == "Text here."
 
 
 def test_ollama_two_step_draft(tmp_path):

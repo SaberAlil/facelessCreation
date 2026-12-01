@@ -6,21 +6,21 @@ paths:
   content_dir: content
   fonts_dir: /usr/share/fonts/truetype/dejavu
 channel:
-  name: The Hidden Logic
+  name: 5WKnow
   language: en
   default_hashtags:
-  - '#TheHiddenLogic'
-  - '#economics'
+  - '#5WKnow'
+  - '#facts'
   vary_looks: true
   rotate_voices: []
 script:
-  target_words_min: 135
-  target_words_max: 165
+  target_words_min: 170
+  target_words_max: 190
   hard_words_min: 80
   hard_words_max: 220
-  words_per_second: 2.2
+  words_per_second: 2.4
   max_estimated_s: 86.0
-  min_estimated_s: 45.0
+  min_estimated_s: 62.0
   min_scenes: 4
   max_scenes: 12
 llm:
@@ -64,7 +64,7 @@ subtitles:
   accent_colour: '&H0000D7FF'
   outline_colour: '&H00000000'
   highlight_keywords: false
-  margin_v: 600
+  margin_v: 420
   margin_l: 90
   margin_r: 170
   divergence_ratio_warn: 0.9
@@ -97,12 +97,16 @@ render:
   true_peak_db: -1.0
   music_volume_db: -22.0
   overlay_on_media: false
+  watermark: content/brand/5wknow-watermark.png
+  watermark_corner: top-left
+  watermark_width: 150
+  watermark_top: 200
+  watermark_margin: 40
+  watermark_opacity: 0.9
   max_speedup: 1.08
   motion_zoom: 0.1
   punch_in_min_s: 4.0
   fit_mode: auto
-  min_duration_s: 45.0
-  max_duration_s: 90.0
   duration_tolerance_s: 0.15
   scene_timeout_s: 600.0
   final_timeout_s: 1800.0
@@ -119,6 +123,9 @@ research:
   auto_wikipedia: true
   max_sources: 4
   excerpt_chars: 1500
+  second_sources: 5
+  min_independent_sites: 2
+  full_text_evidence: true
 visuals:
   order:
   - library
@@ -152,6 +159,7 @@ stock:
   timeout_s: 30.0
   per_scene_candidates: 3
   search_results: 40
+  orientation: portrait
 comfyui:
   enabled: true
   use_by_default: true
@@ -171,3 +179,72 @@ comfyui:
   estimated_vram_mib: 5200
 cache:
   max_gb: 10.0
+long:
+  width: 1920
+  height: 1080
+  preview_width: 960
+  preview_height: 540
+  target_words_min: 900
+  target_words_max: 1200
+  hard_words_min: 750
+  hard_words_max: 1350
+  min_estimated_s: 360.0
+  max_estimated_s: 590.0
+  min_scenes: 25
+  max_scenes: 70
+  paragraphs: 10 to 14
+  beat_min_words: 20
+  beat_max_words: 40
+  num_ctx: 8192
+  excerpt_chars: 2500
+  caption_font_size: 64
+  caption_max_words: 5
+  caption_max_chars_per_line: 32
+  caption_margin_v: 80
+  caption_margin_l: 160
+  caption_margin_r: 160
+  watermark_corner: top-right
+  watermark_width: 170
+  watermark_top: 40
+  ai_image_width: 1344
+  ai_image_height: 768
+fivew:
+  brand: 5WKnow
+  slogan: Five Questions. Five Answers. Every Day.
+  tiktok_url: https://www.tiktok.com/@5wknow
+  youtube_url: https://www.youtube.com/channel/UCTGh2B4agMbzSHFVEhKjk2w
+  language: en
+  timezone: Europe/Rome
+  categories:
+  - WHO
+  - WHAT
+  - WHERE
+  - WHEN
+  - WHY
+  questions_per_day: 5
+  topics_file: 5wknow-master/topics.json
+  short:
+    min_s: 60.0
+    target_s: 80.0
+    max_s: 90.0
+    inclusive: false
+  long:
+    min_s: 360.0
+    target_s: 480.0
+    max_s: 600.0
+    inclusive: true
+  reuse_short_master: true
+  max_retries: 3
+  paid_services_allowed: false
+  paid_apis_allowed: false
+  paid_assets_allowed: false
+  monthly_api_budget: 0.0
+  publish_enabled: false
+  reserve_days: 7
+  schedule:
+    WHO: 09:00
+    WHAT: '12:00'
+    WHERE: '15:00'
+    WHEN: '18:00'
+    WHY: '21:00'
+  long_offset_minutes: 60

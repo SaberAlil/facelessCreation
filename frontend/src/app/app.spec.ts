@@ -45,9 +45,9 @@ describe('api helpers', () => {
 
   it('estimates spoken length like the server', () => {
     const scene = { narration: Array(25).fill('word').join(' ') };
-    const est = estimateSeconds(Array(6).fill(scene)); // 150 words
-    expect(est).toBeGreaterThan(65);
-    expect(est).toBeLessThan(75);
+    const est = estimateSeconds(Array(6).fill(scene)); // 150 words at 2.4 words/s + pauses
+    expect(est).toBeCloseTo(150 / 2.4 + 0.25 * 5 + 0.7, 5);
+    expect(estimateSeconds(Array(6).fill(scene), 2.2)).toBeGreaterThan(est);
   });
 
   it('labels states in plain language', () => {

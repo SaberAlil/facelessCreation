@@ -78,6 +78,13 @@ SCENE_PAUSE_S = 0.25  # matches tts.pause_between_scenes_ms
 TAIL_S = 0.7
 
 
+def _limit(seconds: float, short: float | None = None) -> str:
+    """A length for messages: "90 s" for Shorts, "10 min" for long videos."""
+    if seconds < 180:
+        return f"{short if short is not None else round(seconds):.0f} s"
+    return f"{seconds / 60:.0f} min"
+
+
 def estimate_seconds(script: Script, wps: float = WORDS_PER_SECOND) -> float:
     """Spoken length estimate: words at the narrator's pace plus scene pauses and tail."""
     words = word_count(script.narration)
@@ -96,17 +103,21 @@ def check_script(script: Script, research: Research, cfg: ScriptConfig) -> Scrip
     longest = sorted(script.scenes, key=lambda x: -word_count(x.narration))[:2]
     if est > cfg.max_estimated_s:
         cut = int((est - cfg.max_estimated_s + 3) * cfg.words_per_second)
-        errors.append(f"too long: about {est:.0f} s spoken (videos must be at most 90 s). "
+        errors.append(f"too long: about {est:.0f} s spoken (videos must be at most "
+                      f"{_limit(cfg.max_estimated_s, 90)}). "
                       f"Remove about {cut} words, e.g. from "
                       + " and ".join(f"{x.id} ({word_count(x.narration)} words)"
                                      for x in longest))
     elif est < cfg.min_estimated_s:
         add = int((cfg.min_estimated_s - est + 3) * cfg.words_per_second)
-        errors.append(f"too short: about {est:.0f} s spoken (videos must be at least 45 s). "
+        errors.append(f"too short: about {est:.0f} s spoken (videos must be at least "
+                      f"{_limit(cfg.min_estimated_s, 45)}). "
                       f"Add about {add} words")
     elif not cfg.target_words_min <= words <= cfg.target_words_max:
         warnings.append(f"{words} words (≈{est:.0f} s); best length is "
-                        f"{cfg.target_words_min}-{cfg.target_words_max} words (65-80 s)")
+                        f"{cfg.target_words_min}-{cfg.target_words_max} words "
+                        f"({_limit(cfg.target_words_min / cfg.words_per_second)}-"
+                        f"{_limit(cfg.target_words_max / cfg.words_per_second)})")
     n = len(script.scenes)
     if n < cfg.min_scenes or n > cfg.max_scenes:
         warnings.append(f"{n} scenes; recommended {cfg.min_scenes}-{cfg.max_scenes}")
@@ -214,20 +225,59 @@ def topic_terms(topic: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9]+", topic.lower()) if w not in _STOP and len(w) > 2}
 
 
-def relevant_excerpt(paragraphs: list[str], topic: str, max_chars: int) -> str:
+# "Where did the name X come from?": sources answer with "term", "coined", "earliest use"
+_ORIGIN_Q = re.compile(r"\b(names?|named|term|phrase|nickname|called|origins?|originated?|"
+                       r"etymology|come from|comes from)\b", re.I)
+_ORIGIN_WORDS = {"term", "phrase", "coined", "origin", "etymology", "earliest", "called",
+                 "named"}
+_ORIGIN_HEAD = re.compile(r"etymolog|origin|name|naming|terminolog", re.I)
+
+
+def is_origin_question(topic: str) -> bool:
+    return bool(_ORIGIN_Q.search(topic))
+
+
+def wiki_paragraphs(extract: str) -> tuple[list[str], list[str]]:
+    """Paragraphs of a Wikipedia plain-text extract and the top-level section each is in."""
+    paras: list[str] = []
+    heads: list[str] = []
+    head = ""
+    for line in extract.split("\n"):
+        s = line.strip()
+        m = re.match(r"^==\s*([^=].*?)\s*==$", s)
+        if m:
+            head = m.group(1)
+        elif len(s) >= 60 and not s.startswith("="):
+            paras.append(s)
+            heads.append(head)
+    return paras, heads
+
+
+def relevant_excerpt(paragraphs: list[str], topic: str, max_chars: int,
+                     headings: list[str] | None = None) -> str:
     """Pick the paragraphs that cover the topic's *specific* words, in document order.
 
     Words found in most paragraphs (e.g. "IKEA" in the IKEA article) carry little weight;
     rarer topic words ("showroom", "path") decide which paragraphs are relevant.
+    Origin questions ("where did the name … come from?") also match the words sources use
+    for it ("term", "coined", "earliest") and prefer an Etymology/Origin section.
     """
     import math
 
     terms = topic_terms(topic)
+    origin = is_origin_question(topic)
+    if origin:
+        terms |= _ORIGIN_WORDS
     low = [p.lower() for p in paragraphs]
     n = max(1, len(paragraphs))
     df = {t: sum(1 for p in low if t in p) for t in terms}
     weight = {t: math.log((n + 1) / (df[t] + 0.5)) for t in terms if df[t]}
-    scored = [(sum(w for t, w in weight.items() if t in p), i, paragraphs[i])
+    bonus = [0.0] * len(paragraphs)
+    if origin and headings:
+        top = sum(weight.values()) or 1.0  # above any paragraph without the bonus
+        bonus = [top if _ORIGIN_HEAD.search(h or "") else
+                 top / 2 if re.search(r"histor", h or "", re.I) else 0.0 for h in headings]
+    scored = [(sum(w for t, w in weight.items() if t in p) + bonus[i], i, paragraphs[i])
               for i, p in enumerate(low)]
     best = sorted(scored, key=lambda x: (-x[0], x[1]))
     chosen, total = [], 0
@@ -241,6 +291,20 @@ def relevant_excerpt(paragraphs: list[str], topic: str, max_chars: int) -> str:
         chosen.append((i, p))
         total += len(p) + 1
     return " ".join(p for _i, p in sorted(chosen))[:max_chars]
+
+
+def page_paragraphs(url: str, timeout: float = 20.0,
+                    transport: httpx.BaseTransport | None = None) -> list[str]:
+    """All text paragraphs of a public HTML page (same safety rules as fetch_source)."""
+    headers = {"User-Agent": "FacelessStudio/0.1 (local research helper)"}
+    with httpx.Client(timeout=timeout, follow_redirects=False, headers=headers,
+                      transport=transport) as client:
+        r = _get_public(client, url)
+        r.raise_for_status()
+        if "html" not in r.headers.get("content-type", ""):
+            raise FacelessError("not an HTML page")
+        body = r.content[:MAX_FETCH_BYTES]
+    return _paragraphs_from_html(body.decode(r.encoding or "utf-8", errors="replace"))
 
 
 def fetch_source(url: str, source_id: str, timeout: float = 20.0, topic: str = "",
@@ -351,9 +415,8 @@ def wikipedia_sources(topic: str, max_articles: int = 2, max_chars: int = 1500,
             if not title or title in seen:
                 continue
             seen.add(title)
-            paras = [p.strip() for p in (page.get("extract") or "").split("\n")
-                     if len(p.strip()) >= 60 and not p.startswith("=")]
-            excerpt = relevant_excerpt(paras, topic, max_chars)
+            paras, heads = wiki_paragraphs(page.get("extract") or "")
+            excerpt = relevant_excerpt(paras, topic, max_chars, heads)
             if not is_relevant(title, excerpt, terms):
                 continue
             out.append(Source(
@@ -366,6 +429,52 @@ def wikipedia_sources(topic: str, max_articles: int = 2, max_chars: int = 1500,
     return out
 
 
+def mentions_subject(subject: str, text: str) -> bool:
+    """The subject appears as a phrase (each word in order, singular or plural): "Victor
+    Gruen" is not matched by a text naming Victor Brauner and Walter Gruen."""
+    # "Black Friday (shopping)": the bracket is Wikipedia's disambiguation, not text
+    words = re.findall(r"[a-z0-9]+", re.sub(r"\([^)]*\)", " ", subject).lower())
+    if not words:
+        return False
+    pat = r"\W+".join(re.escape(w.rstrip("s")) + r"(?:s|es)?" for w in words)
+    return re.search(rf"\b{pat}\b", text.lower()) is not None
+
+
+def subject_sources(subject: str, question: str, category: str = "", max_articles: int = 2,
+                    max_chars: int = 4000, fetch=None, search=None) -> list[Source]:
+    """Wikipedia articles for a 5WKnow topic: the subject's own article first (and its
+    "History of …" article for WHO/WHEN/WHERE questions), then a search on the subject.
+    Paragraphs are chosen for the question's words."""
+    fetch = fetch or fetch_wikipedia_url
+    search = search or wikipedia_sources
+    titles = [subject[:1].upper() + subject[1:]]
+    if category in ("WHO", "WHEN", "WHERE"):
+        titles.insert(0, f"History of {subject}")
+    out: list[Source] = []
+    for t in titles:
+        if len(out) >= max_articles:
+            break
+        try:
+            src = fetch(f"https://en.wikipedia.org/wiki/{t.replace(' ', '_')}",
+                        f"W{len(out) + 1}", topic=question, max_chars=max_chars)
+        except (FacelessError, OSError):
+            continue
+        if all(src.url != o.url for o in out):
+            out.append(src)
+    if len(out) < max_articles:
+        hint = {"WHO": " discovery", "WHEN": " history"}.get(category, "")
+        for src in search(f'"{subject}"{hint}', max_articles=max_articles + 2,
+                          max_chars=max_chars):
+            if len(out) >= max_articles:
+                break
+            if not mentions_subject(subject, f"{src.title} {src.excerpt}"):
+                continue  # "Hole" for "black holes"; "Remedios Varo" for "Victor Gruen"
+            if all(src.url != o.url for o in out):
+                src.id = f"W{len(out) + 1}"
+                out.append(src)
+    return out
+
+
 def fetch_wikipedia_url(url: str, sid: str, topic: str = "", max_chars: int = 1500) -> Source:
     """Read a Wikipedia article through the API (the site blocks automated page loads)."""
     from urllib.parse import unquote
@@ -375,12 +484,12 @@ def fetch_wikipedia_url(url: str, sid: str, topic: str = "", max_chars: int = 15
     page = next(iter(data.get("query", {}).get("pages", {}).values()), {})
     if "missing" in page or not page.get("extract"):
         raise FacelessError(f"Wikipedia article not found: {title}")
-    paras = [p.strip() for p in page["extract"].split("\n")
-             if len(p.strip()) >= 60 and not p.startswith("=")]
+    paras, heads = wiki_paragraphs(page["extract"])
     return Source(id=sid, url=page.get("fullurl") or url,
                   title=f"{page.get('title', title)} (Wikipedia)", publisher="Wikipedia",
                   accessed=date.today().isoformat(),
-                  excerpt=relevant_excerpt(paras, topic, max_chars) or " ".join(paras)[:max_chars],
+                  excerpt=relevant_excerpt(paras, topic, max_chars, heads)
+                  or " ".join(paras)[:max_chars],
                   notes="Wikipedia: check claims against the primary sources it cites.")
 
 
@@ -391,7 +500,8 @@ def fetch_doi(url: str, sid: str, topic: str = "", max_chars: int = 1500) -> Sou
     import urllib.parse
     import urllib.request
 
-    doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", url, flags=re.I)
+    # Wikipedia lists DOIs URL-encoded ("10.1103%2FPhysRev.55.374"): decode before quoting
+    doi = urllib.parse.unquote(re.sub(r"^https?://(dx\.)?doi\.org/", "", url, flags=re.I))
     api = f"https://api.crossref.org/works/{urllib.parse.quote(doi, safe='/')}"
     req = urllib.request.Request(api, headers={"User-Agent": WIKI_UA})  # noqa: S310
     try:
@@ -399,7 +509,7 @@ def fetch_doi(url: str, sid: str, topic: str = "", max_chars: int = 1500) -> Sou
             m = json.loads(r.read(MAX_FETCH_BYTES))["message"]
     except OSError as e:
         raise FacelessError(f"Crossref lookup failed for {doi}: {e}") from e
-    title = " ".join(m.get("title") or []) or doi
+    title = html.unescape(" ".join(m.get("title") or [])) or doi
     journal = " ".join(m.get("container-title") or [])
     year = ((m.get("published") or m.get("issued") or {}).get("date-parts") or [[None]])[0][0]
     authors = ", ".join(f"{a.get('given', '')} {a.get('family', '')}".strip()

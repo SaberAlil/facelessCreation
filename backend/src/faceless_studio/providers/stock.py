@@ -43,15 +43,17 @@ class PexelsProvider:
                                    headers={"Authorization": key})
 
     def search(self, query: str, per_page: int = 6) -> list[dict]:
-        """Portrait videos for a query, in Pexels' relevance order."""
-        params = {"query": query, "orientation": "portrait", "per_page": per_page,
+        """Videos for a query in the configured orientation (portrait for Shorts,
+        landscape for long videos), in Pexels' relevance order."""
+        params = {"query": query, "orientation": self.cfg.orientation, "per_page": per_page,
                   "size": "medium"}
         data = self._get(f"{API}/videos/search", params)
-        return [c for v in data.get("videos", []) if (c := self._candidate(v))]
+        land = self.cfg.orientation == "landscape"
+        return [c for v in data.get("videos", []) if (c := self._candidate(v, land))]
 
     def search_photos(self, query: str, per_page: int = 15) -> list[dict]:
-        """Portrait photos for a query (fallback when no video fits)."""
-        params = {"query": query, "orientation": "portrait", "per_page": per_page,
+        """Photos for a query in the configured orientation (fallback when no video fits)."""
+        params = {"query": query, "orientation": self.cfg.orientation, "per_page": per_page,
                   "size": "large"}
         out = []
         for p in self._get(f"{API}/v1/search", params).get("photos", []):
@@ -62,8 +64,9 @@ class PexelsProvider:
                         "creator": p.get("photographer", ""),
                         "creator_url": p.get("photographer_url", ""), "width": p["width"],
                         "height": p["height"], "kind": "image", "description": p.get("alt", ""),
-                        # Pexels resizes on request: 2880 px tall is plenty for 1080x1920
-                        "link": f"{src}?auto=compress&cs=tinysrgb&fit=max&h=2880",
+                        # Pexels resizes on request: 2880 px on the long side is plenty
+                        "link": f"{src}?auto=compress&cs=tinysrgb&fit=max&"
+                                f"{'w' if self.cfg.orientation == 'landscape' else 'h'}=2880",
                         "thumb": (p.get("src") or {}).get("medium", "")})
         return out
 
@@ -87,15 +90,20 @@ class PexelsProvider:
         return {}
 
     @staticmethod
-    def _candidate(v: dict) -> dict | None:
+    def _candidate(v: dict, landscape: bool = False) -> dict | None:
         files = [f for f in v.get("video_files", []) if f.get("file_type") == "video/mp4"
                  and f.get("width") and f.get("height")]
-        portrait = [f for f in files if f["height"] >= f["width"] and f["height"] <= 2560]
-        pool = portrait or files
+
+        def long_side(f: dict) -> int:
+            return f["width"] if landscape else f["height"]
+
+        fits = [f for f in files if (f["width"] >= f["height"]) == landscape and
+                long_side(f) <= 2560]
+        pool = fits or files
         if not pool:
             return None
-        # the file closest to 1920 px tall, preferring full HD or more over smaller files
-        best = min(pool, key=lambda f: (f["height"] < 1920, abs(f["height"] - 1920)))
+        # the file closest to 1920 px on the long side, preferring full HD or more
+        best = min(pool, key=lambda f: (long_side(f) < 1920, abs(long_side(f) - 1920)))
         user = v.get("user") or {}
         return {"id": v.get("id"), "page_url": v.get("url", ""), "creator": user.get("name", ""),
                 "creator_url": user.get("url", ""), "duration": v.get("duration"),

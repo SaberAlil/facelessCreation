@@ -31,7 +31,10 @@ library_app = typer.Typer(help="Licensed local media library.", no_args_is_help=
 cache_app = typer.Typer(help="Inspect and clean caches.", no_args_is_help=True)
 tracking_app = typer.Typer(help="Publishing/analytics tracking sheet (manual entry).",
                            no_args_is_help=True)
+topics_app = typer.Typer(help="5WKnow plan: one WHO/WHAT/WHERE/WHEN/WHY question per day "
+                         "(topics.json).", no_args_is_help=True)
 app.add_typer(calendar_app, name="calendar")
+app.add_typer(topics_app, name="topics")
 app.add_typer(research_app, name="research")
 app.add_typer(library_app, name="library")
 app.add_typer(cache_app, name="cache")
@@ -176,6 +179,132 @@ def calendar_import(
     console.print(f"[green]imported {n} calendar rows[/]")
 
 
+@topics_app.command("import")
+@handle_errors
+def topics_import(
+    file: Annotated[Path | None, typer.Argument(help="default: fivew.topics_file")] = None,
+    dry_run: Annotated[bool, typer.Option(help="validate only")] = False,
+) -> None:
+    """Import topics.json (idempotent: existing topics and their revisions are kept)."""
+    from .topics import import_plan, load_plan
+
+    st = Studio()
+    path = file or st.settings.resolve(st.settings.fivew.topics_file)
+    if dry_run:
+        plan = load_plan(path)
+        console.print(f"[green]valid[/]: {len(plan)} topics, {plan[0]['date']} → "
+                      f"{plan[-1]['date']}")
+        return
+    r = import_plan(st.db, path)
+    console.print(f"[green]imported[/] {r['added']} new, kept {r['kept']} "
+                  f"({r['first']} → {r['last']}, {r['topics']} in file)")
+    if r["seed_changed"]:
+        console.print(f"[yellow]{len(r['seed_changed'])} questions differ from the file "
+                      "and were kept as they are[/]")
+
+
+@topics_app.command("day")
+@handle_errors
+def topics_day(on_date: Annotated[str, typer.Argument(help="YYYY-MM-DD")]) -> None:
+    """Show the five questions of a date."""
+    from .topics import topics_on
+
+    rows = topics_on(Studio().db, on_date)
+    if not rows:
+        raise FacelessError(f"no topics on {on_date}", hint="faceless topics import")
+    for r in rows:
+        console.print(f"[bold]{r['category']:5}[/] {r['question']}  "
+                      f"[dim]({r['domain']}; {r['status']}, {r['research_status']}; "
+                      f"{r['topic_id']})[/]")
+
+
+@topics_app.command("status")
+@handle_errors
+def topics_status() -> None:
+    """How many topics are planned, in production and published."""
+    from .topics import summary
+
+    s = summary(Studio().db)
+    console.print(f"{s['total']} topics, {s['first']} → {s['last']}")
+    for k, v in sorted(s["by_status"].items()):
+        console.print(f"  {k}: {v}")
+
+
+@topics_app.command("revise")
+@handle_errors
+def topics_revise(
+    topic_id: str,
+    reason: Annotated[str, typer.Option(help="why (kept in the history)")],
+    question: Annotated[str | None, typer.Option()] = None,
+    status: Annotated[str | None, typer.Option()] = None,
+) -> None:
+    """Reword a question or change its status; the original and every change are kept."""
+    from .topics import revise
+
+    changes = {k: v for k, v in {"question": question, "status": status}.items() if v}
+    t = revise(Studio().db, topic_id, reason, **changes)
+    console.print(f"[green]{t['topic_id']}[/] {t['question']} ({t['status']})")
+
+
+@topics_app.command("make")
+@handle_errors
+def topics_make(
+    topic_id: str,
+    draft: Annotated[bool, typer.Option(help="also research and write both scripts (local "
+                                        "LLM), then run the evidence check")] = False,
+) -> None:
+    """Create the animated Short and long video for a topic (same research for both)."""
+    pl = _pipeline()
+    jobs = pl.make_pair(topic_id)
+    for fmt, jid in jobs.items():
+        console.print(f"{fmt:5} {jid}")
+    if not draft:
+        return
+    r = pl.produce_topic(topic_id, on_step=console.print)
+    for fmt, status in r["evidence"].items():
+        jid = r["jobs"][fmt]
+        if status is None:
+            console.print(f"[yellow]{fmt}: no script yet[/] ({pl.next_gate(jid).reason})")
+            continue
+        colour = "green" if status == "verified" else "yellow"
+        console.print(f"{fmt}: evidence [{colour}]{status}[/] (details: faceless evidence {jid})")
+
+
+@app.command("thumbnails")
+@handle_errors
+def thumbnails_cmd(
+    job_id: JobArg,
+    llm: Annotated[bool, typer.Option(help="headline ideas from the local LLM")] = True,
+) -> None:
+    """Make the video's thumbnails (3 horizontal candidates + 1 vertical, checked)."""
+    pl = _pipeline()
+    r = pl.thumbnails(job_id, use_llm=llm)
+    for h in r["headlines"]:
+        console.print(f"headline: {h['text']!r} " + ("[green]ok[/]" if not h["problems"]
+                      else f"[yellow]{'; '.join(h['problems'])}[/]"))
+    for c in r["candidates"]:
+        bad = [x["check"] for x in c["checks"] if not x["ok"]]
+        console.print(f"{c['file']}: template {c['template']}, "
+                      + ("[green]valid[/]" if c["valid"] else "[red]invalid[/]")
+                      + (f" ({', '.join(bad)})" if bad else ""))
+    console.print(f"chosen: {r['chosen']} · vertical: {r['chosen_vertical']}")
+    console.print(f"folder: {pl.paths(job_id).root / 'thumbnails'}")
+
+
+@app.command("evidence")
+@handle_errors
+def evidence_cmd(job_id: JobArg) -> None:
+    """Check every claim of the script against the sources (writes evidence.json)."""
+    rep = _pipeline().evidence(job_id)
+    for c in rep["claims"]:
+        console.print(f"{c['claim_id']:>6} {c['status']:13} {', '.join(c['sites']) or '-'}  "
+                      f"{c['text'][:70]}")
+    colour = "green" if rep["status"] == "verified" else "yellow"
+    console.print(f"[{colour}]{rep['status']}[/] ({rep['method']})")
+    for prob in rep["problems"]:
+        console.print(f"  - {prob}")
+
+
 @calendar_app.command("list")
 @handle_errors
 def calendar_list(start: Annotated[int, typer.Option("--from-day")] = 1,
@@ -206,17 +335,23 @@ def new(
     on_date: Annotated[str | None, typer.Option("--date", help="calendar date YYYY-MM-DD")] = None,
     notes: str = "",
     subtitles: Annotated[str | None, typer.Option(help="en|it|es|fr|de|pt|none")] = None,
+    long: Annotated[bool, typer.Option("--long", help="horizontal 16:9 YouTube video "
+                                       "(6-10 min) instead of a vertical Short")] = False,
 ) -> None:
     """Create a job from a calendar day/date or a free topic."""
     from .calendar import calendar_entry
 
     st = Studio()
     if day is not None or on_date:
-        job = st.create_from_calendar(calendar_entry(st.db, day, on_date), notes)
+        # a long video keeps the topic and sources; the day's Short keeps the day number
+        job = st.create_from_calendar(calendar_entry(st.db, day, on_date), notes,
+                                      link_day=not long)
     elif topic:
         job = st.create_job(topic, notes=notes)
     else:
         raise FacelessError("give --day, --date or --topic")
+    if long:
+        Pipeline(st).make_long(job.id)
     if subtitles:
         Pipeline(st).set_job_options(job.id, subtitles)
     console.print(f"[green]created[/] {job.id}  ({job.topic})")
@@ -719,7 +854,7 @@ def render(
     dry_run: Annotated[bool, typer.Option(help="print FFmpeg commands only")] = False,
     encoder: Annotated[str | None, typer.Option(help="h264_nvenc | libx264")] = None,
 ) -> None:
-    """Render the vertical video (1080x1920, 30 fps, H.264/AAC, faststart)."""
+    """Render the video (Shorts 1080x1920, long videos 1920x1080; 30 fps, H.264/AAC)."""
     pl = _pipeline()
     jid = _job(pl, job_id)
     if encoder not in (None, "h264_nvenc", "libx264"):

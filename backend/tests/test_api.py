@@ -16,7 +16,7 @@ H = {"X-Faceless": "1"}
 def client(settings):
     settings.script.hard_words_min = 5
     settings.script.min_estimated_s = 1
-    settings.render.min_duration_s = 1
+    settings.fivew.short.min_s = settings.fivew.long.min_s = 0
     app = create_app(settings)
     with TestClient(app) as c:
         c.app_ = app
@@ -139,6 +139,15 @@ def test_make_endpoint_creates_and_runs(client):
     assert d["gate"]["state"] == "DRAFT" and "research" in d["gate"]["reason"]
     again = client.post("/api/make", json={"day": 3}, headers=H).json()
     assert again["job_id"] == t["job_id"]  # never a second job for the same day
+    # a long video on the same topic: its own job, not linked to the day
+    long = client.post("/api/make", json={"day": 3, "shape": "long"}, headers=H).json()
+    assert long["job_id"] != t["job_id"]
+    _wait(client, long)
+    d = client.get(f"/api/jobs/{long['job_id']}").json()
+    assert d["options"]["shape"] == "long" and d["job"]["day"] is None
+    assert d["job"]["topic"] == client.get(f"/api/jobs/{t['job_id']}").json()["job"]["topic"]
+    cal = {r["day"]: r for r in client.get("/api/calendar").json()}
+    assert cal[3]["job"]["id"] == t["job_id"]
 
 
 @needs_ffmpeg
@@ -152,7 +161,7 @@ def test_fit_stage_rerecords_and_continues(client, tone_tts, monkeypatch, resear
     pl.approve_script(jid, "t")
     pl.voice(jid)
     before = pl.timing(jid).duration
-    pl.s.render.max_duration_s = before + 0.3  # target is limit - 0.5 s: slightly too long
+    pl.s.fivew.short.max_s = before + 0.3  # target is limit - 0.5 s: slightly too long
     t = client.post(f"/api/jobs/{jid}/run/fit", headers=H).json()
     done = _wait(client, t)
     assert done["status"] == "done", (done["error"], done["hint"])
@@ -185,3 +194,28 @@ def test_repick_all_pictures_keeps_your_own(client, tone_tts, research_file, tmp
     kept = next(a for a in pl.manifest(jid).scenes if a.scene_id == "s01")
     assert kept.sha256 == mine.sha256 and kept.reason.startswith("manual")
     assert client.post(f"/api/jobs/{jid}/assets/repick").status_code == 403  # header needed
+
+
+def test_topics_calendar_and_make_pair(client, tmp_path):
+    import json
+
+    from faceless_studio.topics import import_plan
+    pl = client.app_.state.pipeline
+    cats = ["WHO", "WHAT", "WHERE", "WHEN", "WHY"]
+    plan = tmp_path / "topics.json"
+    plan.write_text(json.dumps({"days": [{"date": d, "topics": [
+        {"category": c, "topic_id": f"{d}-{c.lower()}", "domain": "Astronomy",
+         "subject": "stars", "question": f"{c.title()} question about stars on {d}?"}
+        for c in cats]} for d in ("2026-12-02", "2026-12-03")]}))
+    import_plan(pl.studio.db, plan)
+    r = client.get("/api/topics?month=2026-12").json()
+    assert r["month"] == "2026-12" and r["months"] == ["2026-12"] and len(r["rows"]) == 10
+    assert [x["category"] for x in r["rows"][:5]] == cats and r["rows"][0]["jobs"] == {}
+    t = client.post("/api/topics/2026-12-02-who/make", headers=H).json()
+    done = _wait(client, t)
+    assert done["status"] == "done", done  # no research in tests: stops before the script
+    row = client.get("/api/topics?month=2026-12").json()["rows"][0]
+    assert set(row["jobs"]) == {"short", "long"} and row["jobs"]["short"]["id"] == t["job_id"]
+    up = client.get("/api/overview").json()["upcoming"]
+    assert all("question" in u and "jobs" in u for u in up)
+    assert client.post("/api/topics/1999-01-01-who/make", headers=H).status_code >= 400

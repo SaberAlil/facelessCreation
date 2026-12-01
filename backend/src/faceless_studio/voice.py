@@ -18,8 +18,9 @@ log = logging.getLogger("faceless")
 
 
 def tts_cache_key(provider: TTSProvider, text: str, s: Settings) -> str:
+    speed = getattr(getattr(provider, "cfg", None), "speed", s.tts.speed)  # the voice in use
     return hash_obj({"p": provider.name, "m": provider.model_id(), "t": text,
-                     "speed": s.tts.speed, "lang": s.tts.lang_code})
+                     "speed": speed, "lang": s.tts.lang_code})
 
 
 def _concat_with_pauses(files: list[Path], pause_s: float, tail_s: float, rate: int,
@@ -61,10 +62,10 @@ def _fit_duration(s: Settings, files: list[Path], durations: list[float], pause:
     """
     fixed = pause * (len(files) - 1) + tail
     total = sum(durations) + fixed
-    limit = s.render.max_duration_s - 0.5
-    if total < s.render.min_duration_s:
-        raise GateError(f"narration is {total:.1f} s; videos must be at least "
-                        f"{s.render.min_duration_s:.0f} s",
+    gate = s.duration_gate()
+    limit = gate.max_s - 0.5
+    if total < gate.min_s + (0 if gate.inclusive else 0.5):
+        raise GateError(f"narration is {total:.1f} s; the video must be {gate.describe()}",
                         hint="add a sentence or two to the script, then approve it again")
     if total <= limit:
         return durations, 1.0
@@ -72,9 +73,9 @@ def _fit_duration(s: Settings, files: list[Path], durations: list[float], pause:
     if factor > s.render.max_speedup:
         order = sorted(range(len(durations)), key=lambda i: -durations[i])[:2]
         raise GateError(
-            f"narration is {total:.1f} s; the limit is {s.render.max_duration_s:.0f} s "
+            f"narration is {total:.1f} s; the video must be {gate.describe()} "
             f"(too long to fix by speeding up)",
-            hint="shorten the script by about "
+            hint="choose a faster voice (Heart is the reference) or shorten the script by about "
             f"{int((total - limit) * 2.2) + 3} words, e.g. in scene(s) "
             + ", ".join(f"#{i + 1} ({durations[i]:.0f} s)" for i in order))
     out = []
@@ -87,6 +88,23 @@ def _fit_duration(s: Settings, files: list[Path], durations: list[float], pause:
     return out, factor
 
 
+def _speaking_rate(s: Settings, provider: TTSProvider, durations: list[float], pause: float,
+                   tail: float, lo: float = 0.8, hi: float = 1.3) -> float | None:
+    """A new speaking rate (TTS speed) that brings the narration near the target length,
+    or None when it is already inside the gate or the voice cannot change its rate."""
+    cfg = getattr(provider, "cfg", None)
+    if provider.name != "kokoro" or cfg is None or not hasattr(cfg, "speed"):
+        return None
+    gate = s.duration_gate()
+    fixed = pause * max(0, len(durations) - 1) + tail
+    speech = sum(durations)
+    if gate.min_s + 1.0 <= speech + fixed <= gate.max_s - 1.0:
+        return None
+    target = min(max(gate.target_s, gate.min_s + 1.0), gate.max_s - 1.0)
+    rate = round(min(hi, max(lo, cfg.speed * speech / max(1.0, target - fixed))), 3)
+    return rate if abs(rate - cfg.speed) > 0.01 else None
+
+
 def synthesize_narration(
     s: Settings, paths: JobPaths, script: Script, provider: TTSProvider,
     progress: Callable[[str, int, int], None] | None = None,
@@ -95,33 +113,42 @@ def synthesize_narration(
     vd.mkdir(parents=True, exist_ok=True)
     cache = s.cache_dir / "tts"
     cache.mkdir(parents=True, exist_ok=True)
-    scene_files: list[Path] = []
-    durations: list[float] = []
-    cache_hits = 0
-    for n, scene in enumerate(script.scenes, 1):
-        if progress:
-            progress("Recording the narration", n - 1, len(script.scenes))
-        text = scene.narration.strip()
-        if not text:
-            raise FacelessError(f"scene {scene.id} has empty narration")
-        key = tts_cache_key(provider, text, s)
-        cached = cache / f"{key}.wav"
-        if cached.is_file() and cached.stat().st_size > 1000:
-            cache_hits += 1
-        else:
-            tmp = tmp_path_for(cached)
-            provider.synthesize(text, tmp)
-            tmp.replace(cached)
-        dest = vd / f"scene_{scene.id}.wav"
-        shutil.copyfile(cached, dest)
-        d = media.duration(dest)
-        if d < 0.3:
-            raise FacelessError(f"scene {scene.id}: synthesized audio is only {d:.2f}s")
-        scene_files.append(dest)
-        durations.append(d)
+    def record() -> tuple[list[Path], list[float], int]:
+        files, durs, hits = [], [], 0
+        for n, scene in enumerate(script.scenes, 1):
+            if progress:
+                progress("Recording the narration", n - 1, len(script.scenes))
+            text = scene.narration.strip()
+            if not text:
+                raise FacelessError(f"scene {scene.id} has empty narration")
+            key = tts_cache_key(provider, text, s)
+            cached = cache / f"{key}.wav"
+            if cached.is_file() and cached.stat().st_size > 1000:
+                hits += 1
+            else:
+                tmp = tmp_path_for(cached)
+                provider.synthesize(text, tmp)
+                tmp.replace(cached)
+            dest = vd / f"scene_{scene.id}.wav"
+            shutil.copyfile(cached, dest)
+            d = media.duration(dest)
+            if d < 0.3:
+                raise FacelessError(f"scene {scene.id}: synthesized audio is only {d:.2f}s")
+            files.append(dest)
+            durs.append(d)
+        return files, durs, hits
 
     pause = s.tts.pause_between_scenes_ms / 1000
     tail = s.tts.tail_silence_ms / 1000
+    scene_files, durations, cache_hits = record()
+    # Voices speak at different rates (Nicole ≈ 1.5 words/s, Heart ≈ 2.45): when the
+    # narration misses the length gate, record it again at the speaking rate that lands
+    # near the target length (the voice's own speed setting, natural sound, ±30 %).
+    rate = _speaking_rate(s, provider, durations, pause, tail)
+    if rate is not None:
+        provider.cfg = provider.cfg.model_copy(update={"speed": rate})  # type: ignore[attr-defined]
+        scene_files, durations, hits = record()
+        cache_hits += hits
     durations, speedup = _fit_duration(s, scene_files, durations, pause, tail,
                                        paths.logs / "voice.log")
     raw = vd / "narration.raw.wav"
@@ -153,7 +180,8 @@ def synthesize_narration(
                      loudness_lufs=loud.get("input_i"), demo=provider.demo)
     write_json(paths.timing, vt.model_dump())
     return vt, {"cache_hits": cache_hits, "scenes": len(scene_files),
-                "loudness": loud, "duration_s": total, "speedup": round(speedup, 4)}
+                "loudness": loud, "duration_s": total, "speedup": round(speedup, 4),
+                "speaking_rate": getattr(getattr(provider, "cfg", None), "speed", None)}
 
 
 def import_user_narration(s: Settings, paths: JobPaths, script: Script, src: Path

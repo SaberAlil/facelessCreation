@@ -13,6 +13,9 @@ import { stateLabel } from './labels';
       <h3>Make a video about any topic</h3>
       <div class="row">
         <input [(ngModel)]="topic" placeholder="e.g. Why airlines overbook flights" style="flex:1; min-width: 14rem" />
+        <select [(ngModel)]="shape" title="Short: vertical 9:16, 45–90 s (YouTube Shorts, TikTok, Reels). Long: horizontal 16:9, 6–10 min (YouTube).">
+          <option value="short">Short (9:16)</option><option value="long">Long video (16:9)</option>
+        </select>
         <select [(ngModel)]="subtitles" title="Subtitle language">
           @for (l of langs; track l[0]) { <option [value]="l[0]">{{ l[1] }}</option> }
         </select>
@@ -45,6 +48,7 @@ export class VideosPage {
   error = signal('');
   busy = signal(false);
   topic = '';
+  shape: 'short' | 'long' = 'short';
   subtitles = 'en';
   langs = Object.entries(LANGUAGES);
 
@@ -58,7 +62,7 @@ export class VideosPage {
   async make() {
     this.busy.set(true);
     try {
-      const t = await this.api.make({ topic: this.topic.trim(), subtitles: this.subtitles });
+      const t = await this.api.make({ topic: this.topic.trim(), subtitles: this.subtitles, shape: this.shape });
       await this.router.navigate(['/videos', t.job_id]);
     } catch (e) { this.error.set(errorText(e)); }
     finally { this.busy.set(false); }

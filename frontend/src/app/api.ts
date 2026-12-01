@@ -43,7 +43,7 @@ export interface JobDetail {
   approvals: Record<string, boolean>;
   files: Record<string, boolean>;
   timing: { duration: number; provider: string; demo: boolean } | null;
-  options: { subtitles: string; voice: string; look?: string; format?: string };
+  options: { subtitles: string; voice: string; look?: string; format?: string; shape?: 'short' | 'long' };
   steps: Step[];
   task: Task | null;
 }
@@ -62,6 +62,9 @@ export interface ScriptView {
   report: { words: number; est_seconds: number; errors: string[]; warnings: string[];
             flagged_claims: string[] };
   research_problems: string[];
+  /** Length rules of this video (Shorts 60–90 s, long videos 6–10 min). */
+  limits?: { long: boolean; min_s: number; max_s: number; gate_min: number; gate_max: number;
+             words_per_second: number };
 }
 export interface Source { id: string; url: string | null; title: string; publisher: string; published: string }
 
@@ -93,11 +96,21 @@ export interface CalendarRow {
   day: number; date: string | null; topic: string; original_topic: string;
   source_row: number; job: { id: string; state: JobState } | null;
   extra: Record<string, unknown>; series?: string;
+  w?: string; // who / what / where / when / why ("" without a W column)
+}
+
+/** The Short and the long video made for a 5WKnow topic (absent until made). */
+export interface TopicJobs { short?: { id: string; state: JobState }; long?: { id: string; state: JobState } }
+
+export interface TopicRow {
+  topic_id: string; date: string; category: 'WHO' | 'WHAT' | 'WHERE' | 'WHEN' | 'WHY';
+  domain: string; subject: string; question: string; original_question: string;
+  status: string; research_status: string; jobs: TopicJobs;
 }
 
 export interface Overview {
   today: string;
-  upcoming: { day: number; date: string; topic: string; job: { id: string; state: JobState } | null }[];
+  upcoming: { topic_id: string; date: string; category: string; question: string; jobs: TopicJobs }[];
   review: { id: string; topic: string; day: number | null; date: string | null; step: string }[];
   in_progress: { id: string; topic: string; step: string; task: Task | null }[];
   ai_images: boolean; reviewer_set: boolean;
@@ -119,7 +132,7 @@ export const LANGUAGES: Record<string, string> = {
 
 /** Video formats (same list as the server, formats.FORMATS). */
 export const FORMATS: Record<string, string> = {
-  why: 'Why … explainer', ranked: 'Ranked countdown (#5 → #1)', facts: '5 surprising facts',
+  why: 'Explainer (who / what / where / when / why)', ranked: 'Ranked countdown (#5 → #1)', facts: '5 surprising facts',
 };
 
 /** Video looks (same list as the server, compliance.LOOKS): each video gets a different one. */
@@ -139,10 +152,10 @@ export const VOICES: Record<string, string> = {
 };
 
 /** Same estimate as the server: Kokoro speaks ~2.2 words/s plus pauses between scenes. */
-export function estimateSeconds(scenes: { narration: string }[]): number {
+export function estimateSeconds(scenes: { narration: string }[], wps = 2.4): number {
   const words = scenes.map((s) => s.narration.trim().split(/\s+/).filter(Boolean).length)
     .reduce((a, b) => a + b, 0);
-  return words / 2.2 + 0.25 * Math.max(0, scenes.length - 1) + 0.7;
+  return words / wps + 0.25 * Math.max(0, scenes.length - 1) + 0.7;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -152,6 +165,13 @@ export class Api {
 
   // home & settings
   overview() { return this.p(this.http.get<Overview>('/api/overview')); }
+  topics(month?: string) {
+    const q = month ? `?month=${encodeURIComponent(month)}` : '';
+    return this.p(this.http.get<{ month: string | null; months: string[]; rows: TopicRow[] }>(`/api/topics${q}`));
+  }
+  makeTopic(topicId: string) {
+    return this.p(this.http.post<Task>(`/api/topics/${encodeURIComponent(topicId)}/make`, {}));
+  }
   voiceSampleUrl(voice: string) { return `/api/voices/${encodeURIComponent(voice)}/sample`; }
   settings() { return this.p(this.http.get<AppSettings>('/api/settings')); }
   saveSettings(body: { reviewer?: string; default_subtitles?: string; default_voice?: string }) {
@@ -171,7 +191,7 @@ export class Api {
   }
   jobs() { return this.p(this.http.get<JobRow[]>('/api/jobs')); }
   /** Create the job if needed and run every automatic step until something needs you. */
-  make(body: { day?: number; topic?: string; subtitles?: string }) {
+  make(body: { day?: number; topic?: string; subtitles?: string; shape?: 'short' | 'long' }) {
     return this.p(this.http.post<Task>('/api/make', body));
   }
   job(id: string) { return this.p(this.http.get<JobDetail>(`/api/jobs/${id}`)); }

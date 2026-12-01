@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 2  # 2: several calendar entries per date (no UNIQUE on date)
+SCHEMA_VERSION = 3  # 2: several calendar entries per date; 3: 5WKnow topics + events
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -82,6 +82,43 @@ CREATE TABLE IF NOT EXISTS library (
   sha256 TEXT NOT NULL UNIQUE,
   data TEXT NOT NULL              -- LibraryAsset JSON
 );
+
+-- 5WKnow editorial plan (topics.json): one WHO/WHAT/WHERE/WHEN/WHY question per date
+CREATE TABLE IF NOT EXISTS topics (
+  topic_id TEXT PRIMARY KEY,      -- e.g. 2026-12-02-who
+  date TEXT NOT NULL,             -- local date, Europe/Rome
+  category TEXT NOT NULL,         -- WHO | WHAT | WHERE | WHEN | WHY
+  domain TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  question TEXT NOT NULL,         -- current (possibly revised) question
+  original_question TEXT NOT NULL,
+  status TEXT NOT NULL,           -- planned | researching | scripted | rendering | qa_passed |
+                                  -- queued | publishing | published | failed | blocked
+  research_status TEXT NOT NULL,  -- unverified | verified | insufficient | ...
+  revisions TEXT NOT NULL DEFAULT '[]',  -- JSON: [{ts, field, old, new, reason}]
+  source_file TEXT NOT NULL,
+  imported TEXT NOT NULL,
+  updated TEXT NOT NULL,
+  UNIQUE (date, category)
+);
+CREATE INDEX IF NOT EXISTS topics_date ON topics(date);
+
+-- the Short and the long video made for a topic (one of each)
+CREATE TABLE IF NOT EXISTS topic_jobs (
+  topic_id TEXT NOT NULL REFERENCES topics(topic_id),
+  format TEXT NOT NULL,           -- short | long
+  job_id TEXT NOT NULL REFERENCES jobs(id),
+  created TEXT NOT NULL,
+  PRIMARY KEY (topic_id, format)
+);
+
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL,
+  topic_id TEXT,
+  kind TEXT NOT NULL,
+  detail TEXT                     -- JSON
+);
 """
 
 
@@ -96,6 +133,9 @@ class Database:
                 "INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', ?)",
                 (str(SCHEMA_VERSION),),
             )
+            # 2 → 3 only adds tables (created above): record the new version
+            c.execute("UPDATE meta SET value = ? WHERE key = 'schema_version' AND "
+                      "CAST(value AS INTEGER) < ?", (str(SCHEMA_VERSION), SCHEMA_VERSION))
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:

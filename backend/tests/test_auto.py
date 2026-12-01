@@ -32,6 +32,23 @@ def test_relevant_excerpt_prefers_topic_paragraphs():
     assert ex.startswith("IKEA stores use")
 
 
+def test_origin_question_picks_etymology_section():
+    # Black Friday (shopping): the etymology never says "name"; the Egypt paragraph does
+    extract = ("Black Friday is the Friday after Thanksgiving, the busiest shopping day.\n"
+               "== Etymology ==\n"
+               "The earliest known use of the term Black Friday was in 1951; police in "
+               "Philadelphia used it for the crowds and traffic of shopping.\n"
+               "== Black Friday around the world ==\n=== Africa ===\n==== Egypt ====\n"
+               "Black Friday came to Egypt in 2014 under the name White Friday, a shopping "
+               "event with discounts.")
+    paras, heads = R.wiki_paragraphs(extract)
+    assert heads == ["", "Etymology", "Black Friday around the world"]
+    q = "Where did the name Black Friday for shopping come from?"
+    assert R.is_origin_question(q) and not R.is_origin_question("Why do cats purr?")
+    ex = R.relevant_excerpt(paras, q, 130, heads)
+    assert ex.startswith("The earliest known use")
+
+
 def test_build_research_from_cell_and_wikipedia_fallback():
     def fake_fetch(url, sid, topic="", max_chars=1500):
         if "bad" in url:

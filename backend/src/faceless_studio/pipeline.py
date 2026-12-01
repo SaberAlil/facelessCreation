@@ -8,6 +8,9 @@ stale, without any bookkeeping that could drift.
 
 from __future__ import annotations
 
+import contextvars
+import functools
+import inspect
 import logging
 import shutil
 import traceback
@@ -19,6 +22,7 @@ from typing import Any
 
 from . import assets as assets_mod
 from . import quality, render, research, subtitles, voice
+from .config import Settings
 from .jobs import Studio, files_hash
 from .resources import GpuOutOfMemory, StageMetrics, StageMonitor, file_lock
 from .schemas import (
@@ -73,12 +77,75 @@ LANGUAGES = {"en": "English", "it": "Italian", "es": "Spanish", "fr": "French",
              "de": "German", "pt": "Portuguese", "none": "No subtitles"}
 
 
+# (pipeline, job id, settings) while a job's method runs: long videos use other settings
+_JOB_SETTINGS: contextvars.ContextVar[tuple[Any, str, Settings] | None] = \
+    contextvars.ContextVar("job_settings", default=None)
+
+
+def _job_scoped(cls):
+    """Run every public ``method(self, job_id, ...)`` with that job's settings in ``self.s``
+    (Settings.for_shape: vertical Shorts or horizontal long videos), so sizes, lengths and
+    freshness hashes always match the job. Context variables keep parallel jobs apart."""
+    def wrap(fn):
+        @functools.wraps(fn)
+        def inner(self, job_id, *args, **kwargs):
+            cur = _JOB_SETTINGS.get()
+            if cur is not None and cur[0] is self and cur[1] == job_id:
+                return fn(self, job_id, *args, **kwargs)
+            from .providers.commons import VIDEO_FRAME
+            s = self.settings_for(job_id)
+            token = _JOB_SETTINGS.set((self, job_id, s))
+            frame = VIDEO_FRAME.set((s.render.width, s.render.height))
+            try:
+                return fn(self, job_id, *args, **kwargs)
+            finally:
+                VIDEO_FRAME.reset(frame)
+                _JOB_SETTINGS.reset(token)
+        return inner
+
+    for name, fn in list(vars(cls).items()):
+        if name.startswith("_") or name in ("paths", "settings_for", "shape") or \
+                not inspect.isfunction(fn):
+            continue
+        params = list(inspect.signature(fn).parameters)
+        if len(params) > 1 and params[1] == "job_id":
+            setattr(cls, name, wrap(fn))
+    return cls
+
+
+@_job_scoped
 class Pipeline:
     def __init__(self, studio: Studio | None = None):
         self.studio = studio or Studio()
         self.s = self.studio.settings
         # Set by the dashboard worker: progress(message, done, total)
         self.progress: Callable[[str, int, int], None] | None = None
+
+    @property
+    def s(self) -> Settings:
+        """The settings: the current job's (long videos differ) or the studio's."""
+        cur = _JOB_SETTINGS.get()
+        return cur[2] if cur is not None and cur[0] is self else self._base_s
+
+    @s.setter
+    def s(self, value: Settings) -> None:
+        self._base_s = value
+
+    def shape(self, job_id: str) -> str:
+        """"short" (vertical 9:16, the default) or "long" (horizontal 16:9 YouTube video)."""
+        return "long" if self._stored_options(job_id).get("shape") == "long" else "short"
+
+    def settings_for(self, job_id: str) -> Settings:
+        return self._base_s.for_shape(self.shape(job_id))
+
+    def make_long(self, job_id: str) -> None:
+        """Mark a new job as a horizontal long video (before its script is written)."""
+        if self.script(job_id) is not None:
+            raise FacelessError("this video already has a script; make a new long video "
+                                "instead of changing this one")
+        f = self.paths(job_id).root / "options.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        write_json(f, {**self._stored_options(job_id), "shape": "long"})
 
     def _progress(self, message: str, done: int = 0, total: int = 0) -> None:
         if self.progress:
@@ -102,6 +169,7 @@ class Pipeline:
             write_json(f, opts)
         opts.setdefault("subtitles", self.s.subtitles.burn_language)
         opts.setdefault("voice", self.s.tts.voice)
+        opts.setdefault("shape", "short")
         if "format" not in opts:
             from .calendar import series_of
             try:
@@ -220,6 +288,8 @@ class Pipeline:
         sc = self.script(job_id)
         if sc is None:
             return None
+        if self.job_options(job_id).get("visuals") == "animated":  # text drives the scenes
+            return hash_obj(["animated", [[x.id, x.narration, x.overlay] for x in sc.scenes]])
         return hash_obj([[x.id, x.visual, x.search_terms, x.overlay] for x in sc.scenes])
 
     def assets_output_hash(self, job_id: str) -> str | None:
@@ -239,8 +309,7 @@ class Pipeline:
         return files_hash(p.captions_json, p.ass)
 
     def _render_settings(self) -> dict:
-        return self.s.render.model_dump(exclude={"encoder", "scene_timeout_s", "final_timeout_s",
-                                                 "min_duration_s", "max_duration_s"})
+        return self.s.render.model_dump(exclude={"encoder", "scene_timeout_s", "final_timeout_s"})
 
     def render_input_hash(self, job_id: str, preview: bool = False) -> str | None:
         voice_h, assets_h = self.voice_output_hash(job_id), self.assets_output_hash(job_id)
@@ -323,6 +392,10 @@ class Pipeline:
         for st in ["research", "draft", *STAGES]:
             last = self.studio.last_run(job_id, st)
             if last and last["status"] == "failed":
+                # an attempt that failed with other inputs (e.g. another voice) does not
+                # count while the stage's current result is still valid
+                if st in STAGES and self.stage_fresh(job_id, st):
+                    continue
                 return JobState.FAILED, st, last["error"]
         return self._achieved_state(job_id), None, None
 
@@ -401,16 +474,119 @@ class Pipeline:
             else min(4000, cfg.excerpt_chars * 3)  # Source.excerpt holds at most 4000
 
         sources = cfg.max_sources if chars == cfg.excerpt_chars else max(cfg.max_sources, 6)
+        if self.topic_id(job_id):  # 5WKnow: the evidence gate needs the fullest text
+            chars, sources = 4000, max(cfg.max_sources, 4)
 
         def fn(metrics: StageMetrics) -> dict:
             metrics.device = "network"
+            extra = (job.calendar_ref or {}).get("extra") or {}
+            wiki = research.wikipedia_sources
+            if self.topic_id(job_id) and extra.get("Subject"):  # 5WKnow: the subject's article
+                def wiki(topic, max_chars, _s=str(extra["Subject"]), _c=str(extra.get("W", ""))):
+                    return research.subject_sources(_s, topic, _c, max_chars=max_chars)
             r, log_lines = research.build_research(
-                job.topic, cell, sources, chars, cfg.auto_wikipedia)
+                job.topic, cell, sources, chars, cfg.auto_wikipedia, wiki=wiki)
+            if cfg.second_sources and r.sources:
+                from .evidence import reference_sources
+                extra, more = reference_sources(r, job.topic, cfg.second_sources)
+                r.sources += extra
+                log_lines += more
             research.save_research(p.research, r)
             return {"sources": [s.id for s in r.sources], "claims": len(r.claims),
                     "log": log_lines, "from_calendar": bool(cell)}
 
         return self._run_stage(job_id, "research", None, fn, lambda: files_hash(p.research))
+
+    def evidence(self, job_id: str) -> dict:
+        """Evidence gate: check every claim of the script against the sources, save
+        evidence.json, and record the result on the job's topic (5WKnow plan)."""
+        from .evidence import check_evidence, source_text
+        res = self.research(job_id)
+        texts = {s.id: f"{s.title}. {source_text(s, self.s.cache_dir)}" for s in res.sources} \
+            if self.s.research.full_text_evidence else None
+        rep = check_evidence(self.require_script(job_id), res,
+                             self.s.research.min_independent_sites, texts).to_dict()
+        write_json(self.paths(job_id).root / "evidence.json", rep)
+        tid = self.topic_id(job_id)
+        if tid:
+            from .topics import revise
+            try:
+                revise(self.studio.db, tid, f"evidence check of {job_id}",
+                       research_status=rep["status"])
+            except Exception as e:  # noqa: BLE001 (topic not imported: report only)
+                log.warning("topic %s not updated: %s", tid, e)
+        return rep
+
+    def make_pair(self, topic_id: str) -> dict[str, str]:
+        """The Short and the long video for a 5WKnow topic (created once; again returns the
+        same jobs). Both are animated, share one research file and one evidence check."""
+        from .topics import get_topic, revise
+        t = get_topic(self.studio.db, topic_id)
+        jobs = {r["format"]: r["job_id"] for r in self.studio.db.all(
+            "SELECT format, job_id FROM topic_jobs WHERE topic_id = ?", (topic_id,))}
+        ref = {"topic_id": topic_id, "source_file": self._base_s.fivew.topics_file,
+               "sheet": None, "row": None, "original_topic": t["original_question"],
+               "extra": {"W": t["category"], "Series": "why", "Domain": t["domain"],
+                         "Subject": t["subject"]}}
+        for fmt in ("short", "long"):
+            if fmt in jobs:
+                continue
+            j = self.studio.create_job(t["question"], None, t["date"], ref,
+                                       notes=f"5WKnow {topic_id} ({fmt})")
+            if fmt == "long":
+                self.make_long(j.id)
+            f = self.paths(j.id).root / "options.json"
+            write_json(f, {**self._stored_options(j.id), "visuals": "animated",
+                           "format": "why"})
+            self.studio.db.execute(
+                "INSERT INTO topic_jobs(topic_id, format, job_id, created) VALUES (?,?,?,?)",
+                (topic_id, fmt, j.id, utcnow()))
+            jobs[fmt] = j.id
+        if t["status"] == "planned":
+            revise(self.studio.db, topic_id, "short and long jobs created",
+                   status="researching")
+        return jobs
+
+    def produce_topic(self, topic_id: str, on_step: Callable[[str], None] | None = None
+                      ) -> dict[str, Any]:
+        """Both videos of a topic up to script review: create the pair, research once,
+        write the Short and the long script, then run the evidence check on each."""
+        jobs = self.make_pair(topic_id)
+        self.prepare_research(jobs["short"])
+        self.share_research(jobs["short"], jobs["long"])
+        evidence: dict[str, str | None] = {}
+        for fmt in ("short", "long"):
+            jid = jobs[fmt]
+            self.advance(jid, on_step=(lambda m, f=fmt: on_step(f"{f}: {m}")) if on_step
+                         else None)
+            evidence[fmt] = self.evidence(jid)["status"] if self.script(jid) else None
+        return {"jobs": jobs, "evidence": evidence}
+
+    def thumbnails(self, job_id: str, use_llm: bool = True) -> dict:
+        """Generate, check and choose this video's thumbnails (thumbnails/ in the job)."""
+        from . import thumbnails
+        info = thumbnails.job_inputs(self, job_id)
+        return thumbnails.generate(self.s, self.paths(job_id).root,
+                                   self.require_script(job_id), self.scene_plan(job_id),
+                                   info["category"], info["question"], info["subject"],
+                                   use_llm, context=info["context"])
+
+    def share_research(self, src_job: str, dst_job: str) -> bool:
+        """Copy research.json (same evidence for both formats); False if already there."""
+        src, dst = self.paths(src_job).research, self.paths(dst_job).research
+        if dst.is_file() or not src.is_file():
+            return False
+        shutil.copyfile(src, dst)
+        self.refresh(dst_job, "research shared with the short")
+        return True
+
+    def topic_id(self, job_id: str) -> str | None:
+        """The 5WKnow topic a job was made for (None for other jobs)."""
+        try:
+            ref = self.studio.job_input(job_id).calendar_ref or {}
+        except Exception:  # noqa: BLE001
+            return None
+        return ref.get("topic_id")
 
     def set_research(self, job_id: str, research_file: Path) -> Research:
         r = research.load_research(user_file(research_file))
@@ -447,7 +623,9 @@ class Pipeline:
                 sc = prov.generate(job.topic, res, self.s.channel.name,
                                    self.s.script.target_words_min,
                                    self.s.script.target_words_max, metrics,
-                                   fmt=self.job_options(job_id)["format"])
+                                   fmt=self.job_options(job_id)["format"],
+                                   long_form=self.s.long if self.shape(job_id) == "long"
+                                   else None)
                 sc.provider_meta["unload_verified"] = getattr(prov, "last_unload_verified",
                                                               None)
             else:
@@ -552,8 +730,9 @@ class Pipeline:
                 metrics.device = self.s.tts.device if tts.name == "kokoro" else "cpu"
                 vt, d = voice.synthesize_narration(self.s, p, sc, tts, self._progress)
                 if d.get("speedup", 1.0) > 1.0:
+                    gate = self.s.duration_gate().describe()
                     metrics.fallbacks.append(f"narration sped up x{d['speedup']:.3f} to stay "
-                                             f"within {self.s.render.max_duration_s:.0f} s")
+                                             f"within the {gate} limit")
                 if tts.demo:
                     metrics.fallbacks.append(f"demo voice ({tts.name}); not publishable")
                 return {**d, "provider_key": key, "provider": tts.name, "demo": tts.demo}
@@ -573,6 +752,8 @@ class Pipeline:
             ai_images = self.s.comfyui.enabled and self.s.comfyui.use_by_default
 
         topic = self.studio.job_input(job_id).topic
+        if self.job_options(job_id).get("visuals") == "animated":
+            return self._animated_assets(job_id)
 
         def fn(metrics: StageMetrics) -> dict:
             metrics.device = "cuda" if ai_images else "network"
@@ -584,6 +765,36 @@ class Pipeline:
             metrics.fallbacks += stats["errors"][:5]
             return {**stats, "scenes": [(a.scene_id, a.provider, a.template or a.library_id)
                                         for a in m.scenes]}
+
+        return self._run_stage(job_id, "assets", self.assets_input_hash(job_id), fn,
+                               lambda: self.assets_output_hash(job_id))
+
+    def scene_plan(self, job_id: str):
+        """The job's scene plan (scene_plan.json), or None for photo videos."""
+        f = self.paths(job_id).root / "scene_plan.json"
+        if not f.is_file():
+            return None
+        from .scene_plan import validate_plan
+        return validate_plan(read_json(f))
+
+    def _animated_assets(self, job_id: str) -> StageOutcome:
+        """5WKnow videos: plan one animated scene per narration scene (deterministic, all
+        on-screen text verbatim from the approved script) and build the manifest."""
+        from .scene_plan import plan_scenes
+        sc, p = self.require_script(job_id), self.paths(job_id)
+        job = self.studio.job_input(job_id)
+        ref = job.calendar_ref or {}
+        w = str((ref.get("extra") or {}).get("W") or "WHY").upper()
+        fmt = "long" if self.shape(job_id) == "long" else "short"
+
+        def fn(metrics: StageMetrics) -> dict:
+            metrics.device = "cpu"
+            plan = plan_scenes(sc, fmt, w, job.topic, ref.get("topic_id", ""), job.date or "",
+                               self.s.fivew.brand, self.s.fivew.slogan)
+            write_json(p.root / "scene_plan.json", plan.model_dump())
+            m = assets_mod.animated_manifest(self.s, p, sc, plan)
+            return {"scenes": [(a.scene_id, a.template) for a in m.scenes],
+                    "plan": "scene_plan.json"}
 
         return self._run_stage(job_id, "assets", self.assets_input_hash(job_id), fn,
                                lambda: self.assets_output_hash(job_id))
@@ -842,7 +1053,8 @@ class Pipeline:
             metrics.fallbacks += details.get("fallbacks", [])
             out = p.preview if preview else p.final
             self._progress("Checking the video", 1, 1)
-            val = quality.validate_video(out, vt.duration, self.s.render, preview=preview)
+            val = quality.validate_video(out, vt.duration, self.s.render, preview=preview,
+                                         gate=self.s.duration_gate())
             write_json(p.render_dir / ("validation.preview.json" if preview
                                        else "validation.json"), val)
             details["validation_ok"] = val["ok"]
@@ -899,9 +1111,9 @@ class Pipeline:
         add("technical validation passed", bool(val and val["ok"]))
         if val:
             dur = val.get("duration", 0)
-            add("duration within publishable range",
-                self.s.render.min_duration_s <= dur <= self.s.render.max_duration_s,
-                f"{dur:.1f}s")
+            gate = self.s.duration_gate()
+            add("duration within the publishing gate", gate.ok(dur),
+                f"{dur:.1f}s (must be {gate.describe()})")
         add("cover exists", (p.render_dir / "cover.png").is_file())
         return items
 
@@ -948,6 +1160,11 @@ class Pipeline:
 
         def fn(metrics: StageMetrics) -> dict:
             metrics.device = "none"
+            if not (p.root / "thumbnails" / "thumbnail.jpg").is_file():
+                try:  # 5WKnow thumbnails; without them the export makes one from the cover
+                    self.thumbnails(job_id)
+                except Exception as e:  # noqa: BLE001 (Remotion missing, render error)
+                    metrics.fallbacks.append(f"thumbnails: {str(e)[:200]}")
             return build_export(self.s, p, job, sc, self.research(job_id), m, vt, val,
                                 self.studio.approvals(job_id), self.studio.stage_runs(job_id),
                                 details)

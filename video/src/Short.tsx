@@ -6,7 +6,8 @@ import {
   AbsoluteFill, Easing, Img, interpolate, Loop, OffthreadVideo, Sequence, spring,
   staticFile, useCurrentFrame, useVideoConfig,
 } from 'remotion';
-import type { Badge, Caption, CaptionStyle, Scene, ShortProps, Transition } from './types';
+import { BrandOutro, GraphicScene } from './scenes';
+import type { Badge, Caption, CaptionStyle, Category, Scene, ShortProps, Transition, Watermark } from './types';
 
 // Montserrat ExtraBold (SIL Open Font License), bundled: no network at render time
 loadFont({ family: 'Montserrat', url: montserrat800, weight: '800' });
@@ -17,8 +18,9 @@ const ease = Easing.inOut(Easing.cubic);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** One picture with its slow zoom/pan (Ken Burns), cut into shots. */
-const Picture: React.FC<{ scene: Scene; t: number }> = ({ scene, t }) => {
+const Picture: React.FC<{ scene: Scene; t: number; category: Category }> = ({ scene, t, category }) => {
   const { width: W, height: H } = useVideoConfig();
+  if (scene.kind === 'graphic' && scene.graphic) return <GraphicScene g={scene.graphic} t={t} category={category} />;
   const inside = Math.min(Math.max(t, 0), scene.frames - 1);
   const shot = [...scene.shots].reverse().find((s) => s.from <= inside) ?? scene.shots[0];
   // Linear progress, continued past the shot's ends so the motion never stops during
@@ -83,8 +85,8 @@ function leave(tr: Transition, u: number, W: number): React.CSSProperties {
   }
 }
 
-const SceneLayer: React.FC<{ scene: Scene; next?: Scene; T: number; start: number }> = (
-  { scene, next, T, start }) => {
+const SceneLayer: React.FC<{ scene: Scene; next?: Scene; T: number; start: number; category: Category }> = (
+  { scene, next, T, start, category }) => {
   const frame = useCurrentFrame(); // relative to the Sequence
   const { width: W } = useVideoConfig();
   const abs = frame + start;
@@ -98,7 +100,7 @@ const SceneLayer: React.FC<{ scene: Scene; next?: Scene; T: number; start: numbe
   }
   return (
     <AbsoluteFill style={{ overflow: 'hidden', ...style }}>
-      <Picture scene={scene} t={t} />
+      <Picture scene={scene} t={t} category={category} />
     </AbsoluteFill>
   );
 };
@@ -164,6 +166,21 @@ const BadgeView: React.FC<{ b: Badge; st: CaptionStyle }> = ({ b, st }) => {
   );
 };
 
+/** Channel logo, fixed in a top corner for the whole video. */
+const WatermarkView: React.FC<{ wm: Watermark }> = ({ wm }) => (
+  <AbsoluteFill style={{ pointerEvents: 'none' }}>
+    <Img src={staticFile(wm.src)} style={{
+      position: 'absolute', top: wm.top, width: wm.width, height: 'auto', opacity: wm.opacity,
+      ...(wm.corner === 'top-right' ? { right: wm.margin } : { left: wm.margin }),
+    }} />
+  </AbsoluteFill>
+);
+
+const OutroLayer: React.FC<{ o: NonNullable<ShortProps['outro']>; start: number; category: Category }> = ({ o, category }) => {
+  const frame = useCurrentFrame();
+  return <BrandOutro o={o} t={frame} category={category} />;
+};
+
 export const Short: React.FC<ShortProps> = (props) => {
   const { scenes, captions, captionStyle, transitionFrames: T, durationInFrames } = props;
   const frame = useCurrentFrame();
@@ -178,10 +195,16 @@ export const Short: React.FC<ShortProps> = (props) => {
           const end = next ? Math.min(durationInFrames, next.from + Math.ceil(T / 2)) : durationInFrames;
           return (
             <Sequence key={sc.id} from={start} durationInFrames={Math.max(1, end - start)} layout="none">
-              <SceneLayer scene={sc} next={next} T={T} start={start} />
+              <SceneLayer scene={sc} next={next} T={T} start={start} category={props.category ?? 'WHY'} />
             </Sequence>
           );
         })}
+        {props.watermark ? <WatermarkView wm={props.watermark} /> : null}
+        {props.outro ? (
+          <Sequence from={Math.max(0, durationInFrames - 75)} layout="none">
+            <OutroLayer o={props.outro} start={Math.max(0, durationInFrames - 75)} category={props.category ?? 'WHY'} />
+          </Sequence>
+        ) : null}
       </AbsoluteFill>
       {(props.badges ?? []).map((b, i) => (
         <Sequence key={`b${i}`} from={b.from} durationInFrames={Math.max(1, b.to - b.from)} layout="none">

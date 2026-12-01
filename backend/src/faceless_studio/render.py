@@ -24,6 +24,7 @@ from .util import (
     ProviderUnavailable,
     ToolFailed,
     hash_obj,
+    read_json,
     run,
     tmp_path_for,
     write_json,
@@ -223,12 +224,24 @@ def final_cmd(concat_list: Path, audio: Path, ass: Path | None, plan: RenderPlan
         vf.append(f"ass=filename={esc(ass)}:fontsdir={esc(fonts_dir)}")
     fade_out = max(0.0, plan.duration - 0.35)
     vf += ["fade=t=in:st=0:d=0.25", f"fade=t=out:st={fade_out:.3f}:d=0.35", "format=yuv420p"]
+    video = ["-map", "0:v:0", "-map", "1:a:0", "-vf", ",".join(vf)]
+    logo = s.watermark_file()
+    if logo is not None:  # channel logo in a top corner, under the captions
+        r = s.render
+        k = plan.width / r.width
+        w = max(2, round(r.watermark_width * k / 2) * 2)
+        m = round(r.watermark_margin * k)
+        x = str(m) if r.watermark_corner == "top-left" else f"W-w-{m}"
+        graph = (f"[2:v]scale={w}:-1:flags=lanczos,format=rgba,"
+                 f"colorchannelmixer=aa={r.watermark_opacity:.2f}[wm];"
+                 f"[0:v][wm]overlay={x}:{round(r.watermark_top * k)}[ov];[ov]{','.join(vf)}[v]")
+        video = ["-i", str(logo), "-filter_complex", graph, "-map", "[v]", "-map", "1:a:0"]
     return [
         "ffmpeg", "-hide_banner", "-y", "-nostdin", "-f", "concat", "-safe", "0",
-        "-i", str(concat_list), "-i", str(audio), "-map", "0:v:0", "-map", "1:a:0",
+        "-i", str(concat_list), "-i", str(audio), *video,
         # No -frames:v here: it ends the mux before trailing audio packets are written.
         # The concatenated clips already have exactly ``total_frames`` frames.
-        "-vf", ",".join(vf), "-r", str(plan.fps),
+        "-r", str(plan.fps),
         *media.video_codec_args(plan.encoder, s.render, plan.preview), "-pix_fmt", "yuv420p",
         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
         "-c:a", "aac", "-b:a", s.render.audio_bitrate, "-ar", str(s.render.audio_rate),
@@ -364,6 +377,11 @@ def _render_remotion(s: Settings, paths: JobPaths, script: Script, timing: Voice
         if progress:
             progress("Preparing pictures", i, len(frames))
         src = asset_file(paths, asset)
+        if asset.graphic:  # animated scene: drawn by Remotion from its props
+            scenes.append((asset, "", r.width, r.height, i))
+            video_frames.append(0)
+            shot_plans.append([(n, None)])
+            continue
         if asset.kind == "video":
             w, h, dur = media.media_dims(src)
             name = f"{asset.scene_id}-{asset.sha256[:12]}{src.suffix.lower()}"
@@ -379,9 +397,20 @@ def _render_remotion(s: Settings, paths: JobPaths, script: Script, timing: Voice
         scenes.append((asset, f"media/{name}", int(w or r.width), int(h or r.height), i))
         shot_plans.append(shot_plan(asset, n, r.fps, r.punch_in_min_s))
     badge_of = {sc.id: sc.badge for sc in script.scenes}
+    logo = s.watermark_file()
+    if logo:
+        shutil.copyfile(logo, public / "media" / f"watermark{logo.suffix.lower()}")
     plan = remotion.build_plan(s, scenes, frames, total, captions or [], shot_plans,
                                video_frames, look,
-                               [badge_of.get(a.scene_id, "") for a in manifest.scenes])
+                               [badge_of.get(a.scene_id, "") for a in manifest.scenes],
+                               f"media/watermark{logo.suffix.lower()}" if logo else None)
+    sp_file = paths.root / "scene_plan.json"
+    if sp_file.is_file():  # animated video: category accent and branded outro
+        from .scene_plan import validate_plan
+        sp = validate_plan(read_json(sp_file))
+        plan["category"] = sp.category
+        plan["outro"] = {**sp.outro.model_dump(),
+                         "logo": f"media/watermark{logo.suffix.lower()}" if logo else None}
     video = work / "video.mp4"
     took = remotion.render_video(s, plan, public, video, preview, paths.render_log, progress)
     if progress:

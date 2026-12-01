@@ -184,12 +184,17 @@ def test_export_package_contents(pipeline, short_script, research_file, tone_tts
     assert pl.refresh(j) == JobState.EXPORTED
     out = pl.paths(j).export_dir
     names = sorted(f.name for f in out.iterdir())
-    assert names == sorted([f"{j}.mp4", f"{j}-cover.png", f"{j}.en.srt", "youtube.txt",
-                            "tiktok.txt", "instagram.txt", "sources.json", "metadata.json",
-                            "review.json", "AI-LABELS.txt"])
+    thumbs = [n for n in names if "-thumb" in n]  # generated thumbnails (with Remotion)
+    assert [n for n in names if n not in thumbs] == sorted([
+        f"{j}.mp4", f"{j}-cover.png", f"{j}.en.srt", "youtube.txt", "tiktok.txt",
+        "instagram.txt", "sources.json", "metadata.json", "review.json", "AI-LABELS.txt"])
+    assert not thumbs or {f"{j}-thumbnail.jpg", f"{j}-thumbnail-vertical.jpg"} <= set(thumbs)
     yt = (out / "youtube.txt").read_text()
     # synthetic narration, real/generated pictures only: AI label recommended, not required
     assert "TITLE: Test Video Title" in yt and "AI label: RECOMMENDED" in yt
+    # cross-links: YouTube text → TikTok account, TikTok text → YouTube channel
+    assert "More on TikTok: https://www.tiktok.com/@5wknow" in yt
+    assert "youtube.com/channel/UCTGh2B4agMbzSHFVEhKjk2w" in (out / "tiktok.txt").read_text()
     assert "synthetic" in (out / "AI-LABELS.txt").read_text()
     meta = json.loads((out / "metadata.json").read_text())
     assert meta["validation"]["ok"] and meta["render"]["encoder"] == "libx264"
@@ -202,3 +207,17 @@ def test_export_package_contents(pipeline, short_script, research_file, tone_tts
     pl.paths(j).final.write_bytes(b"tampered")
     assert pl.refresh(j) != JobState.EXPORTED
     assert not pl.approval_valid(j, "final")
+
+
+def test_old_failed_attempt_does_not_mark_a_current_job_failed(pipeline, short_script,
+                                                               research_file, tone_tts,
+                                                               small_limits):
+    from faceless_studio.util import utcnow
+    pl = small_limits(pipeline)
+    j = _ready_job(pl, short_script, research_file, tone_tts)
+    good = pl.refresh(j)
+    # a re-recording with another voice failed; the narration in place is still current
+    pl.studio.record_stage(j, "voice", "failed", utcnow(), 1.0, "other-inputs", None,
+                           {"device": "cpu"}, [], {}, error="GateError: too long")
+    assert pl.stage_fresh(j, "voice")
+    assert pl.refresh(j) == good != JobState.FAILED

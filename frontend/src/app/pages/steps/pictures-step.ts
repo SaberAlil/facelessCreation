@@ -17,7 +17,7 @@ import { Api, AssetsView, SceneAsset, Script, Step, Task, errorText } from '../.
                 title="Find every picture again with the current sources. Pictures you chose yourself are kept.">⟳ Re-pick all pictures</button>
         <span class="small muted">Keeps the ones you chose yourself (uploads, 🔍, ↻).</span>
       </div>
-      <div class="grid">
+      <div class="grid" [class.wide]="wide()">
         @for (a of v()!.manifest.scenes; track a.scene_id; let i = $index) {
           <div class="card pic" [class.missing]="a.kind === 'missing'">
             @if (a.kind === 'missing') {
@@ -69,6 +69,8 @@ import { Api, AssetsView, SceneAsset, Script, Step, Task, errorText } from '../.
     .pic { padding: .7rem; margin: 0; display: flex; flex-direction: column; gap: .35rem; }
     .pic.missing { border-color: var(--bad); }
     .img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 8px; background: var(--bg); }
+    .grid.wide { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    .grid.wide .img { aspect-ratio: 16 / 9; }
     .empty { display: grid; place-items: center; color: var(--muted); }
     .text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .credit { word-break: break-word; }
@@ -86,6 +88,7 @@ export class PicturesStep {
   jobId = input.required<string>();
   version = input(0);
   busy = input(false);
+  wide = input(false); // long video: 16:9 pictures
   step = input.required<Step>();
   task = output<Task | null>();
   changed = output<void>();

@@ -47,6 +47,32 @@ def procedural_asset(s: Settings, paths: JobPaths, scene_index: int, scene_id: s
     )
 
 
+def _graphic_text(kind: str, props: dict) -> str:
+    """Short text for a scene's still fallback card."""
+    if kind == "Timeline":
+        return " · ".join(e["year"] for e in props["events"])
+    if kind == "BigNumber":
+        return props["value"]
+    return (props.get("question") or props.get("answer") or props.get("text") or "")[:80]
+
+
+def animated_manifest(s: Settings, paths: JobPaths, script, plan) -> AssetManifest:
+    """Manifest for an animated video: one original programmatic scene per narration
+    scene (scene_plan), each with a still PNG fallback. No downloads, no third-party
+    rights; nothing synthetic is passed off as a photo."""
+    out = []
+    for i, (sc, ps) in enumerate(zip(script.scenes, plan.scenes, strict=True)):
+        a = procedural_asset(s, paths, i, sc.id, _graphic_text(ps.type, ps.props), None,
+                             f"animated scene: {ps.type}")
+        a.provider, a.template = f"scene:{ps.type}", ps.type
+        a.graphic = {"type": ps.type, "props": ps.props}
+        a.narration_sha = narration_sha(sc)
+        out.append(a)
+    manifest = AssetManifest(scenes=out)
+    save_manifest(paths, manifest)
+    return manifest
+
+
 def _proper_nouns(topic: str) -> list[str]:
     import re
     words = re.findall(r"[A-Za-z0-9][A-Za-z0-9'&.-]*", topic)
@@ -109,16 +135,17 @@ def _ranked(photos: list, q: str, sc, topic: str) -> list:
     return [ph for *_k, ph in sorted(hits, key=lambda h: (h[0], h[1]), reverse=True)]
 
 
-def low_resolution(path: Path, max_upscale: float) -> tuple[int, int] | None:
+def low_resolution(path: Path, max_upscale: float, frame: tuple[int, int] | None = None
+                   ) -> tuple[int, int] | None:
     """(width, height) when a picture would be enlarged more than ``max_upscale`` times to
-    fill the vertical frame (it will look soft), else None."""
+    fill the video frame (it will look soft), else None."""
     from . import media
     from .providers.commons import sharp_enough
     try:
         w, h, _ = media.media_dims(path)
     except Exception:  # noqa: BLE001 (unreadable file: reported elsewhere)
         return None
-    if w and h and not sharp_enough(w, h, max_upscale):
+    if w and h and not sharp_enough(w, h, max_upscale, frame):
         return w, h
     return None
 

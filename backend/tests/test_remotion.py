@@ -60,6 +60,26 @@ def test_plan_transitions_and_shots(settings):
     assert plan["durationInFrames"] == 350 and plan["transitionFrames"] == 10
 
 
+def test_watermark_in_plan_and_ffmpeg_command(settings, tmp_path):
+    from faceless_studio.render import RenderPlan, final_cmd
+    assert settings.watermark_file() is not None  # content/brand/5wknow-watermark.png
+    a = SceneAsset(scene_id="s0", kind="image", path="x", sha256="0", license="l",
+                   commercial_use=True, provider="upload")
+    plan = remotion.build_plan(settings, [(a, "media/s0.jpg", 3000, 4000, 0)], [60], 60, [],
+                               [[(60, None)]], [0], watermark="media/watermark.png")
+    assert plan["watermark"]["src"] == "media/watermark.png"
+    assert plan["watermark"]["corner"] == "top-left" and plan["watermark"]["top"] == 200
+    rp = RenderPlan(540, 960, 30, 60, [60], 2.0, True, "libx264")
+    cmd = " ".join(final_cmd(tmp_path / "c.txt", tmp_path / "a.wav", None, rp, settings,
+                             tmp_path, tmp_path / "o.mp4"))
+    assert "5wknow-watermark.png" in cmd and "overlay=20:100" in cmd  # scaled for the preview
+    settings.render.watermark = ""  # turned off: plain command, no logo
+    assert settings.watermark_file() is None
+    cmd = final_cmd(tmp_path / "c.txt", tmp_path / "a.wav", None, rp, settings, tmp_path,
+                    tmp_path / "o.mp4")
+    assert "-vf" in cmd and "-filter_complex" not in cmd
+
+
 @needs_ffmpeg
 @pytest.mark.skipif(not remotion.available(
     __import__("faceless_studio.config").config.get_settings())[0],

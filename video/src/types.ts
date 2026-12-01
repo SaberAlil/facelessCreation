@@ -18,7 +18,7 @@ export type Transition = 'none' | 'fade' | 'slide' | 'zoom' | 'whip';
 
 export type Scene = {
   id: string;
-  kind: 'image' | 'video';
+  kind: 'image' | 'video' | 'graphic';
   src: string; // path inside the public dir
   width: number; // source pixels
   height: number;
@@ -27,7 +27,15 @@ export type Scene = {
   transition: Transition; // how this scene enters (over the end of the previous one)
   videoFrames: number; // length of a video clip (loops when shorter); 0 for images
   shots: Shot[]; // relative to the scene start
+  graphic?: Graphic; // animated 5WKnow scene (kind 'graphic')
 };
+
+/** Animated scene: a registered type and its validated props (backend scene_plan.py). */
+export type Graphic = { type: string; props: Record<string, unknown> };
+
+export type Category = 'WHO' | 'WHAT' | 'WHERE' | 'WHEN' | 'WHY';
+
+export type Outro = { brand: string; slogan: string; logo?: string | null };
 
 export type CaptionWord = { text: string; from: number }; // absolute frame
 export type Caption = { from: number; to: number; lines: CaptionWord[][] };
@@ -45,6 +53,16 @@ export type CaptionStyle = {
 
 export type Badge = { text: string; from: number; to: number }; // "#5", "FACT 1"
 
+/** Channel logo in a top corner (sizes in px at full resolution). */
+export type Watermark = {
+  src: string; // path inside the public dir
+  width: number;
+  top: number;
+  margin: number;
+  opacity: number;
+  corner: 'top-left' | 'top-right';
+};
+
 export type ShortProps = {
   width: number;
   height: number;
@@ -55,4 +73,7 @@ export type ShortProps = {
   captions: Caption[];
   captionStyle: CaptionStyle;
   badges?: Badge[];
+  watermark?: Watermark | null;
+  category?: Category; // animated videos: accent colour
+  outro?: Outro | null; // branded end card over the last seconds
 };

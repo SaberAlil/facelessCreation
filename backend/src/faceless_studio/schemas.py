@@ -134,7 +134,7 @@ class Script(Strict):
     title: str = Field(min_length=3, max_length=120)
     hook: str = Field(default="", max_length=400)
     narration: str = ""
-    scenes: list[Scene] = Field(min_length=1, max_length=20)
+    scenes: list[Scene] = Field(min_length=1, max_length=80)  # Shorts 4-12, long videos 25-70
     claims: list[ScriptClaim] = Field(default_factory=list)
     platform: PlatformCopy = Field(default_factory=PlatformCopy)
     provider: str = "manual"
@@ -229,6 +229,9 @@ class SceneAsset(Strict):
     # hash of the scene's narration when you picked this picture by hand: a manual pick is
     # kept only while the scene says the same thing
     narration_sha: str = ""
+    # Animated scene (5WKnow): {"type": "FactCard", "props": {...}} drawn by Remotion; the
+    # PNG at ``path`` is the still fallback (FFmpeg renderer, previews)
+    graphic: dict | None = None
 
 
 class AssetManifest(Strict):

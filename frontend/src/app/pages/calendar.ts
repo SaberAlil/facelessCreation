@@ -1,145 +1,123 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Api, CalendarRow, LANGUAGES, errorText } from '../api';
+import { Api, TopicRow, errorText } from '../api';
 import { stateLabel } from './labels';
 
-interface Month { key: string; label: string; rows: CalendarRow[] }
+interface Day { date: string; rows: TopicRow[] }
 
+/** The 5WKnow plan (topics.json): five questions a day, one WHO/WHAT/WHERE/WHEN/WHY. */
 @Component({
   selector: 'app-calendar',
   imports: [RouterLink, FormsModule],
   template: `
     <div class="row spread">
-      <div><h1>Calendar</h1><p class="muted">{{ rows().length }} planned videos</p></div>
-      <div class="row">
-        <input [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search topics…" />
-        <label class="small">Subtitles
-          <select [(ngModel)]="subtitles">
-            @for (l of langs; track l[0]) { <option [value]="l[0]">{{ l[1] }}</option> }
-          </select></label>
-      </div>
+      <div><h1>Calendar</h1>
+        <p class="muted">Five questions a day. Each one becomes a Short (9:16, 60–90 s) and a long video
+          (16:9, 6–10 min) from the same research.</p></div>
+      <input [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search this month…" />
     </div>
     @if (error()) { <div class="banner error">{{ error() }}</div> }
 
-    @for (m of months(); track m.key) {
-      <h2>{{ m.label }}</h2>
+    <div class="row month">
+      <button (click)="go(-1)" [disabled]="idx() <= 0">←</button>
+      <h2>{{ monthLabel() }}</h2>
+      <button (click)="go(1)" [disabled]="idx() >= months().length - 1">→</button>
+    </div>
+
+    @for (d of days(); track d.date) {
       <div class="card list">
-        @for (r of m.rows; track r.day) {
+        <div class="day">{{ weekday(d.date) }} {{ d.date.slice(8) }}</div>
+        @for (r of d.rows; track r.topic_id) {
           <div class="line">
-            <div class="date">{{ r.date?.slice(8) }}<span class="small muted"> {{ weekday(r.date) }}</span></div>
-            <div class="topic">
-              @if (r.series && r.series !== 'why') { <span class="chip series">{{ r.series === 'ranked' ? 'Ranked' : 'Facts' }}</span> }
-              {{ r.topic }}
-              <div class="small muted">{{ sources(r) }}</div></div>
+            <span class="chip w w-{{ r.category.toLowerCase() }}">{{ r.category }}</span>
+            <div class="topic">{{ r.question }}
+              <div class="small muted">{{ r.domain }} · {{ research(r) }}</div></div>
             <div class="act">
-              @if (r.job) {
-                <span class="chip {{ label(r).cls }}">{{ label(r).text }}</span>
-                <a class="button" [routerLink]="['/videos', r.job.id]">Open</a>
+              @if (r.jobs.short || r.jobs.long) {
+                @if (r.jobs.short; as j) { <a class="button" [routerLink]="['/videos', j.id]">Short <span class="small">· {{ label(j.state) }}</span></a> }
+                @if (r.jobs.long; as j) { <a class="button" [routerLink]="['/videos', j.id]">Long <span class="small">· {{ label(j.state) }}</span></a> }
               } @else {
-                <button class="primary" (click)="make(r)" [disabled]="busy()">▶ Make video</button>
+                <button class="primary" (click)="make(r)" [disabled]="busy()"
+                        title="Research once, then write the Short and the long script (about 10 minutes)">▶ Make videos</button>
               }
             </div>
           </div>
         }
       </div>
-    } @empty { <p class="muted">No topics match.</p> }
-
-    <details class="card import">
-      <summary><b>Import or replace the calendar</b></summary>
-      <p class="small muted">An .xlsx or .csv with a topic column. Put source links (one per line) in a
-        "Research / sources" column: Wikipedia pages and research papers work best.</p>
-      <div class="row">
-        <input type="file" accept=".csv,.xlsx" (change)="pick($event)" />
-        <label class="small"><input type="checkbox" [(ngModel)]="replace" /> replace the current calendar</label>
-        <button class="primary" [disabled]="!file() || busy()" (click)="upload()">Import</button>
-        <span class="small ok">{{ message() }}</span>
-      </div>
-    </details>
+    } @empty { <p class="muted">{{ months().length ? 'No questions match.' : 'No plan imported yet: run faceless topics import' }}</p> }
   `,
   styles: `
-    .list { padding: .3rem 1rem; }
-    .line { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: 1rem; align-items: center;
-            padding: .65rem 0; border-bottom: 1px solid var(--line); }
-    .line:last-child { border-bottom: none; }
-    .date { font-weight: 700; font-size: 1.1rem; }
-    .chip.series { margin-right: .35rem; font-size: .72rem; }
-    .act { display: flex; gap: .5rem; align-items: center; }
-    @media (max-width: 640px) { .line { grid-template-columns: 3rem 1fr; } .act { grid-column: 2; } }
-    .import { margin-top: 2rem; }
-    summary { cursor: pointer; }
+    .month { align-items: center; gap: 1rem; margin: .5rem 0 1rem; }
+    .month h2 { margin: 0; min-width: 12rem; text-align: center; }
+    .list { padding: .4rem 1rem; }
+    .day { font-weight: 700; padding: .5rem 0 .2rem; }
+    .line { display: grid; grid-template-columns: 4.6rem 1fr auto; gap: .9rem; align-items: center;
+            padding: .55rem 0; border-top: 1px solid var(--line); }
+    .act { display: flex; gap: .4rem; align-items: center; }
+    .act .button { padding: .35rem .6rem; font-size: .85rem; }
+    .chip.w { font-size: .68rem; font-weight: 700; text-align: center; }
+    .w-who { background: #ffe1ea; color: #9b1c45; } .w-what { background: #fff2c2; color: #7a5600; }
+    .w-where { background: #d6f5ee; color: #0d6b58; } .w-when { background: #e3ddff; color: #3b1fd1; }
+    .w-why { background: #dde9ff; color: #1d4ea8; }
+    @media (max-width: 640px) { .line { grid-template-columns: 4.2rem 1fr; } .act { grid-column: 2; } }
   `,
 })
 export class CalendarPage {
   private api = inject(Api);
   private router = inject(Router);
-  rows = signal<CalendarRow[]>([]);
+  rows = signal<TopicRow[]>([]);
+  months = signal<string[]>([]);
+  month = signal<string | null>(null);
   query = signal('');
-  file = signal<File | null>(null);
   busy = signal(false);
   error = signal('');
-  message = signal('');
-  replace = true;
-  subtitles = 'en';
-  langs = Object.entries(LANGUAGES);
 
-  months = computed<Month[]>(() => {
+  idx = computed(() => this.months().indexOf(this.month() ?? ''));
+  monthLabel = computed(() => {
+    const m = this.month();
+    return m ? new Date(m + '-01T00:00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : '';
+  });
+  days = computed<Day[]>(() => {
     const q = this.query().trim().toLowerCase();
-    const out = new Map<string, Month>();
+    const out = new Map<string, Day>();
     for (const r of this.rows()) {
-      if (q && !r.topic.toLowerCase().includes(q)) continue;
-      const key = (r.date ?? '').slice(0, 7) || 'undated';
-      if (!out.has(key)) {
-        const label = r.date ? new Date(r.date + 'T00:00:00').toLocaleDateString(undefined,
-          { month: 'long', year: 'numeric' }) : 'Without date';
-        out.set(key, { key, label, rows: [] });
-      }
-      out.get(key)!.rows.push(r);
+      if (q && !`${r.question} ${r.domain} ${r.subject}`.toLowerCase().includes(q)) continue;
+      if (!out.has(r.date)) out.set(r.date, { date: r.date, rows: [] });
+      out.get(r.date)!.rows.push(r);
     }
     return [...out.values()];
   });
 
-  constructor() {
-    this.load();
-    this.api.settings().then((s) => (this.subtitles = s.default_subtitles)).catch(() => undefined);
-  }
+  constructor() { this.load(); }
 
-  async load() {
-    try { this.rows.set(await this.api.calendar()); this.error.set(''); }
-    catch (e) { this.error.set(errorText(e)); }
-  }
-
-  label(r: CalendarRow) { return stateLabel(r.job!.state); }
-
-  weekday(d: string | null) {
-    return d ? new Date(d + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short' }) : '';
-  }
-
-  sources(r: CalendarRow): string {
-    const key = Object.keys(r.extra ?? {}).find((k) => /research|source/i.test(k));
-    const text = key ? String(r.extra[key] ?? '') : '';
-    const n = (text.match(/https?:\/\//g) ?? []).length;
-    return n ? `${n} source${n > 1 ? 's' : ''}` : 'no sources: Wikipedia will be searched';
-  }
-
-  pick(ev: Event) { this.file.set((ev.target as HTMLInputElement).files?.[0] ?? null); }
-
-  async upload() {
-    const f = this.file();
-    if (!f) return;
-    this.busy.set(true);
+  async load(month?: string) {
     try {
-      const r = await this.api.importCalendar(f, this.replace);
-      this.message.set(`Imported ${r.rows} topics.`);
-      await this.load();
+      const r = await this.api.topics(month);
+      this.rows.set(r.rows); this.months.set(r.months); this.month.set(r.month); this.error.set('');
     } catch (e) { this.error.set(errorText(e)); }
-    finally { this.busy.set(false); }
   }
 
-  async make(r: CalendarRow) {
+  go(step: number) {
+    const m = this.months()[this.idx() + step];
+    if (m) { this.query.set(''); this.load(m); }
+  }
+
+  label(state: string) { return stateLabel(state as never).text; }
+
+  research(r: TopicRow) {
+    return r.research_status === 'verified' ? 'sources verified'
+      : r.research_status === 'insufficient' ? 'needs more sources' : 'not researched yet';
+  }
+
+  weekday(d: string) {
+    return new Date(d + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short' });
+  }
+
+  async make(r: TopicRow) {
     this.busy.set(true);
     try {
-      const t = await this.api.make({ day: r.day, subtitles: this.subtitles });
+      const t = await this.api.makeTopic(r.topic_id);
       await this.router.navigate(['/videos', t.job_id]);
     } catch (e) { this.error.set(errorText(e)); }
     finally { this.busy.set(false); }

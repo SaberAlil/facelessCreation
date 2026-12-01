@@ -26,6 +26,8 @@ def settings(tmp_path: Path):
         "FACELESS__COMFYUI__ENABLED": "false",
         "FACELESS__SUBTITLES__BURN_LANGUAGE": "en",
         "FACELESS__RESEARCH__AUTO_WIKIPEDIA": "false",
+        "FACELESS__RESEARCH__SECOND_SOURCES": "0",  # no network in tests
+        "FACELESS__RESEARCH__FULL_TEXT_EVIDENCE": "false",
         # offline pictures: your library, then generated test graphics (never in production)
         "FACELESS__VISUALS__ORDER": "[library, graphics]",
         # fast FFmpeg renderer; test_remotion.py renders with Remotion
@@ -110,6 +112,6 @@ def small_limits(monkeypatch):
     def apply(pl: Pipeline) -> Pipeline:
         pl.s.script.hard_words_min = 5
         pl.s.script.min_estimated_s = 1
-        pl.s.render.min_duration_s = 1
+        pl.s.fivew.short.min_s = pl.s.fivew.long.min_s = 0  # test clips are seconds long
         return pl
     return apply

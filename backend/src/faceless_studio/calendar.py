@@ -16,7 +16,9 @@ from .util import FacelessError, ValidationFailed, user_file
 DAY_HEADERS = ("day", "day #", "day number", "day_no", "day no", "#", "no", "number")
 SERIES_HEADERS = ("series", "format")
 SERIES = ("why", "ranked", "facts")
-MAX_PER_DATE = 3  # videos per day
+W_HEADERS = ("w", "5w", "question")
+WS = ("who", "what", "where", "when", "why")  # 5WKnow: one video per question each day
+MAX_PER_DATE = 5  # videos per day
 DATE_HEADERS = ("date", "publish date", "publish_date", "scheduled date", "post date")
 TOPIC_HEADERS = ("topic", "title", "video topic", "video title", "subject", "idea", "headline")
 
@@ -206,6 +208,10 @@ def parse_calendar(
         if series not in SERIES:
             errors.append(f"row {rownum}: unknown series {series!r} (use {', '.join(SERIES)})")
             continue
+        w = w_of({"extra": extra})
+        if w and w not in WS:
+            errors.append(f"row {rownum}: unknown W {w!r} (use {', '.join(WS)})")
+            continue
         rows.append(CalendarRow(day, d, topic, original, rownum, extra))
     if errors:
         shown = "\n".join(errors[:25])
@@ -243,6 +249,16 @@ def series_of(row: dict | None) -> str:
         if _norm(k) in SERIES_HEADERS and str(v).strip():
             return str(v).strip().lower()
     return "why"
+
+
+def w_of(row: dict | None) -> str:
+    """Which of the 5 Ws a calendar row answers ("W" column): who, what, where, when,
+    why, or "" when the calendar has no W column."""
+    extra = (row or {}).get("extra") or {}
+    for k, v in extra.items():
+        if _norm(k) in W_HEADERS and str(v).strip():
+            return str(v).strip().lower()
+    return ""
 
 
 def calendar_entry(db: Database, day: int | None = None, on_date: str | None = None

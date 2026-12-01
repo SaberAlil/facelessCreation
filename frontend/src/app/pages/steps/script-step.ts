@@ -24,7 +24,8 @@ import { Api, Script, ScriptView, Source, Task, errorText, estimateSeconds } fro
           <span class="chip {{ lengthClass() }}">≈ {{ est().toFixed(0) }} s · {{ words() }} words</span>
         </div>
         <div class="meter"><div [style.left.%]="meterPos()"></div>
-          <span style="left:0">0 s</span><span style="left:50%">45 s</span><span style="left:100%">90 s</span></div>
+          <span style="left:0">0</span><span [style.left.%]="(lim().gate_min / lim().gate_max) * 100">{{ fmtS(lim().gate_min) }}</span>
+          <span style="left:100%">{{ fmtS(lim().gate_max) }}</span></div>
         <p class="small muted">{{ lengthHint() }}</p>
         @for (sc of s.scenes; track sc.id; let i = $index) {
           <div class="scene">
@@ -103,11 +104,18 @@ export class ScriptStep {
   dirty = signal(false);
   rev = signal(0); // bumps on every keystroke so the length meter updates live
 
-  est = computed(() => { this.rev(); const s = this.edit(); return s ? estimateSeconds(s.scenes) : 0; });
+  /** This video's length rules (from the server; Short defaults until loaded). */
+  lim = computed(() => this.v()?.limits ?? { long: false, min_s: 62, max_s: 86, gate_min: 60, gate_max: 90,
+    words_per_second: 2.4 });
+  est = computed(() => { this.rev(); const s = this.edit();
+    return s ? estimateSeconds(s.scenes, this.lim().words_per_second) : 0; });
   words = computed(() => { this.rev(); const s = this.edit();
     return s ? s.scenes.reduce((a, x) => a + this.count(x.narration), 0) : 0; });
-  meterPos = computed(() => Math.min(100, (this.est() / 90) * 100));
-  lengthClass = computed(() => this.est() > 86 || this.est() < 45 ? 'bad' : this.est() > 80 ? 'review' : 'ok');
+  meterPos = computed(() => Math.min(100, (this.est() / this.lim().gate_max) * 100));
+  lengthClass = computed(() => {
+    const e = this.est(), l = this.lim();
+    return e > l.max_s || e < l.min_s ? 'bad' : e > l.max_s - (l.max_s - l.min_s) * 0.15 ? 'review' : 'ok';
+  });
 
   constructor() {
     effect(() => { this.version(); if (!this.dirty()) this.load(); });
@@ -117,15 +125,19 @@ export class ScriptStep {
   touch() { this.dirty.set(true); this.rev.update((x) => x + 1); }
   src(id: string) { return this.sources().find((s) => s.id === id); }
 
+  fmtS(s: number) { return s >= 180 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`; }
+
   lengthHint() {
-    const e = this.est();
-    if (e > 86) return `Too long: videos must stay under 90 s. Remove about ${Math.ceil((e - 82) * 2.2)} words.`;
-    if (e < 45) return `Too short: videos must be at least 45 s. Add about ${Math.ceil((48 - e) * 2.2)} words.`;
+    const e = this.est(), l = this.lim(), wps = l.words_per_second;
+    const kind = l.long ? 'Long videos' : 'Shorts';
+    if (e > l.max_s) return `Too long: ${kind} must stay under ${this.fmtS(l.gate_max)}. Remove about ${Math.ceil((e - l.max_s + 3) * wps)} words.`;
+    if (e < l.min_s) return `Too short: ${kind} must be over ${this.fmtS(l.gate_min)}. Add about ${Math.ceil((l.min_s - e + 3) * wps)} words.`;
     return 'Good length. Edit any scene directly; the estimate updates as you type.';
   }
 
   canApprove() {
-    return !this.dirty() && !this.busy() && this.est() <= 86 && this.est() >= 45 && !this.v()!.report.errors.length;
+    const l = this.lim();
+    return !this.dirty() && !this.busy() && this.est() <= l.max_s && this.est() >= l.min_s && !this.v()!.report.errors.length;
   }
 
   approveHint() {

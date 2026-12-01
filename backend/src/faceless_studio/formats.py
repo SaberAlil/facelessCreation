@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 FORMATS = {
-    "why": "Why … explainer",
+    "why": "Explainer (who / what / where / when / why)",
     "ranked": "Ranked countdown (#5 → #1)",
     "facts": "5 surprising facts",
 }

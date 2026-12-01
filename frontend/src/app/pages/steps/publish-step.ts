@@ -33,7 +33,7 @@ import { Api, JobDetail, errorText } from '../../api';
         }
         <p class="small muted">Also saved in <code>{{ folder() }}</code></p>
       </div>
-      @for (p of platforms; track p.key) {
+      @for (p of platforms(); track p.key) {
         @if (texts()[p.key]; as t) {
           <div class="card">
             <div class="row spread"><h3>{{ p.name }}</h3>
@@ -60,14 +60,20 @@ export class PublishStep {
   folder = signal('');
   copied = signal('');
   error = signal('');
-  platforms = [{ key: 'youtube', name: 'YouTube Shorts' }, { key: 'tiktok', name: 'TikTok' },
-               { key: 'instagram', name: 'Instagram Reels' }];
+  long = () => this.job().options.shape === 'long'; // horizontal video: YouTube only
+  platforms = () => this.long() ? [{ key: 'youtube', name: 'YouTube (long video)' }]
+    : [{ key: 'youtube', name: 'YouTube Shorts' }, { key: 'tiktok', name: 'TikTok' },
+       { key: 'instagram', name: 'Instagram Reels' }];
 
   constructor() { effect(() => { this.version(); this.load(); }); }
 
   nice(name: string) {
     if (name.endsWith('.mp4')) return 'Video (MP4)';
     if (name.endsWith('-cover.png')) return 'Cover image';
+    if (name.endsWith('-thumbnail.jpg')) return 'Thumbnail · chosen (3840×2160 JPG)';
+    if (name.endsWith('-thumbnail-vertical.jpg')) return 'Thumbnail · vertical (2160×3840 JPG)';
+    const alt = name.match(/-thumb-(\d)-([hv])\.jpg$/);
+    if (alt) return `Thumbnail · alternative ${alt[1]} (${alt[2] === 'h' ? 'horizontal' : 'vertical'})`;
     if (name.endsWith('.srt')) return `Subtitles (${name.split('.').slice(-2, -1)[0]})`;
     return name;
   }
@@ -79,7 +85,8 @@ export class PublishStep {
       this.files.set(r.files.filter((f) => !f.name.endsWith('.json') && !f.name.endsWith('.txt')));
       this.texts.set(r.texts); this.folder.set(r.folder);
       const names: Record<string, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram' };
-      this.labelList.set(Object.entries(r.ai_labels ?? {}).map(([k, v]) => ({ platform: names[k] ?? k, ...v })));
+      this.labelList.set(Object.entries(r.ai_labels ?? {}).filter(([k]) => !this.long() || k === 'youtube')
+        .map(([k, v]) => ({ platform: names[k] ?? k, ...v })));
     } catch (e) { this.error.set(errorText(e)); }
   }
 

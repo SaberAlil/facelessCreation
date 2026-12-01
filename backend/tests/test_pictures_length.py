@@ -152,11 +152,11 @@ def test_narration_sped_up_to_fit_or_refused(pipeline, short_script, research_fi
     pl.approve_script(j, "t")
     # tone fixture: ~10.7 s total; pretend the limit is 11 s (target 10.5) → small speed-up
     pl.s.tts.pause_between_scenes_ms = 350  # the timings above assume this pause
-    pl.s.render.max_duration_s = 11.0
+    pl.s.fivew.short.max_s = 11.0
     o = pl.voice(j, tts=tone_tts)
     assert 1.0 < o.details["speedup"] <= 1.08 and o.fallbacks
     assert pl.timing(j).duration <= 10.6
-    pl.s.render.max_duration_s = 6.0  # far too long to fix by speeding up
+    pl.s.fivew.short.max_s = 6.0  # far too long to fix by speeding up
     pl.s.tts.speed = 0.99  # new input → re-synthesis
     with pytest.raises(GateError, match="too long"):
         pl.voice(j, tts=tone_tts)

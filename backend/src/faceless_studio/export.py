@@ -74,14 +74,46 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
     disclaimers = [compliance.DISCLAIMERS[a]
                    for a in compliance.sensitive_topics(script.title, script.narration)]
     yt_title = p.youtube_title or script.title
+    yt_body = p.youtube_description or script.hook
+    plan_file = paths.root / "scene_plan.json"
+    if plan_file.is_file() and s.render.width > s.render.height:
+        # long video: chapters from the measured narration timing
+        from .scene_plan import chapter_lines, validate_plan, with_timing
+        chapters = chapter_lines(with_timing(validate_plan(_json.loads(
+            plan_file.read_text(encoding="utf-8"))), timing, s.render.fps))
+        if chapters:
+            yt_body = f"{yt_body}\n\nChapters:\n" + "\n".join(chapters)
+    if research.sources:  # source-bearing description
+        yt_body += "\n\nSources:\n" + "\n".join(
+            f"- {x.title}: {x.url}" for x in research.sources if x.url)[:3000]
+    if s.fivew.tiktok_url:  # cross-link: YouTube → TikTok
+        yt_body += f"\n\nMore on TikTok: {s.fivew.tiktok_url}"
     atomic_write_text(tmp / "youtube.txt", _platform_text(
-        f"TITLE: {yt_title[:100]}", p.youtube_description or script.hook, tags[:5], credits,
+        f"TITLE: {yt_title[:100]}", yt_body, tags[:5], credits,
         labels["youtube"], disclaimers))
-    atomic_write_text(tmp / "tiktok.txt", _platform_text(
-        "", p.tiktok_caption or script.hook, tags, credits, labels["tiktok"], disclaimers))
-    atomic_write_text(tmp / "instagram.txt", _platform_text(
-        "", p.instagram_caption or script.hook, tags, credits, labels["instagram"],
-        disclaimers))
+    thumbs = paths.root / "thumbnails"
+    # 5WKnow thumbnails: the chosen ones and every candidate (also when none was chosen)
+    for name in ("thumbnail.jpg", "thumbnail-vertical.jpg"):
+        if (thumbs / name).is_file():
+            shutil.copy2(thumbs / name, tmp / f"{base}-{name}")
+    for alt in sorted(thumbs.glob("thumb-*.jpg")):
+        shutil.copy2(alt, tmp / f"{base}-{alt.name}")
+    if s.render.width > s.render.height:
+        if not (tmp / f"{base}-thumbnail.jpg").is_file():
+            # long horizontal video without generated thumbnails: one from the cover
+            from .util import run
+            run(["ffmpeg", "-hide_banner", "-y", "-nostdin", "-i", str(paths.render_dir /
+                 "cover.png"), "-vf", "scale=1280:720", "-q:v", "3", "-frames:v", "1",
+                 "-update", "1", str(tmp / f"{base}-thumbnail.jpg")], timeout=60)
+    else:
+        tt_body = p.tiktok_caption or script.hook
+        if s.fivew.youtube_url:  # cross-link: TikTok → YouTube (long deep dives there)
+            tt_body += f"\n\nFull deep dives on YouTube: {s.fivew.youtube_url}"
+        atomic_write_text(tmp / "tiktok.txt", _platform_text(
+            "", tt_body, tags, credits, labels["tiktok"], disclaimers))
+        atomic_write_text(tmp / "instagram.txt", _platform_text(
+            "", p.instagram_caption or script.hook, tags, credits, labels["instagram"],
+            disclaimers))
     atomic_write_text(tmp / "AI-LABELS.txt", compliance.labels_text(labels))
 
     sources = {

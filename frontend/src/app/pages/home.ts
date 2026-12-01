@@ -23,12 +23,15 @@ import { Api, Overview, errorText } from '../api';
 
       @if (o.upcoming[0]; as t) {
         <div class="card hero">
-          <div class="small muted">{{ t.date === o.today ? 'Today' : 'Next up' }} · day {{ t.day }} · {{ t.date }}</div>
-          <h2 class="topic">{{ t.topic }}</h2>
-          @if (t.job) {
-            <a class="button primary big" [routerLink]="['/videos', t.job.id]">Open this video →</a>
+          <div class="small muted">{{ t.date === o.today ? 'Today' : 'Next up' }} · {{ t.category }} · {{ t.date }}</div>
+          <h2 class="topic">{{ t.question }}</h2>
+          @if (t.jobs.short || t.jobs.long) {
+            <div class="row">
+              @if (t.jobs.short; as j) { <a class="button primary big" [routerLink]="['/videos', j.id]">Open the Short →</a> }
+              @if (t.jobs.long; as j) { <a class="button big" [routerLink]="['/videos', j.id]">Open the long video →</a> }
+            </div>
           } @else {
-            <button class="primary big" (click)="make(t.day)" [disabled]="busy()">▶ Make this video</button>
+            <button class="primary big" (click)="make(t.topic_id)" [disabled]="busy()">▶ Make the Short and the long video</button>
           }
         </div>
       }
@@ -58,11 +61,11 @@ import { Api, Overview, errorText } from '../api';
       @if (o.upcoming.length > 1) {
         <h2>Coming up</h2>
         <div class="card">
-          @for (t of o.upcoming.slice(1); track t.day) {
+          @for (t of o.upcoming.slice(1); track t.topic_id) {
             <div class="row spread line">
-              <span><span class="muted small">{{ t.date }}</span> &nbsp; {{ t.topic }}</span>
-              @if (t.job) { <a [routerLink]="['/videos', t.job.id]">open</a> }
-              @else { <button class="link" (click)="make(t.day)" [disabled]="busy()">Make video</button> }
+              <span><span class="muted small">{{ t.date }} · {{ t.category }}</span> &nbsp; {{ t.question }}</span>
+              @if (t.jobs.short; as j) { <a [routerLink]="['/videos', j.id]">open</a> }
+              @else { <button class="link" (click)="make(t.topic_id)" [disabled]="busy()">Make videos</button> }
             </div>
           }
           <a routerLink="/calendar" class="small">Full calendar →</a>
@@ -96,10 +99,10 @@ export class HomePage implements OnDestroy {
     catch (e) { this.error.set(errorText(e)); }
   }
 
-  async make(day: number) {
+  async make(topicId: string) {
     this.busy.set(true);
     try {
-      const t = await this.api.make({ day });
+      const t = await this.api.makeTopic(topicId);
       await this.router.navigate(['/videos', t.job_id]);
     } catch (e) { this.error.set(errorText(e)); }
     finally { this.busy.set(false); }

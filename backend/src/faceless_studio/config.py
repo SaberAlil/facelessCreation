@@ -28,9 +28,9 @@ class PathsConfig(_Section):
 
 
 class ChannelConfig(_Section):
-    name: str = "The Hidden Logic"
+    name: str = "5WKnow"
     language: str = "en"
-    default_hashtags: list[str] = Field(default_factory=lambda: ["#TheHiddenLogic", "#economics"])
+    default_hashtags: list[str] = Field(default_factory=lambda: ["#5WKnow", "#facts"])
     # Variety between videos (YouTube does not monetize "mass-produced, repetitive" content):
     # each new video gets a different look (transitions, caption colour); see compliance.py
     vary_looks: bool = True
@@ -39,14 +39,15 @@ class ChannelConfig(_Section):
 
 
 class ScriptConfig(_Section):
-    target_words_min: int = 135
-    target_words_max: int = 165
+    # Shorts aim for 80 s: 170-190 words ≈ 75-84 s estimated with scene pauses
+    target_words_min: int = 170
+    target_words_max: int = 190
     hard_words_min: int = 80
     hard_words_max: int = 220
-    # Kokoro af_heart measured 2.16-2.59 words/s on real scripts: estimate conservatively.
-    words_per_second: float = 2.2
+    # Kokoro af_heart measured 2.16-2.59 words/s (2.45 on the 1 Dec 2026 test Short)
+    words_per_second: float = 2.4
     max_estimated_s: float = 86.0  # scripts estimated longer than this cannot be approved
-    min_estimated_s: float = 45.0
+    min_estimated_s: float = 62.0  # Shorts must end up strictly over 60 s
     min_scenes: int = 4
     max_scenes: int = 12
 
@@ -98,7 +99,9 @@ class SubtitleConfig(_Section):
     accent_colour: str = "&H0000D7FF"
     outline_colour: str = "&H00000000"
     highlight_keywords: bool = False
-    margin_v: int = 600  # keep captions above the bottom platform overlay
+    # captions at the bottom, just above the platforms' own buttons and description text
+    # (animated content stays above them: video/src/scenes.tsx useBox)
+    margin_v: int = 420
     margin_l: int = 90
     margin_r: int = 170  # right-side action buttons
     divergence_ratio_warn: float = 0.9
@@ -137,14 +140,21 @@ class RenderConfig(_Section):
     true_peak_db: float = -1.0
     music_volume_db: float = -22.0
     overlay_on_media: bool = False  # draw the scene's overlay text on photos (off by request)
-    max_speedup: float = 1.08  # narration may be sped up this much to fit max_duration_s
+    # Channel logo in a top corner of every video ("" = none; relative to the project).
+    # 200 px from the top keeps it below the TikTok/Shorts top bar and clear of the
+    # buttons on the right, the captions and the centred "#5" badge.
+    watermark: str = "content/brand/5wknow-watermark.png"
+    watermark_corner: Literal["top-left", "top-right"] = "top-left"
+    watermark_width: int = 150  # px at 1080 wide (scaled for previews)
+    watermark_top: int = 200
+    watermark_margin: int = 40
+    watermark_opacity: float = Field(0.9, ge=0, le=1)
+    max_speedup: float = 1.08  # narration may be sped up this much to fit the length gate
     motion_zoom: float = 0.10
     # Still scenes longer than this cut halfway to a close-up of the same picture, so the
     # picture changes every few seconds (0 = off).
     punch_in_min_s: float = 4.0
     fit_mode: Literal["auto", "crop", "pad"] = "auto"
-    min_duration_s: float = 45.0
-    max_duration_s: float = 90.0
     duration_tolerance_s: float = 0.15
     scene_timeout_s: float = 600.0
     final_timeout_s: float = 1800.0
@@ -166,6 +176,12 @@ class ResearchConfig(_Section):
     auto_wikipedia: bool = True
     max_sources: int = 4
     excerpt_chars: int = 1500
+    # Evidence gate (5WKnow): fetch up to this many second sources from the reputable
+    # references the Wikipedia articles cite (robots.txt respected; 0 = off), and require
+    # this many independent sites per claim.
+    second_sources: int = 5
+    min_independent_sites: int = 2
+    full_text_evidence: bool = True  # check claims against each source's full text
 
 
 class VisualsConfig(_Section):
@@ -196,6 +212,7 @@ class StockConfig(_Section):
     timeout_s: float = 30.0
     per_scene_candidates: int = 3
     search_results: int = 40  # results looked at per search term
+    orientation: Literal["portrait", "landscape"] = "portrait"  # long videos: landscape
 
 
 class ComfyConfig(_Section):
@@ -223,6 +240,123 @@ class CacheConfig(_Section):
     max_gb: float = 10.0
 
 
+class LongConfig(_Section):
+    """Horizontal long videos for YouTube (16:9 deep dives on one topic). A job made as a
+    long video uses these values instead of the Shorts ones (see Settings.for_shape)."""
+    width: int = 1920
+    height: int = 1080
+    preview_width: int = 960
+    preview_height: int = 540
+    # Kokoro speaks ~2.2 words/s plus scene pauses: 900-1200 words ≈ 7-9.5 minutes
+    target_words_min: int = 900
+    target_words_max: int = 1200
+    hard_words_min: int = 750
+    hard_words_max: int = 1350
+    min_estimated_s: float = 360.0
+    max_estimated_s: float = 590.0
+    min_scenes: int = 25
+    max_scenes: int = 70
+    paragraphs: str = "10 to 14"  # asked of the script writer
+    # Narration per picture: 20-40 words (8-15 s; close-ups change the shot every few s)
+    beat_min_words: int = 20
+    beat_max_words: int = 40
+    num_ctx: int = 8192  # the longer narration and storyboard need more context
+    excerpt_chars: int = 2500  # of each source shown to the script writer (Shorts: 800)
+    # Classic subtitles at the bottom (no platform buttons cover a 16:9 video)
+    caption_font_size: int = 64
+    caption_max_words: int = 5
+    caption_max_chars_per_line: int = 32
+    caption_margin_v: int = 80
+    caption_margin_l: int = 160
+    caption_margin_r: int = 160
+    watermark_corner: Literal["top-left", "top-right"] = "top-right"
+    watermark_width: int = 170
+    watermark_top: int = 40
+    ai_image_width: int = 1344  # SDXL's native ~16:9 size
+    ai_image_height: int = 768
+
+
+class DurationGate(_Section):
+    """Final video length rule, measured on the rendered file (seconds)."""
+    min_s: float
+    target_s: float
+    max_s: float
+    inclusive: bool  # Shorts: 60 < d < 90 (exclusive); long videos: 360 <= d <= 600
+
+    def ok(self, seconds: float) -> bool:
+        if self.inclusive:
+            return self.min_s <= seconds <= self.max_s
+        return self.min_s < seconds < self.max_s
+
+    def describe(self) -> str:
+        lo, hi = ("≥", "≤") if self.inclusive else (">", "<")
+        return f"{lo} {self.min_s:g} s and {hi} {self.max_s:g} s"
+
+
+class FiveWConfig(_Section):
+    """5WKnow production rules (docs/MIGRATION_PLAN.md). Checked at startup: the system
+    never uses paid services, and real publishing stays off until the owner enables it."""
+    brand: str = "5WKnow"
+    slogan: str = "Five Questions. Five Answers. Every Day."
+    # Official accounts: each platform's text links to the other ("" = no link)
+    tiktok_url: str = "https://www.tiktok.com/@5wknow"
+    youtube_url: str = "https://www.youtube.com/channel/UCTGh2B4agMbzSHFVEhKjk2w"
+    language: str = "en"
+    timezone: str = "Europe/Rome"
+    categories: list[str] = Field(default_factory=lambda: ["WHO", "WHAT", "WHERE", "WHEN",
+                                                           "WHY"])
+    questions_per_day: int = 5
+    topics_file: str = "5wknow-master/topics.json"
+    short: DurationGate = Field(default_factory=lambda: DurationGate(
+        min_s=60, target_s=80, max_s=90, inclusive=False))
+    long: DurationGate = Field(default_factory=lambda: DurationGate(
+        min_s=360, target_s=480, max_s=600, inclusive=True))
+    reuse_short_master: bool = True  # one vertical file for TikTok and YouTube Shorts
+    max_retries: int = Field(3, ge=0, le=10)
+    paid_services_allowed: bool = False
+    paid_apis_allowed: bool = False
+    paid_assets_allowed: bool = False
+    monthly_api_budget: float = 0.0
+    publish_enabled: bool = False  # only the owner turns this on, after successful tests
+    reserve_days: int = 7
+    # Default publishing times (local, Europe/Rome); long video one hour after its short
+    schedule: dict[str, str] = Field(default_factory=lambda: {
+        "WHO": "09:00", "WHAT": "12:00", "WHERE": "15:00", "WHEN": "18:00", "WHY": "21:00"})
+    long_offset_minutes: int = 60
+
+    @field_validator("paid_services_allowed", "paid_apis_allowed", "paid_assets_allowed")
+    @classmethod
+    def _no_paid(cls, v: bool) -> bool:
+        if v:
+            raise ValueError("5WKnow runs at zero additional cost: paid services, APIs and "
+                             "assets cannot be enabled")
+        return v
+
+    @field_validator("monthly_api_budget")
+    @classmethod
+    def _no_budget(cls, v: float) -> float:
+        if v != 0:
+            raise ValueError("monthly_api_budget must be 0 (no paid APIs)")
+        return v
+
+    @field_validator("categories")
+    @classmethod
+    def _five_ws(cls, v: list[str]) -> list[str]:
+        if v != ["WHO", "WHAT", "WHERE", "WHEN", "WHY"]:
+            raise ValueError("categories must be WHO, WHAT, WHERE, WHEN, WHY in this order")
+        return v
+
+    @field_validator("schedule")
+    @classmethod
+    def _times(cls, v: dict[str, str]) -> dict[str, str]:
+        import re as _re
+        for k, t in v.items():
+            if k not in ("WHO", "WHAT", "WHERE", "WHEN", "WHY") or \
+                    not _re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t):
+                raise ValueError(f"schedule {k}={t!r}: use a category and HH:MM")
+        return v
+
+
 class Settings(_Section):
     project_root: Path = Path(".")
     paths: PathsConfig = Field(default_factory=PathsConfig)
@@ -239,6 +373,37 @@ class Settings(_Section):
     stock: StockConfig = Field(default_factory=StockConfig)
     comfyui: ComfyConfig = Field(default_factory=ComfyConfig)
     cache: CacheConfig = Field(default_factory=CacheConfig)
+    long: LongConfig = Field(default_factory=LongConfig)
+    fivew: FiveWConfig = Field(default_factory=FiveWConfig)
+
+    def duration_gate(self) -> DurationGate:
+        """The final-length rule for these settings (long videos: inclusive 360-600 s;
+        Shorts: exclusive 60-90 s)."""
+        return self.fivew.long if self.render.width > self.render.height else self.fivew.short
+
+    def for_shape(self, shape: str) -> Settings:
+        """Settings for a job's shape: "short" (vertical, these settings) or "long"
+        (horizontal YouTube video: a copy with the ``long`` values applied)."""
+        if shape != "long":
+            return self
+        L, s = self.long, self.model_copy(deep=True)
+        r, sc, sub = s.render, s.script, s.subtitles
+        r.width, r.height = L.width, L.height
+        r.preview_width, r.preview_height = L.preview_width, L.preview_height
+        r.watermark_corner, r.watermark_width = L.watermark_corner, L.watermark_width
+        r.watermark_top = L.watermark_top
+        sc.target_words_min, sc.target_words_max = L.target_words_min, L.target_words_max
+        sc.hard_words_min, sc.hard_words_max = L.hard_words_min, L.hard_words_max
+        sc.min_estimated_s, sc.max_estimated_s = L.min_estimated_s, L.max_estimated_s
+        sc.min_scenes, sc.max_scenes = L.min_scenes, L.max_scenes
+        sub.font_size, sub.max_words = L.caption_font_size, L.caption_max_words
+        sub.max_chars_per_line = L.caption_max_chars_per_line
+        sub.margin_v, sub.margin_l, sub.margin_r = (L.caption_margin_v, L.caption_margin_l,
+                                                     L.caption_margin_r)
+        s.llm.num_ctx = max(s.llm.num_ctx, L.num_ctx)
+        s.stock.orientation = "landscape"
+        s.comfyui.width, s.comfyui.height = L.ai_image_width, L.ai_image_height
+        return s
 
     @field_validator("project_root")
     @classmethod
@@ -280,6 +445,13 @@ class Settings(_Section):
     def font_file(self, bold: bool = True) -> Path:
         name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
         return self.resolve(self.paths.fonts_dir) / name
+
+    def watermark_file(self) -> Path | None:
+        """The channel logo for videos, or None when turned off or the file is missing."""
+        if not self.render.watermark:
+            return None
+        p = self.resolve(self.render.watermark)
+        return p if p.is_file() else None
 
 
 def find_project_root(start: Path | None = None) -> Path:

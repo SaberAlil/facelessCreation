@@ -101,17 +101,18 @@ def caption_events(caps: list[Caption], words: list[Word] | None, fps: int,
 def build_plan(s: Settings, scenes: list[tuple[SceneAsset, Path, int, int, int]],
                frames: list[int], total: int, captions: list[dict], shot_plans: list[list],
                video_frames: list[int], look: dict | None = None,
-               badges: list[str] | None = None) -> dict:
+               badges: list[str] | None = None, watermark: str | None = None) -> dict:
     """The props for the Remotion composition. ``scenes``: (asset, public path, width,
     height, index) per scene; ``shot_plans``: render.shot_plan() per scene; ``look``:
-    compliance.LOOKS entry (transitions, caption accent, capitals) for this video."""
+    compliance.LOOKS entry (transitions, caption accent, capitals) for this video;
+    ``watermark``: public path of the channel logo (None = no logo)."""
     r, sub = s.render, s.subtitles
     look = look or {}
     W, H = r.width, r.height
     out_scenes, start = [], 0
     for (asset, rel, w, h, i), n, shots, vf in zip(scenes, frames, shot_plans, video_frames,
                                                    strict=True):
-        kind = "video" if asset.kind == "video" else "image"
+        kind = "graphic" if asset.graphic else "video" if asset.kind == "video" else "image"
         rel_from, plan_shots = 0, []
         for k, (sn, _m) in enumerate(shots):
             plan_shots.append({"from": rel_from, "frames": sn, "punch": k > 0,
@@ -122,7 +123,7 @@ def build_plan(s: Settings, scenes: list[tuple[SceneAsset, Path, int, int, int]]
             "id": asset.scene_id, "kind": kind, "src": rel, "width": w, "height": h,
             "from": start, "frames": n, "videoFrames": vf,
             "transition": "none" if i == 0 else trs[(i - 1) % len(trs)],
-            "shots": plan_shots})
+            "shots": plan_shots, **({"graphic": asset.graphic} if asset.graphic else {})})
         start += n
     # Item badges ("#5", "FACT 1"): one span per run of scenes with the same badge
     spans: list[dict] = []
@@ -136,6 +137,9 @@ def build_plan(s: Settings, scenes: list[tuple[SceneAsset, Path, int, int, int]]
     return {
         "width": W, "height": H, "fps": r.fps, "durationInFrames": total,
         "badges": spans,
+        "watermark": {"src": watermark, "width": r.watermark_width, "top": r.watermark_top,
+                      "margin": r.watermark_margin, "opacity": r.watermark_opacity,
+                      "corner": r.watermark_corner} if watermark else None,
         "transitionFrames": max(0, round(look.get("transition_s", r.transition_s) * r.fps)),
         "scenes": out_scenes, "captions": captions,
         "captionStyle": {
@@ -230,3 +234,37 @@ def mux_cmd(video: Path, audio: Path, total_s: float, s: Settings, out: Path) ->
             "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
             "-c:a", "aac", "-b:a", r.audio_bitrate, "-ar", str(r.audio_rate), "-ac", "2",
             "-t", f"{total_s:.3f}", "-movflags", "+faststart", str(out)]
+
+
+def scene_still_plan(graphic: dict, width: int, height: int, category: str = "WHY",
+                     frames: int = 90, outro: dict | None = None) -> dict:
+    """A one-scene render plan (no audio, no captions) for scene stills and tests."""
+    still = {"z0": 1.0, "z1": 1.0, "x0": 0.5, "x1": 0.5, "y0": 0.5, "y1": 0.5}
+    return {
+        "width": width, "height": height, "fps": 30, "durationInFrames": frames,
+        "transitionFrames": 0, "captions": [], "badges": [], "watermark": None,
+        "category": category, "outro": outro,
+        "scenes": [{"id": "s01", "kind": "graphic", "src": "", "width": width, "height": height,
+                    "from": 0, "frames": frames, "videoFrames": 0, "transition": "none",
+                    "shots": [{"from": 0, "frames": frames, "punch": False, "motion": still}],
+                    "graphic": graphic}],
+        "captionStyle": {"fontSize": 90, "color": "#ffffff", "accent": "#ffd43b",
+                         "uppercase": False, "outline": "#000000", "outlineWidth": 6,
+                         "bottom": 600, "maxWidth": 900},
+    }
+
+
+def render_stills(s: Settings, jobs: list[dict], public: Path, work: Path,
+                  timeout: float = 900) -> list[str]:
+    """Render still frames (jobs: plan, frame, out, scale) with one bundle. Returns the
+    output lines ("OK path" / "FAIL path error")."""
+    ok, why = available(s)
+    if not ok:
+        raise ProviderUnavailable(f"Remotion unavailable: {why}")
+    work.mkdir(parents=True, exist_ok=True)
+    jobs_file = work / "stills.json"
+    write_json(jobs_file, jobs)
+    proc = subprocess.run(["node", str(project_dir(s) / "stills.mjs"), "--jobs", str(jobs_file),
+                           "--public", str(public)], cwd=project_dir(s), capture_output=True,
+                          text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+    return [ln for ln in proc.stdout.splitlines() if ln.startswith(("OK ", "FAIL "))]

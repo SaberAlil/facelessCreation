@@ -7,7 +7,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from . import media
-from .config import RenderConfig
+from .config import DurationGate, RenderConfig
 from .util import run
 
 
@@ -34,7 +34,10 @@ def moov_before_mdat(path: Path, max_boxes: int = 64) -> bool | None:
 
 
 def validate_video(path: Path, expected_duration: float, cfg: RenderConfig,
-                   preview: bool = False, decode_check: bool = True) -> dict:
+                   preview: bool = False, decode_check: bool = True,
+                   gate: DurationGate | None = None) -> dict:
+    """``gate``: the final-length rule (Shorts 60 < d < 90, long 360 <= d <= 600); a final
+    render outside it fails validation. Previews only report it."""
     checks: list[dict] = []
 
     def add(name: str, ok: bool, detail: str, required: bool = True) -> None:
@@ -89,10 +92,9 @@ def validate_video(path: Path, expected_duration: float, cfg: RenderConfig,
             f"{loud['input_i']:.1f} LUFS (target {cfg.loudness_lufs})")
         add("true peak (no clipping)", loud["input_tp"] <= cfg.true_peak_db + 0.6,
             f"{loud['input_tp']:.1f} dBTP (limit {cfg.true_peak_db})")
-    in_range = cfg.min_duration_s <= dur <= cfg.max_duration_s
-    add("length for Shorts/Reels/TikTok", in_range,
-        f"{dur:.1f}s (publishable range {cfg.min_duration_s:.0f}-{cfg.max_duration_s:.0f}s)",
-        required=False)
+    if gate is not None:
+        add("length gate", gate.ok(dur), f"{dur:.1f}s (must be {gate.describe()})",
+            required=not preview)
     ok = all(c["ok"] for c in checks if c["required"])
     return {"ok": ok, "duration": dur, "size_bytes": path.stat().st_size, "checks": checks,
             "preview": preview}

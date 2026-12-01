@@ -1,63 +1,125 @@
-date	series	pillar	topic	wikipedia_title	paper_query
-2026-12-01	ranked	Pricing and persuasion	Ranking 5 pricing tricks from least to most sneaky	Psychological pricing; Decoy effect; Anchoring effect; Loss leader; Product bundling	price framing consumer
-2026-12-01	facts	Retail history	5 surprising facts about Black Friday	Black Friday (shopping)	Black Friday shopping
-2026-12-02	ranked	Transport and travel	Ranking 5 airline fees from fair to outrageous	Ancillary revenue; Low-cost carrier; Unbundling	airline ancillary revenue
-2026-12-02	facts	Everyday systems	5 surprising facts about the barcode	Barcode; Universal Product Code	barcode scanning retail
-2026-12-03	ranked	Brands and business	Ranking 5 famous product flops from embarrassing to legendary	New Coke; Edsel; Crystal Pepsi; Betamax; Google Glass	new product failure
-2026-12-03	facts	Everyday systems	5 surprising facts about receipts	Receipt; Thermal paper	thermal paper receipts
-2026-12-04	ranked	Money and economics	Ranking 5 hyperinflations by how fast prices rose	Hyperinflation; Hyperinflation in the Weimar Republic	hyperinflation
-2026-12-04	facts	Money and economics	5 surprising facts about banknotes	Banknote; Security printing	banknote
-2026-12-05	ranked	Money and economics	Ranking 5 of the strangest forms of money in history	Commodity money; Rai stones; Cowry; Wampum; Tally stick	
-2026-12-05	facts	Retail history	5 surprising facts about the cash register	Cash register	
-2026-12-06	ranked	Pricing and persuasion	Ranking 5 mental shortcuts shops use on you, from mild to sneaky	Anchoring effect; Loss aversion; Framing effect (psychology); Decoy effect; Choice overload	
-2026-12-06	facts	Pricing and persuasion	5 surprising facts about coupons	Coupon	coupon redemption
-2026-12-07	ranked	Transport and travel	Ranking 5 of the busiest container ports in the world	List of busiest container ports; Port of Shanghai	
-2026-12-07	facts	Retail history	5 surprising facts about department stores	Department store; Le Bon Marché	department store
-2026-12-08	ranked	Business models	Ranking 5 subscription models by how much they lock you in	Subscription business model; Switching barriers; Vendor lock-in; Freemium	subscription switching costs
-2026-12-08	facts	Money and economics	5 surprising facts about the Monopoly board game	Monopoly (game); The Landlord's Game	Monopoly board game
-2026-12-09	ranked	Money and economics	Ranking the 5 most traded currencies in the world	Foreign exchange market; Reserve currency	foreign exchange market
-2026-12-09	facts	Retail history	5 surprising facts about shopping malls	Shopping mall; Victor Gruen	shopping mall
-2026-12-10	ranked	Food and hospitality	Ranking 5 menu tricks from subtle to sneaky	Menu engineering; Menu	
-2026-12-10	facts	Food and hospitality	5 surprising facts about tipping around the world	Gratuity	tipping restaurant
-2026-12-11	ranked	Retail and logistics	Ranking 5 hidden costs of online returns	Product return; Reverse logistics; Free shipping	product returns e-commerce
-2026-12-11	facts	Retail history	5 surprising facts about mail-order catalogues	Mail order; Sears Catalog Home	mail order catalog
-2026-12-12	ranked	Brands and business	Ranking 5 of the most counterfeited kinds of products	Counterfeit consumer goods	counterfeit consumer goods
-2026-12-12	facts	Holidays and seasons	5 surprising facts about advent calendars	Advent calendar	Advent calendar
-2026-12-13	ranked	Transport and travel	Ranking the 5 busiest airports in the world	List of busiest airports by passenger traffic; Airport	airport hub passenger traffic
-2026-12-13	facts	Holidays and seasons	5 surprising facts about Christmas markets	Christmas market	
-2026-12-14	ranked	Money and economics	Ranking 5 of the biggest economic bubbles in history	Economic bubble; Tulip mania	speculative bubble
-2026-12-14	facts	Money and economics	5 surprising facts about the Big Mac Index	Big Mac Index; Purchasing power parity	purchasing power parity
-2026-12-15	ranked	Retail history	Ranking 5 inventions that changed shopping forever	Shopping cart; Self-checkout; Barcode; Credit card; Online shopping	self-checkout retail
-2026-12-15	facts	Money and economics	5 surprising facts about stock exchanges	Stock exchange; Amsterdam Stock Exchange	stock exchange history
-2026-12-16	ranked	Food and hospitality	Ranking 5 ways hotels raise your bill	Resort fee; Revenue management; Dynamic pricing; Drip pricing	hotel revenue management
-2026-12-16	facts	Money and economics	5 surprising facts about pawn shops	Pawnbroker	pawnbroking
-2026-12-17	ranked	Retail history	Ranking 5 famous retail collapses and why they happened	"Retail apocalypse; Toys ""R"" Us; Sears; Woolworths Group; Blockbuster LLC"	retail bankruptcy
-2026-12-17	facts	Holidays and seasons	5 surprising facts about the Christmas tree business	Christmas tree cultivation; Christmas tree	
-2026-12-18	ranked	Food and hospitality	Ranking the 5 most expensive spices by weight	Saffron; Vanilla; Cardamom; Long pepper; Spice trade	saffron
-2026-12-18	facts	Holidays and seasons	5 surprising facts about gift wrapping	Gift wrapping	
-2026-12-19	ranked	Pricing and persuasion	Ranking 5 ways casinos keep people playing	Casino; Slot machine; Gambling; Problem gambling	casino design gambling
-2026-12-19	facts	Holidays and seasons	5 surprising facts about Christmas cards	Christmas card	Christmas card
-2026-12-20	ranked	Business models	Ranking 5 tricks streaming services use to keep you subscribed	Churn rate; Binge-watching; Dark pattern; Subscription business model	customer churn subscription
-2026-12-20	facts	Brands and business	5 surprising facts about Santa Claus in advertising	Santa Claus; Haddon Sundblom	Santa Claus advertising
-2026-12-21	ranked	Brands and business	Ranking 5 of the most valuable companies in history	List of public corporations by market capitalization; Dutch East India Company	market capitalization
-2026-12-21	facts	Brands and business	5 surprising facts about LEGO bricks	Lego; Lego brick	
-2026-12-22	ranked	Holidays and seasons	Ranking 5 Christmas shopping tricks stores use on you	Christmas creep; Christmas and holiday season; Christmas music; Loss leader	holiday shopping
-2026-12-22	facts	Food and hospitality	5 surprising facts about panettone	Panettone	panettone
-2026-12-23	ranked	Food and hospitality	Ranking the 5 most visited amusement parks	List of amusement park rankings; Amusement park	
-2026-12-23	facts	Money and economics	5 surprising facts about the Christmas Price Index	Christmas Price Index; The Twelve Days of Christmas (song)	
-2026-12-24	ranked	Holidays and seasons	Ranking 5 Christmas traditions that became big business	Christmas gift; Christmas tree; Christmas card; Christmas market; Christmas decoration	
-2026-12-24	facts	Money and economics	5 surprising facts about lotteries	Lottery	lottery
-2026-12-25	ranked	Pricing and persuasion	Ranking 5 supermarket tricks from sneaky to genius	Supermarket; Gruen transfer; Planogram; Impulse purchase; Loss leader	supermarket layout
-2026-12-25	facts	Money and economics	5 surprising facts about coins	Coin; Coin minting	
-2026-12-26	ranked	Money and economics	Ranking 5 warning signs economists watch before a recession	Economic indicator; Yield curve; Purchasing Managers' Index; Consumer confidence index	leading economic indicators
-2026-12-26	facts	Holidays and seasons	5 surprising facts about Boxing Day sales	Boxing Day	
-2026-12-27	ranked	Money and economics	Ranking 5 of the oldest currencies still in use	Pound sterling; List of circulating currencies	
-2026-12-27	facts	Money and economics	5 surprising facts about VAT	Value-added tax	value added tax
-2026-12-28	ranked	Pricing and persuasion	Ranking 5 kinds of loyalty programs by who really wins	Loyalty program; Frequent-flyer program; Customer loyalty; Points card	loyalty program
-2026-12-28	facts	Holidays and seasons	5 surprising facts about the fireworks business	Fireworks	
-2026-12-29	ranked	Pricing and persuasion	Ranking 5 sneaky website designs from annoying to costly	Dark pattern	dark patterns
-2026-12-29	facts	Business models	5 surprising facts about gym memberships	Health club	gym membership
-2026-12-30	ranked	Business models	Ranking 5 businesses that cash in on New Year's resolutions	New Year's resolution; Health club; Dieting; Self-help book	
-2026-12-30	facts	Money and economics	5 surprising facts about the euro	Euro; Euro banknotes	euro
-2026-12-31	ranked	Brands and business	Ranking 5 of the oldest companies still in business	List of oldest companies; Kongō Gumi	family business longevity
-2026-12-31	facts	Everyday systems	5 surprising facts about the calendar we use	Gregorian calendar	Gregorian calendar
+date	series	w	pillar	topic	wikipedia_title	paper_query
+2026-12-01	ranked	what	Pricing and persuasion	Ranking 5 pricing tricks from least to most sneaky	Psychological pricing; Decoy effect; Anchoring effect; Loss leader; Product bundling	price framing consumer
+2026-12-01	facts	when	Retail history	5 surprising facts about Black Friday	Black Friday (shopping)	Black Friday shopping
+2026-12-02	ranked	what	Transport and travel	Ranking 5 airline fees from fair to outrageous	Ancillary revenue; Low-cost carrier; Unbundling	airline ancillary revenue
+2026-12-02	facts	when	Everyday systems	When the first barcode was scanned: 5 surprising facts	Barcode; Universal Product Code	barcode scanning retail
+2026-12-03	ranked	what	Brands and business	Ranking 5 famous product flops from embarrassing to legendary	New Coke; Edsel; Crystal Pepsi; Betamax; Google Glass	new product failure
+2026-12-03	facts	where	Everyday systems	Where receipt paper ends up: 5 surprising facts about receipts	Receipt; Thermal paper	thermal paper receipts
+2026-12-04	ranked	when	Money and economics	Ranking 5 hyperinflations by how fast prices rose	Hyperinflation; Hyperinflation in the Weimar Republic	hyperinflation
+2026-12-04	facts	what	Money and economics	5 surprising facts about banknotes	Banknote; Security printing	banknote
+2026-12-05	ranked	what	Money and economics	Ranking 5 of the strangest forms of money in history	Commodity money; Rai stones; Cowry; Wampum; Tally stick	
+2026-12-05	facts	who	Retail history	Who invented the cash register? 5 surprising facts	Cash register	
+2026-12-06	ranked	what	Pricing and persuasion	Ranking 5 mental shortcuts shops use on you, from mild to sneaky	Anchoring effect; Loss aversion; Framing effect (psychology); Decoy effect; Choice overload	
+2026-12-06	facts	when	Pricing and persuasion	When the first coupon was printed: 5 surprising facts	Coupon	coupon redemption
+2026-12-07	ranked	where	Transport and travel	Ranking 5 of the busiest container ports in the world	List of busiest container ports; Port of Shanghai	
+2026-12-07	facts	when	Retail history	When the first department stores opened: 5 surprising facts	Department store; Le Bon Marché	department store
+2026-12-08	ranked	what	Business models	Ranking 5 subscription models by how much they lock you in	Subscription business model; Switching barriers; Vendor lock-in; Freemium	subscription switching costs
+2026-12-08	facts	who	Money and economics	Who really invented Monopoly? 5 surprising facts	Monopoly (game); The Landlord's Game	Monopoly board game
+2026-12-09	ranked	what	Money and economics	Ranking the 5 most traded currencies in the world	Foreign exchange market; Reserve currency	foreign exchange market
+2026-12-09	facts	when	Retail history	When the first indoor shopping mall opened: 5 surprising facts	Shopping mall; Victor Gruen	shopping mall
+2026-12-10	ranked	what	Food and hospitality	Ranking 5 menu tricks from subtle to sneaky	Menu engineering; Menu	
+2026-12-10	facts	where	Food and hospitality	Where tipping is and isn't expected: 5 surprising facts	Gratuity	tipping restaurant
+2026-12-11	ranked	what	Retail and logistics	Ranking 5 hidden costs of online returns	Product return; Reverse logistics; Free shipping	product returns e-commerce
+2026-12-11	facts	when	Retail history	When you could buy a house by mail: 5 surprising facts about mail-order catalogues	Mail order; Sears Catalog Home	mail order catalog
+2026-12-12	ranked	what	Brands and business	Ranking 5 of the most counterfeited kinds of products	Counterfeit consumer goods	counterfeit consumer goods
+2026-12-12	facts	who	Holidays and seasons	Who invented the printed advent calendar? 5 surprising facts	Advent calendar	Advent calendar
+2026-12-13	ranked	where	Transport and travel	Ranking the 5 busiest airports in the world	List of busiest airports by passenger traffic; Airport	airport hub passenger traffic
+2026-12-13	facts	when	Holidays and seasons	When Christmas markets began: 5 surprising facts	Christmas market	
+2026-12-14	ranked	when	Money and economics	Ranking 5 of the biggest economic bubbles in history	Economic bubble; Tulip mania	speculative bubble
+2026-12-14	facts	what	Money and economics	5 surprising facts about the Big Mac Index	Big Mac Index; Purchasing power parity	purchasing power parity
+2026-12-15	ranked	what	Retail history	Ranking 5 inventions that changed shopping forever	Shopping cart; Self-checkout; Barcode; Credit card; Online shopping	self-checkout retail
+2026-12-15	facts	where	Money and economics	Where the first stock exchange opened: 5 surprising facts	Stock exchange; Amsterdam Stock Exchange	stock exchange history
+2026-12-16	ranked	what	Food and hospitality	Ranking 5 ways hotels raise your bill	Resort fee; Revenue management; Dynamic pricing; Drip pricing	hotel revenue management
+2026-12-16	facts	when	Money and economics	When pawn shops began: 5 surprising facts	Pawnbroker	pawnbroking
+2026-12-17	ranked	what	Retail history	Ranking 5 famous retail collapses and why they happened	"Retail apocalypse; Toys ""R"" Us; Sears; Woolworths Group; Blockbuster LLC"	retail bankruptcy
+2026-12-17	facts	where	Holidays and seasons	Where Christmas trees come from: 5 surprising facts about the tree business	Christmas tree cultivation; Christmas tree	
+2026-12-18	ranked	what	Food and hospitality	Ranking the 5 most expensive spices by weight	Saffron; Vanilla; Cardamom; Long pepper; Spice trade	saffron
+2026-12-18	facts	when	Holidays and seasons	When gift wrap took off: 5 surprising facts	Gift wrapping	
+2026-12-19	ranked	what	Pricing and persuasion	Ranking 5 ways casinos keep people playing	Casino; Slot machine; Gambling; Problem gambling	casino design gambling
+2026-12-19	facts	who	Holidays and seasons	Who sent the first Christmas card? 5 surprising facts	Christmas card	Christmas card
+2026-12-20	ranked	what	Business models	Ranking 5 tricks streaming services use to keep you subscribed	Churn rate; Binge-watching; Dark pattern; Subscription business model	customer churn subscription
+2026-12-20	facts	who	Brands and business	Who really made Santa red? 5 surprising facts about Santa in advertising	Santa Claus; Haddon Sundblom	Santa Claus advertising
+2026-12-21	ranked	who	Brands and business	Ranking 5 of the most valuable companies in history	List of public corporations by market capitalization; Dutch East India Company	market capitalization
+2026-12-21	facts	where	Brands and business	Where LEGO began: 5 surprising facts about LEGO bricks	Lego; Lego brick	
+2026-12-22	ranked	what	Holidays and seasons	Ranking 5 Christmas shopping tricks stores use on you	Christmas creep; Christmas and holiday season; Christmas music; Loss leader	holiday shopping
+2026-12-22	facts	where	Food and hospitality	Where panettone comes from: 5 surprising facts	Panettone	panettone
+2026-12-23	ranked	where	Food and hospitality	Ranking the 5 most visited amusement parks	List of amusement park rankings; Amusement park	
+2026-12-23	facts	what	Money and economics	5 surprising facts about the Christmas Price Index	Christmas Price Index; The Twelve Days of Christmas (song)	
+2026-12-24	ranked	what	Holidays and seasons	Ranking 5 Christmas traditions that became big business	Christmas gift; Christmas tree; Christmas card; Christmas market; Christmas decoration	
+2026-12-24	facts	when	Money and economics	When lotteries began: 5 surprising facts	Lottery	lottery
+2026-12-25	ranked	what	Pricing and persuasion	Ranking 5 supermarket tricks from sneaky to genius	Supermarket; Gruen transfer; Planogram; Impulse purchase; Loss leader	supermarket layout
+2026-12-25	facts	when	Money and economics	When the first coins were made: 5 surprising facts	Coin; Coin minting	
+2026-12-26	ranked	what	Money and economics	Ranking 5 warning signs economists watch before a recession	Economic indicator; Yield curve; Purchasing Managers' Index; Consumer confidence index	leading economic indicators
+2026-12-26	facts	where	Holidays and seasons	Where Boxing Day comes from: 5 surprising facts about Boxing Day sales	Boxing Day	
+2026-12-27	ranked	when	Money and economics	Ranking 5 of the oldest currencies still in use	Pound sterling; List of circulating currencies	
+2026-12-27	facts	where	Money and economics	Where VAT was invented: 5 surprising facts	Value-added tax	value added tax
+2026-12-28	ranked	who	Pricing and persuasion	Ranking 5 kinds of loyalty programs by who really wins	Loyalty program; Frequent-flyer program; Customer loyalty; Points card	loyalty program
+2026-12-28	facts	where	Holidays and seasons	Where fireworks come from: 5 surprising facts about the fireworks business	Fireworks	
+2026-12-29	ranked	what	Pricing and persuasion	Ranking 5 sneaky website designs from annoying to costly	Dark pattern	dark patterns
+2026-12-29	facts	who	Business models	Who profits when you skip the gym? 5 surprising facts about gym memberships	Health club	gym membership
+2026-12-30	ranked	what	Business models	Ranking 5 businesses that cash in on New Year's resolutions	New Year's resolution; Health club; Dieting; Self-help book	
+2026-12-30	facts	when	Money and economics	When the euro arrived: 5 surprising facts	Euro; Euro banknotes	euro
+2026-12-31	ranked	when	Brands and business	Ranking 5 of the oldest companies still in business	List of oldest companies; Kongō Gumi	family business longevity
+2026-12-31	facts	who	Everyday systems	Who designed the calendar we use? 5 surprising facts	Gregorian calendar	Gregorian calendar
+2026-12-01	why	who	Retail history	Who invented the shopping cart?	Shopping cart; Sylvan Goldman	
+2026-12-01	why	where	Retail history	Where the first self-service grocery store opened	Piggly Wiggly; Supermarket	
+2026-12-02	why	who	Retail history	Who started fixed price tags?	Price tag; John Wanamaker	
+2026-12-02	why	where	Everyday systems	Where supermarket bananas come from	Banana production; Cavendish banana	
+2026-12-03	why	who	Business models	Who invented the warehouse club?	Price Club; Sol Price	
+2026-12-03	why	when	Brands and business	When Coca-Cola was invented	Coca-Cola; John Stith Pemberton	
+2026-12-04	why	who	Money and economics	Who prints banknotes for other countries?	De La Rue; Giesecke+Devrient	
+2026-12-04	why	where	Money and economics	Where paper money was first used	Jiaozi (currency); History of money	
+2026-12-05	why	where	Retail and consumer psychology	Where selling chewing gum is banned	Chewing gum sales ban in Singapore	
+2026-12-05	why	when	Everyday systems	When the plastic shopping bag was invented	Plastic shopping bag; Plastic bag	
+2026-12-06	why	who	Pricing and persuasion	Who came up with nudge theory?	Nudge theory; Richard Thaler	
+2026-12-06	why	where	Business models	Where Aldi's no-frills model began	Aldi	
+2026-12-07	why	who	Brands and business	Who owns the world's biggest luxury brands?	LVMH; Kering	
+2026-12-07	why	what	Brands and business	What happens to luxury goods that don't sell	Burberry; Luxury goods	
+2026-12-08	why	where	Money and economics	Where the oldest board game was found	Royal Game of Ur; Senet	
+2026-12-08	why	when	Business models	When subscriptions began	Subscription business model; Newspaper	
+2026-12-09	why	who	Retail and consumer psychology	Who decides where products go on supermarket shelves?	Category management; Slotting fee	
+2026-12-09	why	where	Money and economics	Where the US dollar is used outside the United States	Dollarization; International use of the U.S. dollar	
+2026-12-10	why	who	Transport and travel	Who launched the first frequent-flyer program?	Frequent-flyer program; AAdvantage	
+2026-12-10	why	when	Retail history	When shops started giving out loyalty stamps	Trading stamp; Sperry & Hutchinson	
+2026-12-11	why	who	Retail and logistics	Who invented the cardboard box?	Cardboard box; Robert Gair	
+2026-12-11	why	where	Brands and business	Where Amazon started	Amazon (company); History of Amazon	
+2026-12-12	why	where	Holidays and seasons	Where letters to Santa end up	Santa Claus Village; Santa Claus's reindeer	
+2026-12-12	why	when	Retail history	When the first online purchase happened	Online shopping; E-commerce	
+2026-12-13	why	who	Food and hospitality	Who created the pumpkin spice latte?	Pumpkin spice latte; Starbucks	
+2026-12-13	why	what	Everyday systems	What 'best before' dates really mean	Shelf life; Food waste	
+2026-12-14	why	who	Money and economics	Who sets the price of oil?	OPEC; Price of oil	
+2026-12-14	why	where	Money and economics	Where the world's gold is stored	Gold reserve; Federal Reserve Bank of New York	
+2026-12-15	why	who	Retail history	Who invented the escalator?	Escalator; Jesse W. Reno	
+2026-12-15	why	when	Money and economics	When Wall Street crashed in 1929	Wall Street crash of 1929	
+2026-12-16	why	who	Money and economics	Who invented the credit card?	Credit card; Diners Club International	
+2026-12-16	why	where	Food and hospitality	Where the world's oldest hotel is	Nishiyama Onsen Keiunkan; Hotel	
+2026-12-17	why	who	Retail history	Who started the five-and-dime store?	F. W. Woolworth Company; Variety store	
+2026-12-17	why	when	Holidays and seasons	When Christmas lights first went on sale	Christmas lights	
+2026-12-18	why	who	Brands and business	Who started Zara?	Zara (retailer); Inditex	
+2026-12-18	why	where	Everyday systems	Where the world's cotton is grown	Cotton; Textile industry	
+2026-12-19	why	where	Money and economics	Where cash is disappearing fastest	Cashless society; Swish (payment)	
+2026-12-19	why	when	Holidays and seasons	When the first Christmas stamp was issued	Christmas stamp	
+2026-12-20	why	where	Holidays and seasons	Where Christmas decorations are made	Yiwu; Yiwu International Trade City	
+2026-12-20	why	when	Business models	When Netflix stopped mailing DVDs	Netflix; DVD.com	
+2026-12-21	why	what	Money and economics	What market capitalization really means	Market capitalization	
+2026-12-21	why	when	Food and hospitality	When pharmacies sold soda	Soda fountain; Drugstore	
+2026-12-22	why	who	Holidays and seasons	Who invented tinsel?	Tinsel	
+2026-12-22	why	when	Holidays and seasons	When KFC became a Christmas tradition in Japan	Christmas in Japan; KFC	
+2026-12-23	why	who	Transport and travel	Who opened the first duty-free shop?	Duty-free shop; Shannon Airport	
+2026-12-23	why	when	Holidays and seasons	When the twelve days of Christmas really are	Twelve Days of Christmas; Twelfth Night (holiday)	
+2026-12-24	why	who	Holidays and seasons	Who invented the Christmas cracker?	Christmas cracker	
+2026-12-24	why	where	Holidays and seasons	Where NORAD tracks Santa	NORAD Tracks Santa	
+2026-12-25	why	who	Food and hospitality	Who sets flower prices at the Dutch flower auction?	Royal FloraHolland; Dutch auction	
+2026-12-25	why	where	Brands and business	Where Walmart started	Walmart; History of Walmart	
+2026-12-26	why	who	Money and economics	Who decides when a recession starts?	National Bureau of Economic Research; Recession	
+2026-12-26	why	when	Money and economics	When the 2008 financial crisis began	2008 financial crisis	
+2026-12-27	why	who	Everyday systems	Who invented the tin can?	Tin can; Peter Durand	
+2026-12-27	why	what	Pricing and persuasion	What shrinkflation is	Shrinkflation	
+2026-12-28	why	what	Holidays and seasons	What happens to unwanted Christmas gifts	Regifting; Gift	
+2026-12-28	why	when	Holidays and seasons	When the Times Square ball drop began	Times Square Ball	
+2026-12-29	why	where	Money and economics	Where the first cash machine was installed	Automated teller machine; John Shepherd-Barron	
+2026-12-29	why	when	Retail and logistics	When one-click buying was patented	1-Click	
+2026-12-30	why	who	Holidays and seasons	Who started New Year's resolutions?	New Year's resolution	
+2026-12-30	why	where	Money and economics	Where the euro is used outside the EU	International status and usage of the euro; Eurozone	
+2026-12-31	why	what	Business models	What a fiscal year is	Fiscal year	
+2026-12-31	why	where	Holidays and seasons	Where New Year arrives first	Kiritimati; UTC+14:00	

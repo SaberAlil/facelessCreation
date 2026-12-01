@@ -16,7 +16,8 @@ import { PublishStep } from './steps/publish-step';
       <div class="row spread head">
         <div>
           <h1>{{ d.title || d.job.topic }}</h1>
-          <div class="small muted">{{ d.job.date ?? 'free topic' }}{{ d.job.day ? ' · day ' + d.job.day : '' }}
+          <div class="small muted">@if (d.options.shape === 'long') { <span class="chip">▭ Long video · 16:9</span> }
+            {{ d.job.date ?? 'free topic' }}{{ d.job.day ? ' · day ' + d.job.day : '' }}
             @if (d.timing) { · {{ d.timing.duration.toFixed(0) }} s }</div>
         </div>
         <div class="opts">
@@ -73,7 +74,7 @@ import { PublishStep } from './steps/publish-step';
       @switch (panel()) {
         @case ('script') { <app-script-step [jobId]="d.job.id" [version]="version()" [busy]="!!running()"
                             (task)="track($event)" (changed)="refresh()" /> }
-        @case ('pictures') { <app-pictures-step [jobId]="d.job.id" [version]="version()" [busy]="!!running()"
+        @case ('pictures') { <app-pictures-step [jobId]="d.job.id" [version]="version()" [busy]="!!running()" [wide]="d.options.shape === 'long'"
                               [step]="d.steps[1]" (task)="track($event)" (changed)="refresh()" /> }
         @case ('video') { <app-video-step [job]="d" [version]="version()" [busy]="!!running()"
                            (task)="track($event)" (changed)="refresh()" (goto)="panel.set($event)" /> }

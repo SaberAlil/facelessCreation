@@ -134,6 +134,8 @@ class NewJob(BaseModel):
     day: int | None = None
     date: str | None = None
     subtitles: str | None = None
+    # "long": a horizontal 16:9 YouTube video (6-10 min) instead of a vertical Short
+    shape: Literal["short", "long"] = "short"
 
 
 class DraftBody(BaseModel):
@@ -262,14 +264,52 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # ---------------------------------------------------------- calendar
     @app.get("/api/calendar")
     def calendar(from_day: int = 1, to_day: int = 5000) -> list[dict]:
-        from .calendar import calendar_range, series_of
+        from .calendar import calendar_range, series_of, w_of
         jobs = {j["day"]: j for j in pl.studio.list_jobs() if j["day"] is not None}
         rows = calendar_range(pl.studio.db, day_from=from_day, day_to=to_day)
         for r in rows:
             j = jobs.get(r["day"])
             r["job"] = {"id": j["id"], "state": j["state"]} if j else None
             r["series"] = series_of(r)
+            r["w"] = w_of(r)
         return rows
+
+    # ------------------------------------------------------- 5WKnow topics
+    def topic_jobs() -> dict[str, dict]:
+        states = {j["id"]: j["state"] for j in pl.studio.list_jobs()}
+        out: dict[str, dict] = {}
+        for r in pl.studio.db.all("SELECT topic_id, format, job_id FROM topic_jobs"):
+            out.setdefault(r["topic_id"], {})[r["format"]] = {
+                "id": r["job_id"], "state": states.get(r["job_id"], "DRAFT")}
+        return out
+
+    @app.get("/api/topics")
+    def topics(month: str | None = None) -> dict:
+        """One month of the 5WKnow plan (default: this month, else the first)."""
+        from datetime import date
+
+        from .topics import CATEGORIES
+        months = [r["m"] for r in pl.studio.db.all(
+            "SELECT DISTINCT substr(date, 1, 7) AS m FROM topics ORDER BY m")]
+        if month not in months:
+            now = date.today().isoformat()[:7]
+            month = now if now in months else (months[0] if months else None)
+        rows = pl.studio.db.all("SELECT * FROM topics WHERE substr(date, 1, 7) = ?",
+                                (month,)) if month else []
+        rows.sort(key=lambda r: (r["date"], CATEGORIES.index(r["category"])))
+        jobs = topic_jobs()
+        for r in rows:
+            r["jobs"] = jobs.get(r["topic_id"], {})
+            r.pop("revisions", None)
+        return {"month": month, "months": months, "rows": rows}
+
+    @app.post("/api/topics/{topic_id}/make", status_code=202)
+    def make_topic(topic_id: str) -> Task:
+        """Create the Short + long video and write both scripts (stops at review)."""
+        from .topics import get_topic
+        get_topic(pl.studio.db, topic_id)
+        jobs = pl.make_pair(topic_id)
+        return worker.submit(jobs["short"], "make-topic", lambda: pl.produce_topic(topic_id))
 
     @app.post("/api/calendar/import")
     async def calendar_import(file: UploadFile = File(...), replace: bool = False,
@@ -294,30 +334,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def jobs() -> list[dict]:
         return pl.studio.list_jobs()
 
-    @app.post("/api/jobs", status_code=201)
-    def new_job(body: NewJob) -> dict:
+    def create(body: NewJob, reuse: bool = False) -> str:
+        """Job id for a new video. A long video made from a calendar row keeps the row's
+        topic, date and sources but is not that day's video (the Short keeps the day)."""
         from .calendar import calendar_entry
         if body.day is not None or body.date:
             row = calendar_entry(pl.studio.db, body.day, body.date)
-            j = pl.studio.create_from_calendar(row)
-        elif body.topic:
-            j = pl.studio.create_job(body.topic)
-        else:
-            raise FacelessError("give topic, day or date")
-        return j.model_dump()
-
-    @app.post("/api/make", status_code=202)
-    def make(body: NewJob) -> Task:
-        """Create the job if needed, then run every automatic stage until an approval."""
-        from .calendar import calendar_entry
-        if body.day is not None or body.date:
-            row = calendar_entry(pl.studio.db, body.day, body.date)
-            existing = pl.studio.db.one("SELECT id FROM jobs WHERE day = ?", (row["day"],))
-            jid = existing["id"] if existing else pl.studio.create_from_calendar(row).id
+            if body.shape == "long":
+                jid = pl.studio.create_from_calendar(row, link_day=False).id
+            else:
+                existing = pl.studio.db.one("SELECT id FROM jobs WHERE day = ?",
+                                            (row["day"],)) if reuse else None
+                jid = existing["id"] if existing else pl.studio.create_from_calendar(row).id
         elif body.topic:
             jid = pl.studio.create_job(body.topic).id
         else:
             raise FacelessError("give topic, day or date")
+        if body.shape == "long":
+            pl.make_long(jid)
+        return jid
+
+    @app.post("/api/jobs", status_code=201)
+    def new_job(body: NewJob) -> dict:
+        return pl.studio.job_input(create(body)).model_dump()
+
+    @app.post("/api/make", status_code=202)
+    def make(body: NewJob) -> Task:
+        """Create the job if needed, then run every automatic stage until an approval."""
+        jid = create(body, reuse=True)
         if body.subtitles:
             pl.set_job_options(jid, body.subtitles)
         return worker.submit(jid, "make", lambda: pl.advance(jid))
@@ -401,8 +445,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         from .providers.tts import VOICES
         return {"reviewer": s.reviewer, "default_subtitles": s.subtitles.burn_language,
                 "default_voice": s.tts.voice, "voices": VOICES,
-                "languages": LANGUAGES, "max_duration_s": s.render.max_duration_s,
-                "min_duration_s": s.render.min_duration_s,
+                "languages": LANGUAGES, "max_duration_s": s.fivew.short.max_s,
+                "min_duration_s": s.fivew.short.min_s,
                 "picture_sources": s.visuals.order}
 
     @app.put("/api/settings")
@@ -451,13 +495,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         import httpx
         today = date.today().isoformat()
+        from .topics import CATEGORIES
         upcoming = pl.studio.db.all(
-            "SELECT day, date, topic FROM calendar WHERE date >= ? ORDER BY date LIMIT 7",
-            (today,))
-        jobs_by_day = {j["day"]: j for j in pl.studio.list_jobs() if j["day"] is not None}
+            "SELECT topic_id, date, category, question FROM topics WHERE date >= ? "
+            "ORDER BY date LIMIT 10", (today,))
+        upcoming.sort(key=lambda r: (r["date"], CATEGORIES.index(r["category"])))
+        jobs = topic_jobs()
         for r in upcoming:
-            j = jobs_by_day.get(r["day"])
-            r["job"] = {"id": j["id"], "state": j["state"]} if j else None
+            r["jobs"] = jobs.get(r["topic_id"], {})
         running = {t.job_id: t.model_dump() for t in worker.tasks.values()
                    if t.status in ("queued", "running")}
         review, progress = [], []
@@ -519,7 +564,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "report": {"words": rep.words, "est_seconds": rep.est_seconds,
                            "errors": rep.errors, "warnings": rep.warnings,
                            "flagged_claims": rep.flagged_claims},
-                "research_problems": rv["research_problems"]}
+                "research_problems": rv["research_problems"], "limits": script_limits(job_id)}
+
+    def script_limits(job_id: str) -> dict:
+        """The job's length rules for the Script step (Shorts and long videos differ)."""
+        js = pl.settings_for(job_id)
+        g, sc = js.duration_gate(), js.script
+        return {"long": pl.shape(job_id) == "long", "min_s": sc.min_estimated_s,
+                "max_s": sc.max_estimated_s, "gate_min": g.min_s, "gate_max": g.max_s,
+                "words_per_second": sc.words_per_second}
 
     @app.put("/api/jobs/{job_id}/script")
     def put_script(script: Script, job_id: str = Depends(job)) -> dict:
@@ -574,10 +627,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Pictures that will look soft (enlarged a lot to fill the frame): a warning only
         paths = pl.paths(job_id)
         low_res, people = {}, {}
+        js = pl.settings_for(job_id)  # long videos: 16:9 frame
         for a in rv["manifest"].scenes:
             if a.kind == "image":
                 f = assets_mod.asset_file(paths, a)
-                wh = assets_mod.low_resolution(f, pl.s.render.max_upscale * 1.15)
+                wh = assets_mod.low_resolution(f, js.render.max_upscale * 1.15,
+                                               (js.render.width, js.render.height))
                 if wh:
                     low_res[a.scene_id] = f"{wh[0]}×{wh[1]}"
                 why = assets_mod.person_in_foreground(pl.s, f)

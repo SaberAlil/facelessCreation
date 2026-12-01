@@ -11,7 +11,7 @@ import { Api, Caption, CaptionsView, JobDetail, LANGUAGES, ReviewView, Task, err
       <div class="card"><p class="muted">{{ job().steps[2].status === 'todo'
         ? 'The video is made after you approve the pictures.' : 'Making the video…' }}</p></div>
     } @else {
-      <div class="layout">
+      <div class="layout" [class.wide]="job().options.shape === 'long'">
         <div>
           <video controls preload="metadata" [src]="api.fileUrl(job().job.id, 'final.mp4', '' + version())"></video>
           <div class="row" style="margin-top:.5rem">
@@ -56,7 +56,11 @@ import { Api, Caption, CaptionsView, JobDetail, LANGUAGES, ReviewView, Task, err
         }
         @if (otherBlocking().length) {
           <div class="banner error"><b>Before you can approve:</b>
-            @for (i of otherBlocking(); track i.check) { <div>• {{ i.check }}{{ i.detail ? ' — ' + i.detail : '' }}</div> }</div>
+            @for (i of otherBlocking(); track i.check) { <div>• {{ i.check }}{{ i.detail ? ' — ' + i.detail : '' }}</div> }
+            @if (stale()) {
+              <div style="margin-top:.6rem"><button class="primary" (click)="update()" [disabled]="busy()"
+                title="Settings changed since this video was made: time the subtitles again and render the video. Script and pictures are kept.">↻ Update the subtitles and the video</button></div>
+            }</div>
         }
         <div class="card approve">
           @if (r.approved) { <span class="chip ok">✓ Approved</span> }
@@ -74,6 +78,8 @@ import { Api, Caption, CaptionsView, JobDetail, LANGUAGES, ReviewView, Task, err
     .layout { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 1.2rem; align-items: start; }
     @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
     video { width: 100%; aspect-ratio: 9 / 16; background: #000; border-radius: 12px; }
+    .layout.wide { grid-template-columns: 1fr; }
+    .layout.wide video { aspect-ratio: 16 / 9; max-width: 960px; }
     .subs { margin: 0; }
     .sublist { max-height: 60vh; overflow-y: auto; }
     .sub { display: grid; grid-template-columns: 3.4rem 1fr; gap: .5rem; align-items: start; margin: .3rem 0; }
@@ -101,6 +107,13 @@ export class VideoStep {
   blocking() { return (this.r()?.checklist ?? []).filter((i) => i.required && !i.ok); }
   private isLength(check: string) { return check.startsWith('duration'); }
   otherBlocking() { return this.blocking().filter((i) => !this.isLength(i.check)); }
+  /** Something is out of date (e.g. caption settings changed): one click redoes it. */
+  stale() { return this.blocking().some((i) => i.check.includes('current')); }
+
+  async update() {
+    try { this.task.emit(await this.api.run(this.job().job.id, 'resume')); }
+    catch (e) { this.error.set(errorText(e)); }
+  }
   tooLong(): string {
     const i = this.blocking().find((x) => this.isLength(x.check));
     return i && parseFloat(i.detail) > 60 ? i.detail : '';

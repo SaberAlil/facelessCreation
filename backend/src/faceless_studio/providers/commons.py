@@ -8,6 +8,7 @@ the export's post descriptions. Uses urllib: Wikimedia's bot filter rejects http
 
 from __future__ import annotations
 
+import contextvars
 import html
 import json
 import logging
@@ -35,6 +36,9 @@ MAX_ASPECT = 2.5  # panoramas and thin strips crop badly to 9:16
 # a sharp 1080x1920 crop with close-ups (smaller originals come in full size)
 THUMB_WIDTH = 3840
 FRAME = (1080, 1920)
+# the frame of the video being made (pipeline sets it per job: long videos are 1920x1080)
+VIDEO_FRAME: contextvars.ContextVar[tuple[int, int]] = contextvars.ContextVar(
+    "video_frame", default=FRAME)
 
 
 @dataclass
@@ -81,11 +85,12 @@ def license_ok(short: str, allowed: list[str]) -> bool:
     return any(s == a or s.startswith(a) for a in allowed)
 
 
-def sharp_enough(w: int, h: int, max_upscale: float) -> bool:
-    """The picture covers the vertical frame without being enlarged more than
-    ``max_upscale`` times (0 = no check)."""
-    return not max_upscale or (w > 0 and h > 0 and
-                               max(FRAME[0] / w, FRAME[1] / h) <= max_upscale)
+def sharp_enough(w: int, h: int, max_upscale: float,
+                 frame: tuple[int, int] | None = None) -> bool:
+    """The picture covers the video frame (``frame``, else the current video's) without
+    being enlarged more than ``max_upscale`` times (0 = no check)."""
+    fw, fh = frame or VIDEO_FRAME.get()
+    return not max_upscale or (w > 0 and h > 0 and max(fw / w, fh / h) <= max_upscale)
 
 
 def search(query: str, allowed: list[str], min_width: int = 900, limit: int = 12,
