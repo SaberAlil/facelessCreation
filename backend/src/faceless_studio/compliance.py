@@ -132,6 +132,12 @@ LOOKS: dict[str, dict] = {
 }
 
 
+# Text colour of each 5W series (captions, key words, badge, thumbnail); the same values
+# are in video/src/scenes.tsx ACCENT. All are ≥ 3:1 on the brand purple.
+W_COLORS = {"WHO": "#FF8FB1", "WHAT": "#FFD43B", "WHERE": "#4DE38F", "WHEN": "#5CC8FF",
+            "WHY": "#FF9F43"}
+
+
 def pick_look(recent: list[str]) -> str:
     """The look used least among recent videos (ties: catalogue order), never the same as
     the previous video."""

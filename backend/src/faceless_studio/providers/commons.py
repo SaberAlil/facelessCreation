@@ -53,6 +53,7 @@ class CommonsPhoto:
     artist: str
     attribution_required: bool
     description: str
+    year: str = ""  # when it was taken (DateTimeOriginal), not uploaded
 
 
 def _get(params: dict, timeout: float = 25.0) -> dict:
@@ -134,6 +135,8 @@ def _parse(p: dict, allowed: list[str], min_width: int, max_upscale: float = 0
     short = _plain((meta.get("LicenseShortName") or {}).get("value", ""))
     if not license_ok(short, allowed):
         return None
+    taken = re.search(r"\b(1[89]\d{2}|20\d{2})\b",
+                      _plain((meta.get("DateTimeOriginal") or {}).get("value", "")))
     artist = _plain((meta.get("Artist") or {}).get("value", "")) or "Unknown author"
     attr_req = (meta.get("AttributionRequired") or {}).get("value", "true") == "true" \
         and not short.lower().startswith(("public domain", "pd", "cc0"))
@@ -143,7 +146,8 @@ def _parse(p: dict, allowed: list[str], min_width: int, max_upscale: float = 0
         image_url=info.get("thumburl") or info.get("url"), width=w, height=h,
         license=short, license_url=(meta.get("LicenseUrl") or {}).get("value", ""),
         artist=artist[:200], attribution_required=attr_req,
-        description=_plain((meta.get("ImageDescription") or {}).get("value", ""))[:300])
+        description=_plain((meta.get("ImageDescription") or {}).get("value", ""))[:300],
+        year=taken.group(1) if taken else "")
 
 
 def article_photos(url: str, allowed: list[str], min_width: int = 900,

@@ -233,6 +233,69 @@ _ORIGIN_WORDS = {"term", "phrase", "coined", "origin", "etymology", "earliest", 
 _ORIGIN_HEAD = re.compile(r"etymolog|origin|name|naming|terminolog", re.I)
 
 
+# Quantity questions: the answer is in figures ("78% nitrogen", "139,820 km wide").
+# kind → (question pattern, words sources use, section headings that hold the figures)
+_QUANTITY_KINDS: dict[str, tuple[str, set[str], str]] = {
+    "composition": (r"made (?:up )?of|composed|consists? of|contains?|ingredients|"
+                    r"mixture|what is in\b",
+                    {"composition", "percent", "consists", "mixture", "proportion", "fraction",
+                     "volume", "main", "component"},
+                    r"composition|constituent|component|ingredient|chemical"),
+    "size": (r"how (?:big|large|tall|high|wide|deep|heavy|massive)|largest|biggest|smallest|"
+             r"tallest|highest|deepest|heaviest|\bsize\b",
+             {"diameter", "radius", "mass", "size", "area", "height", "width", "depth",
+              "largest", "smallest", "kilometres", "kilometers", "times"},
+             r"physical|size|dimension|characteristic|geography|structure"),
+    "distance": (r"how far|distance|away from|between",
+                 {"distance", "kilometres", "kilometers", "miles", "away", "orbit", "light"},
+                 r"orbit|distance|location|position"),
+    "count": (r"how many|number of|population|how much",
+              {"number", "population", "total", "million", "billion", "estimated", "count"},
+              r"population|demograph|statistic|number"),
+    "time": (r"how old|how long|\bage\b|lifespan|duration",
+             {"years", "age", "old", "million", "billion", "lifespan", "duration", "lasted"},
+             r"age|formation|history|lifespan|chronolog"),
+    "speed": (r"how fast|speed|velocity|quickly",
+              {"speed", "velocity", "per", "hour", "second", "kilometres", "fast"},
+              r"speed|motion|rotation|velocity"),
+}
+
+
+def quantity_kind(topic: str) -> str | None:
+    """The kind of figure a question asks for, or None."""
+    for kind, (pat, _w, _h) in _QUANTITY_KINDS.items():
+        if re.search(pat, topic, re.I):
+            return kind
+    return None
+
+
+def _figures(paragraph: str) -> int:
+    """How many figures (not years) a paragraph states."""
+    from .quantities import parse
+    return sum(1 for q in parse(paragraph) if q.kind not in ("year", "decade"))
+
+
+def _comparable(sentence: str) -> int:
+    """Size of the largest set of comparable figures (same kind and unit) in a sentence."""
+    from collections import Counter
+
+    from .quantities import parse
+    c = Counter((q.kind, q.unit, q.currency) for q in parse(sentence)
+                if q.kind not in ("year", "decade"))
+    return max(c.values(), default=0)
+
+
+def _figures_first(paragraph: str) -> str:
+    """The paragraph's sentence with the most figures first (verbatim sentences)."""
+    sents = re.split(r"(?<=[.!?])\s+(?=[A-Z])", paragraph)
+    if len(sents) < 2:
+        return paragraph
+    best = max(range(len(sents)), key=lambda i: (_comparable(sents[i]), -i))
+    if _comparable(sents[best]) < 2 or best == 0:
+        return paragraph
+    return " ".join([sents[best], *sents[:best], *sents[best + 1:]])
+
+
 def is_origin_question(topic: str) -> bool:
     return bool(_ORIGIN_Q.search(topic))
 
@@ -261,6 +324,9 @@ def relevant_excerpt(paragraphs: list[str], topic: str, max_chars: int,
     rarer topic words ("showroom", "path") decide which paragraphs are relevant.
     Origin questions ("where did the name … come from?") also match the words sources use
     for it ("term", "coined", "earliest") and prefer an Etymology/Origin section.
+    Quantity questions ("what is X made of?", "how far …?") match the words sources use
+    for figures, prefer the section that holds them and paragraphs stating two or more
+    figures; the best of those goes first, so a short excerpt still contains the numbers.
     """
     import math
 
@@ -268,6 +334,9 @@ def relevant_excerpt(paragraphs: list[str], topic: str, max_chars: int,
     origin = is_origin_question(topic)
     if origin:
         terms |= _ORIGIN_WORDS
+    qkind = None if origin else quantity_kind(topic)
+    if qkind:
+        terms |= _QUANTITY_KINDS[qkind][1]
     low = [p.lower() for p in paragraphs]
     n = max(1, len(paragraphs))
     df = {t: sum(1 for p in low if t in p) for t in terms}
@@ -277,8 +346,17 @@ def relevant_excerpt(paragraphs: list[str], topic: str, max_chars: int,
         top = sum(weight.values()) or 1.0  # above any paragraph without the bonus
         bonus = [top if _ORIGIN_HEAD.search(h or "") else
                  top / 2 if re.search(r"histor", h or "", re.I) else 0.0 for h in headings]
-    scored = [(sum(w for t, w in weight.items() if t in p) + bonus[i], i, paragraphs[i])
-              for i, p in enumerate(low)]
+    factor = [1.0] * len(paragraphs)
+    if qkind:  # figures multiply relevance: a numbers-heavy paragraph off the topic stays low
+        head_rx = _QUANTITY_KINDS[qkind][2]
+        for i, p in enumerate(paragraphs):
+            figs = _comparable(p)
+            if figs >= 2:
+                factor[i] += min(2.0, figs / 3)
+            if headings and re.search(head_rx, headings[i] or "", re.I):
+                factor[i] += 0.2
+    scored = [(sum(w for t, w in weight.items() if t in p) * factor[i] + bonus[i], i,
+               paragraphs[i]) for i, p in enumerate(low)]
     best = sorted(scored, key=lambda x: (-x[0], x[1]))
     chosen, total = [], 0
     for score, i, p in best:
@@ -290,6 +368,9 @@ def relevant_excerpt(paragraphs: list[str], topic: str, max_chars: int,
             continue
         chosen.append((i, p))
         total += len(p) + 1
+    if qkind and chosen:  # the strongest figure paragraph first, the rest in document order
+        first = _figures_first(chosen[0][1])
+        return " ".join([first, *(p for i, p in sorted(chosen[1:]))])[:max_chars]
     return " ".join(p for _i, p in sorted(chosen))[:max_chars]
 
 
@@ -341,10 +422,17 @@ WIKI_API = "https://en.wikipedia.org/w/api.php"
 WIKI_UA = "FacelessStudio/0.1 (local research helper)"
 
 
+BUSY = "Wikipedia is busy (too many requests): wait a minute and try again"
+
+
+class RateLimited(FacelessError):
+    """Wikipedia refused the request for now: nothing is known about the article."""
+
+
 def _wiki_get(params: dict, timeout: float, api: str = WIKI_API) -> dict:
     """Wikipedia API call. Uses urllib: Wikimedia's bot filter rejects httpx clients.
 
-    Polite: a short pause before every call and one bounded retry on HTTP 429.
+    Polite: a short pause before every call and two bounded retries on HTTP 429.
     """
     import json
     import time
@@ -354,20 +442,22 @@ def _wiki_get(params: dict, timeout: float, api: str = WIKI_API) -> dict:
 
     req = urllib.request.Request(f"{api}?{urllib.parse.urlencode(params)}",  # noqa: S310
                                  headers={"User-Agent": WIKI_UA})
-    for attempt in range(2):
+    for attempt in range(3):
         time.sleep(0.5)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (fixed host)
                 return json.loads(r.read(MAX_FETCH_BYTES))
         except urllib.error.HTTPError as e:
-            if e.code == 429 and attempt == 0:
-                wait = min(15.0, float(e.headers.get("Retry-After") or 5))
+            if e.code == 429 and attempt < 2:
+                wait = min(30.0, float(e.headers.get("Retry-After") or 5 * (attempt + 1)))
                 time.sleep(wait)
                 continue
+            if e.code == 429:
+                raise RateLimited(BUSY) from e
             raise FacelessError(f"Wikipedia request failed: HTTP {e.code}") from e
         except OSError as e:
             raise FacelessError(f"Wikipedia request failed: {e}") from e
-    raise FacelessError("Wikipedia rate limit")
+    raise RateLimited(BUSY)
 
 
 def _stem(w: str) -> str:
@@ -429,11 +519,16 @@ def wikipedia_sources(topic: str, max_articles: int = 2, max_chars: int = 1500,
     return out
 
 
+def bare_subject(subject: str) -> str:
+    """"the spacing effect" → "spacing effect": article titles have no leading article."""
+    return re.sub(r"^(?:the|an?)\s+(?=\S)", "", subject.strip(), flags=re.I)
+
+
 def mentions_subject(subject: str, text: str) -> bool:
     """The subject appears as a phrase (each word in order, singular or plural): "Victor
     Gruen" is not matched by a text naming Victor Brauner and Walter Gruen."""
     # "Black Friday (shopping)": the bracket is Wikipedia's disambiguation, not text
-    words = re.findall(r"[a-z0-9]+", re.sub(r"\([^)]*\)", " ", subject).lower())
+    words = re.findall(r"[a-z0-9]+", re.sub(r"\([^)]*\)", " ", bare_subject(subject)).lower())
     if not words:
         return False
     pat = r"\W+".join(re.escape(w.rstrip("s")) + r"(?:s|es)?" for w in words)
@@ -447,31 +542,54 @@ def subject_sources(subject: str, question: str, category: str = "", max_article
     Paragraphs are chosen for the question's words."""
     fetch = fetch or fetch_wikipedia_url
     search = search or wikipedia_sources
+    given, subject = subject, bare_subject(subject)
     titles = [subject[:1].upper() + subject[1:]]
     if category in ("WHO", "WHEN", "WHERE"):
         titles.insert(0, f"History of {subject}")
+        if not subject.endswith("s"):  # "History of hard disk drives"
+            titles.insert(1, f"History of {subject}s")
     out: list[Source] = []
-    for t in titles:
-        if len(out) >= max_articles:
-            break
+    busy: RateLimited | None = None
+    for t in [*titles, *([given[:1].upper() + given[1:]] if given != subject else [])]:
+        if len(out) >= max_articles or (out and t not in titles):
+            break  # the title with its article ("The Hague") only when nothing else exists
         try:
             src = fetch(f"https://en.wikipedia.org/wiki/{t.replace(' ', '_')}",
                         f"W{len(out) + 1}", topic=question, max_chars=max_chars)
+        except RateLimited as e:
+            busy = e
+            continue
         except (FacelessError, OSError):
             continue
         if all(src.url != o.url for o in out):
             out.append(src)
+    loose: list[Source] = []  # only tell about a related thing (the Microdrive)
     if len(out) < max_articles:
         hint = {"WHO": " discovery", "WHEN": " history"}.get(category, "")
-        for src in search(f'"{subject}"{hint}', max_articles=max_articles + 2,
-                          max_chars=max_chars):
-            if len(out) >= max_articles:
+        # the hint word is dropped when it leaves nothing ("spacing effect" history)
+        for query in dict.fromkeys([f'"{subject}"{hint}', f'"{subject}"']):
+            try:
+                found = search(query, max_articles=max_articles + 2, max_chars=max_chars)
+            except RateLimited as e:
+                busy = e
                 break
-            if not mentions_subject(subject, f"{src.title} {src.excerpt}"):
-                continue  # "Hole" for "black holes"; "Remedios Varo" for "Victor Gruen"
-            if all(src.url != o.url for o in out):
-                src.id = f"W{len(out) + 1}"
-                out.append(src)
+            for src in found:
+                if len(out) >= max_articles:
+                    break
+                if not mentions_subject(subject, f"{src.title} {src.excerpt}"):
+                    continue  # "Hole" for "black holes"; "Remedios Varo" for "Victor Gruen"
+                if not mentions_subject(subject, src.title):
+                    loose.append(src)
+                elif all(src.url != o.url for o in out):
+                    src.id = f"W{len(out) + 1}"
+                    out.append(src)
+            if out:
+                break
+    if not out:
+        one_each = list({str(x.url): x for x in loose}.values())[:max_articles]
+        out = [x.model_copy(update={"id": f"W{i}"}) for i, x in enumerate(one_each, 1)]
+    if not out and busy:
+        raise busy  # not "no article": nobody could look
     return out
 
 

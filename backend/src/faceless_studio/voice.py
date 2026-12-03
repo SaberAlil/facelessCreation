@@ -12,6 +12,7 @@ from .config import Settings
 from .jobs import JobPaths
 from .providers.tts import TTSProvider
 from .schemas import SceneTiming, Script, VoiceTiming
+from .speech import spoken
 from .util import FacelessError, GateError, hash_obj, run, tmp_path_for, write_json
 
 log = logging.getLogger("faceless")
@@ -107,20 +108,25 @@ def _speaking_rate(s: Settings, provider: TTSProvider, durations: list[float], p
 
 def synthesize_narration(
     s: Settings, paths: JobPaths, script: Script, provider: TTSProvider,
-    progress: Callable[[str, int, int], None] | None = None,
+    progress: Callable[[str, int, int], None] | None = None, outro: str = "",
 ) -> tuple[VoiceTiming, dict]:
+    """``outro``: a closing line spoken after the last scene (it belongs to that scene's
+    frames; the end card covers them from ``VoiceTiming.outro_start``)."""
     vd = paths.voice_dir
     vd.mkdir(parents=True, exist_ok=True)
     cache = s.cache_dir / "tts"
     cache.mkdir(parents=True, exist_ok=True)
     def record() -> tuple[list[Path], list[float], int]:
         files, durs, hits = [], [], 0
-        for n, scene in enumerate(script.scenes, 1):
+        lines = [(sc.id, sc.narration.strip()) for sc in script.scenes]
+        if outro:
+            lines.append(("outro", outro))
+        for n, (sid, text) in enumerate(lines, 1):
             if progress:
-                progress("Recording the narration", n - 1, len(script.scenes))
-            text = scene.narration.strip()
+                progress("Recording the narration", n - 1, len(lines))
             if not text:
-                raise FacelessError(f"scene {scene.id} has empty narration")
+                raise FacelessError(f"scene {sid} has empty narration")
+            text = spoken(text)  # "World War II" → "World War Two" (captions keep the script)
             key = tts_cache_key(provider, text, s)
             cached = cache / f"{key}.wav"
             if cached.is_file() and cached.stat().st_size > 1000:
@@ -129,11 +135,11 @@ def synthesize_narration(
                 tmp = tmp_path_for(cached)
                 provider.synthesize(text, tmp)
                 tmp.replace(cached)
-            dest = vd / f"scene_{scene.id}.wav"
+            dest = vd / f"scene_{sid}.wav"
             shutil.copyfile(cached, dest)
             d = media.duration(dest)
             if d < 0.3:
-                raise FacelessError(f"scene {scene.id}: synthesized audio is only {d:.2f}s")
+                raise FacelessError(f"scene {sid}: synthesized audio is only {d:.2f}s")
             files.append(dest)
             durs.append(d)
         return files, durs, hits
@@ -162,14 +168,16 @@ def synthesize_narration(
 
     timings: list[SceneTiming] = []
     t = 0.0
-    for i, (scene, d) in enumerate(zip(script.scenes, durations, strict=True)):
+    n_scenes = len(script.scenes)
+    for i, (scene, d) in enumerate(zip(script.scenes, durations[:n_scenes], strict=True)):
         gap = pause if i < len(durations) - 1 else tail
-        end = t + d + gap if i < len(durations) - 1 else total
+        end = t + d + gap if i < n_scenes - 1 else total
         timings.append(SceneTiming(scene_id=scene.id, start=round(t, 4),
                                    speech_end=round(t + d, 4), end=round(end, 4),
                                    audio_file=f"voice/scene_{scene.id}.wav",
                                    text=scene.narration))
         t = t + d + gap
+    outro_start = round(t, 4) if outro else None
     expected = sum(durations) + pause * (len(durations) - 1) + tail
     if abs(expected - total) > 0.1:
         log.warning("narration duration %.3fs differs from scene sum %.3fs", total, expected)
@@ -177,7 +185,8 @@ def synthesize_narration(
     vt = VoiceTiming(provider=provider.name, voice=used_voice if provider.name == "kokoro"
                      else provider.model_id(), model=provider.model_id(),
                      sample_rate=s.tts.sample_rate, duration=round(total, 4), scenes=timings,
-                     loudness_lufs=loud.get("input_i"), demo=provider.demo)
+                     loudness_lufs=loud.get("input_i"), demo=provider.demo,
+                     outro_start=outro_start)
     write_json(paths.timing, vt.model_dump())
     return vt, {"cache_hits": cache_hits, "scenes": len(scene_files),
                 "loudness": loud, "duration_s": total, "speedup": round(speedup, 4),

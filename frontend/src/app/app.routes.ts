@@ -8,6 +8,7 @@ import { StudioDashboard } from './pages/studio/dashboard';
 import { TopicsPage } from './pages/studio/topics';
 import { FactoryPage } from './pages/studio/factory';
 import { QualityPage } from './pages/studio/quality';
+import { QualityListPage } from './pages/studio/quality-list';
 import { PublishingPage } from './pages/studio/publishing';
 import { InsightsPage } from './pages/studio/insights';
 import { SystemPage } from './pages/studio/system';
@@ -19,6 +20,7 @@ export const routes: Routes = [
   { path: 'topics', component: TopicsPage, title: 'Topics · 5WKnow Studio' },
   { path: 'videos', component: VideosPage, title: 'Videos · 5WKnow Studio' },
   { path: 'videos/:id', component: JobPage, title: 'Video · 5WKnow Studio' },
+  { path: 'quality', component: QualityListPage, title: 'Quality · 5WKnow Studio' },
   { path: 'quality/:id', component: QualityPage, title: 'Quality · 5WKnow Studio' },
   { path: 'jobs/:id', redirectTo: 'videos/:id' },
   { path: 'factory', component: FactoryPage, title: 'Video factory · 5WKnow Studio' },

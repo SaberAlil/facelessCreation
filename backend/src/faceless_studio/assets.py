@@ -56,12 +56,20 @@ def _graphic_text(kind: str, props: dict) -> str:
     return (props.get("question") or props.get("answer") or props.get("text") or "")[:80]
 
 
-def animated_manifest(s: Settings, paths: JobPaths, script, plan) -> AssetManifest:
+def animated_manifest(s: Settings, paths: JobPaths, script, plan,
+                      photos: dict[str, SceneAsset] | None = None) -> AssetManifest:
     """Manifest for an animated video: one original programmatic scene per narration
     scene (scene_plan), each with a still PNG fallback. No downloads, no third-party
-    rights; nothing synthetic is passed off as a photo."""
+    rights; nothing synthetic is passed off as a photo. ``photos``: licensed photos of
+    ImageReveal scenes (photos.py), reviewed by the owner like any picture."""
     out = []
     for i, (sc, ps) in enumerate(zip(script.scenes, plan.scenes, strict=True)):
+        if photos and ps.type == "ImageReveal" and sc.id in photos:
+            a = photos[sc.id]
+            a.graphic = {"type": ps.type, "props": ps.props}
+            a.narration_sha = narration_sha(sc)
+            out.append(a)
+            continue
         a = procedural_asset(s, paths, i, sc.id, _graphic_text(ps.type, ps.props), None,
                              f"animated scene: {ps.type}")
         a.provider, a.template = f"scene:{ps.type}", ps.type

@@ -35,7 +35,7 @@ import { StudioApi, TopicRow, chipClass } from '../../studio-api';
           <div class="edit">
             <input [(ngModel)]="newQuestion" aria-label="New question" size="70">
             <input [(ngModel)]="reason" placeholder="Reason for the change" aria-label="Reason" size="40">
-            <div class="row"><button class="primary" (click)="save(t)" [disabled]="!newQuestion || reason.length < 3">Save</button>
+            <div class="row"><button class="primary" (click)="save(t)" [disabled]="!newQuestion().trim() || reason().length < 3">Save</button>
               <button (click)="editing.set('')">Cancel</button></div>
             <p class="small muted">Changing the question moves its current videos to history and starts new research.</p>
           </div>
@@ -72,14 +72,14 @@ export class TopicsPage implements OnInit {
   private api = inject(StudioApi);
   cats = ['WHO', 'WHAT', 'WHERE', 'WHEN', 'WHY'];
   statuses = ['planned', 'researching', 'scripted', 'rendering', 'qa_passed', 'queued', 'publishing', 'published', 'failed', 'blocked'];
-  text = ''; category = ''; status = '';
+  text = signal(''); category = signal(''); status = signal(''); // zoneless: signals
   items = signal<TopicRow[]>([]);
   total = signal(0);
   offset = signal(0);
   editing = signal('');
   dupFor = signal('');
   dupList = signal<{ kind: string; id: string; question: string; similarity: number }[]>([]);
-  newQuestion = ''; reason = '';
+  newQuestion = signal(''); reason = signal('');
   scoreFor = signal('');
   scoreData = signal<{ score: number | null; eligible: boolean;
     components: Record<string, { value: number | null; method: string }> } | null>(null);
@@ -91,16 +91,16 @@ export class TopicsPage implements OnInit {
 
   async search(offset: number) {
     try {
-      const r = await this.api.searchTopics(this.text, this.category, this.status, Math.max(0, offset));
+      const r = await this.api.searchTopics(this.text(), this.category(), this.status(), Math.max(0, offset));
       this.items.set(r.items); this.total.set(r.total); this.offset.set(Math.max(0, offset)); this.error.set('');
     } catch (e) { this.error.set(errorText(e)); }
   }
 
-  edit(t: TopicRow) { this.editing.set(t.topic_id); this.newQuestion = t.question; this.reason = ''; }
+  edit(t: TopicRow) { this.editing.set(t.topic_id); this.newQuestion.set(t.question); this.reason.set(''); }
 
   async save(t: TopicRow) {
     try {
-      const r = await this.api.reviseTopic(t.topic_id, this.newQuestion, this.reason);
+      const r = await this.api.reviseTopic(t.topic_id, this.newQuestion(), this.reason());
       this.items.update((xs) => xs.map((x) => (x.topic_id === r.topic_id ? r : x)));
       this.editing.set(''); this.error.set('');
     } catch (e) { this.error.set(errorText(e)); }

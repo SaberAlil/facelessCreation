@@ -31,7 +31,7 @@ const PHRASE = 'I AUTHORIZE LIVE PUBLISHING';
           <p class="small">Also requires <code>fivew.publish_enabled: true</code> in the settings and a connected account.
             Type <b>{{ phrase }}</b>:</p>
           <div class="row"><input [(ngModel)]="confirmText" aria-label="Confirmation phrase" size="34">
-            <button (click)="authorize()" [disabled]="confirmText !== phrase">Authorize</button></div>
+            <button (click)="authorize()" [disabled]="confirmText() !== phrase">Authorize</button></div>
         </details>
       } @else { <button (click)="deauthorize()">Withdraw authorization</button> }
     </section>
@@ -39,7 +39,7 @@ const PHRASE = 'I AUTHORIZE LIVE PUBLISHING';
     <section class="card">
       <h2>Schedule a video</h2>
       <div class="row"><input [(ngModel)]="jobId" placeholder="job id (exported, QA passed)" aria-label="Job id">
-        <button (click)="plan()" [disabled]="!jobId">Plan publications</button></div>
+        <button (click)="plan()" [disabled]="!jobId().trim()">Plan publications</button></div>
     </section>
 
     @if (missed().length) {
@@ -80,7 +80,7 @@ const PHRASE = 'I AUTHORIZE LIVE PUBLISHING';
             @if (recording() === p.id) {
               <tr><td colspan="6"><div class="row">
                 <input [(ngModel)]="url" placeholder="https://www.youtube.com/watch?v=… or https://www.tiktok.com/@5wknow/video/…" size="60" aria-label="Post URL">
-                <button (click)="record(p)" [disabled]="!url">Save</button>
+                <button (click)="record(p)" [disabled]="!url().trim()">Save</button>
                 <button class="link" (click)="recording.set('')">Cancel</button></div></td></tr>
             }
           }
@@ -100,9 +100,9 @@ export class PublishingPage implements OnInit {
   recording = signal('');
   error = signal('');
   notice = signal('');
-  confirmText = '';
-  jobId = '';
-  url = '';
+  confirmText = signal(''); // signals: this app is zoneless
+  jobId = signal('');
+  url = signal('');
   chip = chipClass;
 
   ngOnInit() { this.load(); }
@@ -120,12 +120,12 @@ export class PublishingPage implements OnInit {
     try { await fn(); this.notice.set(msg); await this.load(); } catch (e) { this.error.set(errorText(e)); }
   }
 
-  authorize() { return this.act(() => this.api.control('publish_authorized', '1', 'publishing center', this.confirmText), 'Authorized.'); }
+  authorize() { return this.act(() => this.api.control('publish_authorized', '1', 'publishing center', this.confirmText()), 'Authorized.'); }
   deauthorize() { return this.act(() => this.api.control('publish_authorized', '0', 'publishing center'), 'Authorization withdrawn.'); }
-  plan() { return this.act(() => this.api.planPublications(this.jobId.trim()), 'Planned.'); }
+  plan() { return this.act(() => this.api.planPublications(this.jobId().trim()), 'Planned.'); }
   run(p: Publication) { return this.act(() => this.api.runPublication(p.id), 'Queued (see the Video factory).'); }
   record(p: Publication) {
-    return this.act(async () => { await this.api.recordPublication(p.id, this.url.trim()); this.url = ''; this.recording.set(''); }, 'Recorded.');
+    return this.act(async () => { await this.api.recordPublication(p.id, this.url().trim()); this.url.set(''); this.recording.set(''); }, 'Recorded.');
   }
   notUploaded(p: Publication) {
     if (!confirm('You checked the platform and the video is NOT there?')) return;

@@ -174,6 +174,7 @@ class VoiceTiming(Strict):
     scenes: list[SceneTiming]
     loudness_lufs: float | None = None
     demo: bool = False  # True for espeak or synthetic fixtures: not production audio
+    outro_start: float | None = None  # where the spoken closing line starts (s)
 
 
 # ------------------------------------------------------------------------ assets

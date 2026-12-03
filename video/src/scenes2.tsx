@@ -7,6 +7,8 @@ import React from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useVideoConfig } from 'remotion';
 import { feature } from 'topojson-client';
 import world from 'world-atlas/countries-110m.json';
+import { ICON } from './objects';
+import { SceneryAnimation } from './scenery';
 import { BRAND, Pill, Words, clamp01, fit, useBox } from './scenes';
 
 type P<T> = { p: T; t: number; accent: string };
@@ -162,7 +164,7 @@ const PieChart: React.FC<P<Chart & { slices: { label: string; value: number }[] 
             <div key={i} style={{ ...font(), color: BRAND.white, fontSize: 34 * b.unit, display: 'flex', gap: 14 * b.unit,
               alignItems: 'center', opacity: clamp01((t - 14 - i * 4) / 8) }}>
               <span style={{ width: 28 * b.unit, height: 28 * b.unit, borderRadius: 8 * b.unit, background: colors[i % colors.length] }} />
-              {x.label} · {Math.round((x.value / total) * 100)}%{p.unit ? '' : ''}
+              {x.label} · {p.unit === '%' ? `${fmt(x.value)}%` : `${Math.round((x.value / total) * 100)}%`}
             </div>))}
         </div>
       </div>
@@ -238,7 +240,8 @@ type Cmp = { a: { label: string; value: number }; b: { label: string; value: num
 const SizeComparison: React.FC<P<Cmp>> = ({ p, t, accent }) => {
   const bx = useBox();
   const big = Math.max(p.a.value, p.b.value);
-  const R = Math.min(bx.w * (bx.portrait ? 0.42 : 0.22), bx.h * 0.3);
+  // portrait stacks both circles and their labels: leave room for them and the note
+  const R = Math.min(bx.w * (bx.portrait ? 0.42 : 0.22), bx.h * (bx.portrait ? 0.2 : 0.3));
   const r = (v: number) => (p.to_scale === false ? R * (v === big ? 1 : 0.55) : R * Math.sqrt(v / big));
   const items = [p.a, p.b];
   return (
@@ -419,22 +422,6 @@ const CrossSection: React.FC<P<{ title: string; layers: { label: string; thickne
   );
 };
 
-export const ICON: Record<string, (c: string) => React.ReactNode> = {
-  mall: (c) => <g><rect x="8" y="42" width="84" height="46" rx="4" fill={BRAND.white} /><path d="M4 44 Q50 6 96 44 Z" fill={c} /><rect x="40" y="60" width="20" height="28" fill={BRAND.navy} /><rect x="14" y="54" width="18" height="14" rx="2" fill={BRAND.mint} /><rect x="68" y="54" width="18" height="14" rx="2" fill={BRAND.mint} /><path d="M30 44 Q50 22 70 44" fill="none" stroke={BRAND.white} strokeWidth="3" opacity=".7" /></g>,
-  bag: (c) => <g><path d="M18 34 L82 34 L76 92 L24 92 Z" fill={c} /><path d="M36 34 Q36 10 50 10 Q64 10 64 34" fill="none" stroke={BRAND.white} strokeWidth="6" /><circle cx="38" cy="46" r="4" fill={BRAND.navy} /><circle cx="62" cy="46" r="4" fill={BRAND.navy} /></g>,
-  globe: (c) => <g><circle cx="50" cy="50" r="40" fill={BRAND.mint} /><path d="M22 40 Q40 30 50 45 T80 42 M30 70 Q50 60 72 72" stroke={c} strokeWidth="7" fill="none" /></g>,
-  lightbulb: (c) => <g><circle cx="50" cy="42" r="26" fill={c} /><rect x="40" y="66" width="20" height="16" rx="4" fill={BRAND.white} /></g>,
-  atom: (c) => <g>{[0, 60, 120].map((r) => <ellipse key={r} cx="50" cy="50" rx="42" ry="15" fill="none" stroke={c} strokeWidth="5" transform={`rotate(${r} 50 50)`} />)}<circle cx="50" cy="50" r="8" fill={BRAND.white} /></g>,
-  book: (c) => <g><path d="M10 25 L48 32 L48 82 L10 75 Z" fill={c} /><path d="M52 32 L90 25 L90 75 L52 82 Z" fill={BRAND.white} /></g>,
-  rocket: (c) => <g><path d="M50 8 Q72 30 66 70 L34 70 Q28 30 50 8 Z" fill={BRAND.white} /><circle cx="50" cy="38" r="9" fill={c} /><path d="M38 70 L50 92 L62 70 Z" fill={BRAND.pink} /></g>,
-  clock: (c) => <g><circle cx="50" cy="50" r="40" fill={BRAND.white} /><path d="M50 50 L50 22 M50 50 L70 60" stroke={c} strokeWidth="7" strokeLinecap="round" /></g>,
-  coin: (c) => <g><circle cx="50" cy="50" r="38" fill={c} /><circle cx="50" cy="50" r="28" fill="none" stroke={BRAND.navy} strokeWidth="4" /></g>,
-  gear: (c) => <g><circle cx="50" cy="50" r="28" fill={c} />{Array.from({ length: 8 }, (_, i) => <rect key={i} x="45" y="8" width="10" height="18" fill={c} transform={`rotate(${i * 45} 50 50)`} />)}<circle cx="50" cy="50" r="10" fill={BRAND.navy} /></g>,
-  leaf: (c) => <g><path d="M15 85 Q15 20 85 15 Q80 85 15 85 Z" fill={BRAND.mint} /><path d="M20 80 Q50 50 75 22" stroke={c} strokeWidth="5" fill="none" /></g>,
-  magnifier: (c) => <g><circle cx="42" cy="42" r="26" fill="none" stroke={BRAND.white} strokeWidth="9" /><path d="M62 62 L88 88" stroke={c} strokeWidth="12" strokeLinecap="round" /></g>,
-  telescope: (c) => <g><path d="M12 48 L74 22 L82 40 L20 66 Z" fill={BRAND.white} /><path d="M45 52 L32 88 M50 50 L66 88" stroke={c} strokeWidth="6" /></g>,
-};
-
 const ObjectAnimation: React.FC<P<{ icon: string; caption: string }>> = ({ p, t, accent }) => {
   const b = useBox();
   const s = spring({ frame: t, fps: 30, config: { damping: 10, stiffness: 120 } });
@@ -443,12 +430,44 @@ const ObjectAnimation: React.FC<P<{ icon: string; caption: string }>> = ({ p, t,
     <AbsoluteFill>
       <div style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, display: 'flex',
         flexDirection: b.portrait ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', gap: 50 * b.unit }}>
-        <svg width={S} height={S} viewBox="0 0 100 100" style={{ flex: 'none',
-          transform: `scale(${s}) rotate(${(1 - s) * -20 + Math.sin(t / 20) * 3}deg)` }}>
-          {(ICON[p.icon] ?? ICON.lightbulb)(accent)}</svg>
+        {/* pops in, then a slow push-in: an object standing on the ground must not rock */}
+        <svg width={S} height={S} viewBox="0 0 100 100" style={{ flex: 'none', overflow: 'visible',
+          transform: `scale(${s * (1 + 0.05 * clamp01(t / 150))})`, filter: `drop-shadow(0 ${12 * b.unit}px ${18 * b.unit}px rgba(0,0,0,.35))` }}>
+          {(ICON[p.icon] ?? ICON.lightbulb)(accent, t)}</svg>
         <div style={{ maxWidth: b.portrait ? b.w : b.w * 0.55 }}>
           <Words text={p.caption} t={t} delay={10} step={2} size={fit(p.caption, b.portrait ? b.w : b.w * 0.55, 4, 60) * b.unit} />
         </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Two or three objects the narration names, one after another, each with its word. */
+const ObjectRow: React.FC<P<{ items: { icon: string; label: string }[]; caption: string }>> = ({ p, t, accent }) => {
+  const b = useBox();
+  const n = p.items.length;
+  const S = Math.min((b.portrait ? 270 : 250) * b.unit, (b.w / n) * 0.8);
+  const delay = 12;
+  return (
+    <AbsoluteFill>
+      <div style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, display: 'flex',
+        flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 44 * b.unit }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: (b.portrait ? 24 : 80) * b.unit, width: b.w }}>
+          {p.items.map((x, i) => {
+            const s = spring({ frame: t - i * delay, fps: 30, config: { damping: 11, stiffness: 130 } });
+            return (
+              <div key={x.icon} style={{ width: S, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 * b.unit }}>
+                <svg width={S} height={S} viewBox="0 0 100 100" style={{ overflow: 'visible',
+                  transform: `translateY(${(1 - s) * 60 * b.unit}px) scale(${s})`, filter: `drop-shadow(0 ${10 * b.unit}px ${16 * b.unit}px rgba(0,0,0,.35))` }}>
+                  {(ICON[x.icon] ?? ICON.lightbulb)(accent, t)}</svg>
+                <div style={{ ...font(), color: BRAND.navy, background: accent, borderRadius: 999, whiteSpace: 'nowrap',
+                  padding: `${8 * b.unit}px ${22 * b.unit}px`, fontSize: fit(x.label, S * 0.9, 1, 34) * b.unit,
+                  opacity: clamp01((t - 10 - i * delay) / 8) }}>{x.label}</div>
+              </div>);
+          })}
+        </div>
+        <Words text={p.caption} t={t} delay={8 + n * delay} step={2} center
+          size={fit(p.caption, b.w, b.portrait ? 4 : 2, b.portrait ? 60 : 56) * b.unit} />
       </div>
     </AbsoluteFill>
   );
@@ -521,9 +540,71 @@ const PortraitCard: React.FC<P<{ name: string; role?: string; years?: string }>>
   );
 };
 
-const ImageReveal: React.FC<P<{ src: string; credit: string; caption?: string }>> = ({ p, t, accent }) => {
+type Photo = { src: string; credit: string; caption?: string; layout?: 'card' | 'full' | 'print';
+  width?: number; height?: number; highlight?: [number, number] | null };
+
+/** A licensed photo: slow camera move, label, credit and an optional highlight circle.
+ * ``full`` fills the frame; ``print`` shows the whole picture, never cropped or stretched.
+ * Movement uses transforms only (sub-pixel), over the whole scene, so it never steps. */
+const PhotoScene: React.FC<P<Photo>> = ({ p, t, accent }) => {
+  const b = useBox();
+  const { durationInFrames } = useVideoConfig(); // of this scene (inside its Sequence)
+  const full = p.layout === 'full';
+  const iw = p.width || 16, ih = p.height || 9;
+  const gap = 50 * b.unit;
+  // portrait prints keep room below for the label and credit (above the captions)
+  const maxH = full ? b.H : b.portrait ? b.h - 190 * b.unit : b.h - 20 * b.unit;
+  const maxW = full ? b.W : b.portrait ? b.w : b.w * 0.6;
+  const k = full ? Math.max(b.W / iw, b.H / ih) : Math.min(maxW / iw, maxH / ih, 1.4 * b.unit);
+  const w = iw * k, h = ih * k;
+  const labelW = Math.min(b.w * 0.36, b.w - w - gap); // 16:9 print: centred with its label
+  const fx = full ? (b.W - w) / 2 : b.portrait ? (b.W - w) / 2 : b.x + (b.w - w - gap - labelW) / 2;
+  const fy = full ? (b.H - h) / 2 : b.y + (maxH - h) / 2;
+  const [hx, hy] = p.highlight ?? [0.5, 0.45];
+  const u = clamp01(t / Math.max(1, durationInFrames - 1));
+  const z = 1 + (full ? (p.highlight ? 0.14 : 0.08) : 0.04) * u;
+  // a full-frame photo drifts towards the highlight, always covering the frame
+  const inside = (v: number, size: number, frame: number, at: number) => Math.min(-at, Math.max(frame - size - at, v));
+  const dx = full ? inside(-(z - 1) * w * hx + (p.highlight ? (0.5 - hx) * w * 0.2 * u : 0), w * z, b.W, fx) : -(z - 1) * w * 0.5;
+  const dy = full ? inside(-(z - 1) * h * hy + (p.highlight ? (0.5 - hy) * h * 0.2 * u : 0), h * z, b.H, fy) : -(z - 1) * h * 0.5;
+  const show = ease(t / 14), text = ease((t - 12) / 14), ring = ease((t - 24) / 18);
+  const R = (0.12 * Math.min(full ? b.W : w, full ? b.H : h));
+  const len = 2 * Math.PI * R;
+  const tag = (
+    <div style={{ opacity: text, transform: `translateX(${(1 - text) * -30 * b.unit}px)`, maxWidth: full ? b.w * 0.8 : undefined }}>
+      {p.caption ? <div style={{ ...font(), display: 'inline-block', color: BRAND.white, background: 'rgba(29,22,61,.82)',
+        borderLeft: `${8 * b.unit}px solid ${accent}`, padding: `${10 * b.unit}px ${22 * b.unit}px`,
+        fontSize: fit(p.caption, full ? b.w * 0.7 : b.portrait ? b.w * 0.9 : labelW * 0.86, full ? 1 : b.portrait ? 2 : 5, 42) * b.unit,
+        lineHeight: 1.18 }}>{p.caption}</div> : null}
+      <div style={{ ...font(), color: BRAND.white, opacity: 0.85, fontSize: 22 * b.unit, marginTop: 10 * b.unit,
+        textShadow: '0 2px 6px rgba(0,0,0,.9)' }}>{p.credit}</div>
+    </div>);
+  return (
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, transformOrigin: '0 0', opacity: show,
+        transform: `translate3d(${fx + dx}px, ${fy + dy}px, 0) scale(${z})`, willChange: 'transform',
+        ...(full ? {} : { borderRadius: 10 * b.unit, overflow: 'hidden', boxShadow: '0 24px 70px rgba(0,0,0,.5)' }) }}>
+        <Img src={staticFile(p.src)} style={{ width: w, height: h, maxWidth: 'none', display: 'block' }} />
+        {p.highlight ? (
+          <svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }}>
+            <circle cx={hx * w} cy={hy * h} r={R} fill="none" stroke={accent} strokeWidth={8 * b.unit} strokeLinecap="round"
+              strokeDasharray={len} strokeDashoffset={len * (1 - ring)} transform={`rotate(-90 ${hx * w} ${hy * h})`}
+              style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,.7))' }} />
+          </svg>) : null}
+      </div>
+      {full ? <AbsoluteFill style={{ opacity: show, background: 'linear-gradient(180deg, rgba(0,0,0,.18) 0%, transparent 25%, transparent 45%, rgba(0,0,0,.6) 100%)' }} /> : null}
+      <div style={full ? { position: 'absolute', left: b.portrait ? b.x : b.x * 0.55, bottom: b.H - (b.y + b.h) }
+        : b.portrait ? { position: 'absolute', left: b.x, top: fy + h + 30 * b.unit, width: b.w }
+          : { position: 'absolute', left: fx + w + gap, width: labelW, top: b.y, bottom: b.H - (b.y + b.h),
+              display: 'flex', alignItems: 'center' }}>{tag}</div>
+    </AbsoluteFill>
+  );
+};
+
+const ImageReveal: React.FC<P<Photo>> = ({ p, t, accent }) => {
   const b = useBox();
   const wipe = ease((t - 2) / 18);
+  if (p.layout === 'full' || p.layout === 'print') return <PhotoScene p={p} t={t} accent={accent} />;
   return (
     <AbsoluteFill>
       <div style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, display: 'flex',
@@ -543,5 +624,5 @@ const ImageReveal: React.FC<P<{ src: string; credit: string; caption?: string }>
 export const MORE_SCENES: Record<string, React.FC<any>> = {
   Counter, Ranking, BarChart, LineChart, PieChart, WorldMap, MapZoom, SizeComparison,
   DistanceComparison, SplitScreen, MythVsFact, ProcessFlow, ScientificDiagram, CrossSection,
-  ObjectAnimation, OrbitAnimation, QuoteCard, PortraitCard, ImageReveal,
+  ObjectAnimation, ObjectRow, SceneryAnimation, OrbitAnimation, QuoteCard, PortraitCard, ImageReveal,
 };

@@ -126,8 +126,16 @@ export class StudioApi {
   }
   evidence(job: string) { return this.p(this.http.get<Evidence>(`/api/jobs/${job}/evidence`)); }
   rerunEvidence(job: string) { return this.p(this.http.post<QTask>(`/api/jobs/${job}/evidence`, {})); }
+  strengthenEvidence(job: string) {
+    return this.p(this.http.post<{ added: string[]; status: string; log: string[] }>(
+      `/api/jobs/${job}/evidence/strengthen`, {}));
+  }
   acceptEvidence(job: string, reason: string) {
     return this.p(this.http.post<Evidence['state']>(`/api/jobs/${job}/evidence/accept`, { reason }));
+  }
+  qualityList() {
+    return this.p(this.http.get<{ id: string; topic: string; state: string; shape: string;
+      evidence: string; qa: string }[]>('/api/quality'));
   }
   qa(job: string) { return this.p(this.http.get<QaReport>(`/api/jobs/${job}/qa`)); }
   runQa(job: string, deep: boolean) {

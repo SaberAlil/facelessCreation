@@ -43,7 +43,9 @@ export interface JobDetail {
   approvals: Record<string, boolean>;
   files: Record<string, boolean>;
   timing: { duration: number; provider: string; demo: boolean } | null;
-  options: { subtitles: string; voice: string; look?: string; format?: string; shape?: 'short' | 'long' };
+  options: { subtitles: string; voice: string; look?: string; format?: string; shape?: 'short' | 'long'; visuals?: string; photos?: boolean;
+             sfx?: boolean; style?: number; follow?: string };
+  one_click?: boolean; category?: string;
   steps: Step[];
   task: Task | null;
 }
@@ -73,6 +75,7 @@ export interface SceneAsset {
   source_url: string; creator: string; license: string; attribution: string;
   commercial_use: boolean; provider: string; ai_generated: boolean; rights: string; reason: string;
   candidates: string[];
+  graphic?: { type: string; props: Record<string, unknown> } | null;
 }
 export interface AssetsView {
   manifest: { scenes: SceneAsset[]; music: SceneAsset | null };
@@ -90,6 +93,15 @@ export interface CaptionsView {
 }
 
 export interface CheckItem { check: string; ok: boolean; detail: string; required: boolean }
+export interface ConfirmClaim { id: string; text: string; status: string; sources: { title: string; url: string }[] }
+/** Everything shown next to the one Confirm button. */
+export interface ConfirmView {
+  question?: string; answer?: string;
+  ready: boolean; state: JobState; approved: boolean; blocking: CheckItem[]; warnings: string[];
+  claims: ConfirmClaim[]; doubtful: number; photos: { scene: string; credit: string }[];
+  titles: { selected: string; chosen_by?: string; candidates: { title: string; score: number; problems: string[] }[] };
+  thumbnails: string[]; thumbnail: { h: string; v: string };
+}
 export interface ReviewView { title: string | null; checklist: CheckItem[]; approved: boolean }
 
 export interface CalendarRow {
@@ -113,12 +125,12 @@ export interface Overview {
   upcoming: { topic_id: string; date: string; category: string; question: string; jobs: TopicJobs }[];
   review: { id: string; topic: string; day: number | null; date: string | null; step: string }[];
   in_progress: { id: string; topic: string; step: string; task: Task | null }[];
-  ai_images: boolean; reviewer_set: boolean;
+  ai_images: boolean; ai_slow?: number | null; reviewer_set: boolean;
 }
 
 export interface AppSettings {
   reviewer: string; default_subtitles: string; languages: Record<string, string>;
-  default_voice: string; voices: Record<string, string>;
+  default_voice: string; voices: Record<string, string>; follow_line: string;
   max_duration_s: number; min_duration_s: number; picture_sources: string[];
 }
 
@@ -135,11 +147,12 @@ export const FORMATS: Record<string, string> = {
   why: 'Explainer (who / what / where / when / why)', ranked: 'Ranked countdown (#5 → #1)', facts: '5 surprising facts',
 };
 
-/** Video looks (same list as the server, compliance.LOOKS): each video gets a different one. */
+/** Video looks (same list as the server, compliance.LOOKS): each video gets a different one. The
+ * text colour comes from the series (WHO, WHAT, …). */
 export const LOOKS: Record<string, string> = {
-  punchy: 'Punchy (whip and zoom, yellow words)', clean: 'Clean (slide and fade, cyan words)',
-  bold: 'Bold (zoom and whip, green CAPITALS)', calm: 'Calm documentary (fades, amber words)',
-  pop: 'Pop (slide and whip, pink CAPITALS)',
+  punchy: 'Punchy (whip and zoom)', clean: 'Clean (slide and fade)',
+  bold: 'Bold (zoom and whip, CAPITALS)', calm: 'Calm documentary (fades)',
+  pop: 'Pop (slide and whip, CAPITALS)',
 };
 
 /** Kokoro voices (same list as the server). */
@@ -174,7 +187,7 @@ export class Api {
   }
   voiceSampleUrl(voice: string) { return `/api/voices/${encodeURIComponent(voice)}/sample`; }
   settings() { return this.p(this.http.get<AppSettings>('/api/settings')); }
-  saveSettings(body: { reviewer?: string; default_subtitles?: string; default_voice?: string }) {
+  saveSettings(body: { reviewer?: string; default_subtitles?: string; default_voice?: string; follow_line?: string }) {
     return this.p(this.http.put<AppSettings>('/api/settings', body));
   }
   system() { return this.p(this.http.get<Record<string, any>>('/api/system')); }
@@ -197,7 +210,7 @@ export class Api {
   job(id: string) { return this.p(this.http.get<JobDetail>(`/api/jobs/${id}`)); }
   run(id: string, stage: string) { return this.p(this.http.post<Task>(`/api/jobs/${id}/run/${stage}`, {})); }
   task(taskId: string) { return this.p(this.http.get<Task>(`/api/tasks/${taskId}`)); }
-  setOptions(id: string, body: { subtitles?: string; voice?: string; look?: string; format?: string }) {
+  setOptions(id: string, body: { subtitles?: string; voice?: string; look?: string; format?: string; photos?: boolean; sfx?: boolean }) {
     return this.p(this.http.put<{ options: { subtitles: string; voice: string } }>(`/api/jobs/${id}/options`, body));
   }
 
@@ -222,6 +235,10 @@ export class Api {
   picture(id: string, scene: string, action: 'photo' | 'ai' | 'search', query = '') {
     return this.p(this.http.post<Task>(`/api/jobs/${id}/scenes/${scene}/picture`, { action, query }));
   }
+  /** Label and highlight of a photo scene, or no photo for that scene. */
+  photoEdit(id: string, scene: string, body: { action: 'edit' | 'remove'; label?: string; highlight?: [number, number] | null }) {
+    return this.p(this.http.post<AssetsView>(`/api/jobs/${id}/scenes/${scene}/photo`, body));
+  }
   upload(id: string, scene: string, file: File) {
     const fd = new FormData();
     fd.append('file', file);
@@ -240,6 +257,15 @@ export class Api {
   approveFinal(id: string, a: Approval) {
     return this.p(this.http.post<ApprovalResult>(`/api/jobs/${id}/approve-final`, a));
   }
+
+  // one click: confirm the finished video
+  confirmView(id: string) { return this.p(this.http.get<ConfirmView>(`/api/jobs/${id}/confirm`)); }
+  confirm(id: string) { return this.p(this.http.post<ApprovalResult>(`/api/jobs/${id}/confirm`, {})); }
+  chooseTitle(id: string, title: string) { return this.p(this.http.put<ConfirmView>(`/api/jobs/${id}/title`, { title })); }
+  chooseThumbnail(id: string, file: string) {
+    return this.p(this.http.put<ConfirmView>(`/api/jobs/${id}/thumbnail`, { file }));
+  }
+  thumbnailUrl(id: string, file: string, v = '') { return `/api/jobs/${id}/thumbnails/${file}?v=${v}`; }
 
   // publish
   exportFiles(id: string) {

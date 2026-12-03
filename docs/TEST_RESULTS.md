@@ -3,6 +3,82 @@
 Actual commands and results, newest first. Mocked integrations are marked as such; no real
 upload has ever been performed.
 
+## 2026-12-03 — web search, reading numbers, speed
+
+| Command | Result |
+|---|---|
+| full backend suite | **373 passed, 1 deselected, 0 failed** (5 min 51 s) |
+| `ruff check src tests`; `npx ng build`; `npx ng test --watch=false` | clean; OK; 16 passed |
+| Live (scratch), GPU: research of 2 topics | 8 s and 28 s (incl. search spacing); 5-6 sources |
+| Live, GPU: scripts | Short 17-46 s, long 72-91 s |
+| Live, GPU: whole topic (before grouping the AI work) | Short 279 s, Short + long 762 s |
+| Live, processor only (GPU lost): whole topic | Short 636 s, Short + long 1,469 s |
+| Render benchmark, one Short (2,507 frames) | 66 s → 42 s |
+
+## 2026-12-03 — one click, series style, titles, sounds
+
+| Command | Result |
+|---|---|
+| full backend suite | **343 passed, 1 deselected, 0 failed** (5 min 53 s); then 1 test added, passed |
+| `ruff check src tests`; `npx ng build`; `npx ng test --watch=false` | clean; OK; 16 passed |
+| Live (scratch) one click, 4 Dec topics | WHY Short 528 s, WHO Short 279 s after 37 s research (script, voice, pictures, render, thumbnails); both ready to confirm |
+| Live (scratch) WHY long video remade in new style | 433 s, 406 s long, ready to confirm |
+| Live (scratch) Confirm as "claude-test" | approved, export package made, nothing uploaded |
+| Old videos (copy of the real data) | voice and render still current for all 24 |
+
+## 2026-12-03 — subject photos, WHEN research, hooks, 27 scene types
+
+| Command | Result |
+|---|---|
+| full backend suite (after the last backend change) | **323 passed, 1 deselected, 0 failed** (4 min 42 s) |
+| `ruff check src tests`; `npx ng build`; `npx ng test --watch=false` | clean; OK; 15 passed |
+| Live (scratch) research + script, 2 Dec WHEN Short | 4 sources, 179 words, 449 s |
+| Live (scratch) rainforest pair, Remotion | Short 84 s, 3 photos; long 431 s, 11 photos of 34 scenes; frames reviewed (caption/logo overlap fixed after, checked on one still) |
+
+## 2026-12-02 — object drawings redrawn
+
+| Command | Result |
+|---|---|
+| full backend suite (also covers Shorts photos and the zoom fix) | **310 passed, 1 deselected, 0 failed** (5 min 01 s) |
+| `ruff check src tests` | clean |
+| Remotion stills: 13 objects 16:9, telescope 9:16, globe/gears at 3 frames, 2 thumbnails | all rendered; reviewed visually |
+
+## 2026-12-02 — real photos, caption overlap
+
+| Command | Result |
+|---|---|
+| full backend suite | **308 passed, 1 deselected, 0 failed** (6 min 10 s) |
+| `ruff check src tests`; `npx ng build`; `npx ng test --watch=false` | clean; OK; 15 passed |
+| Live photo search + preview render, scratch copy of the mall long video | 3 photos, 246 s, validation ok; frames reviewed |
+
+## 2026-12-02 — second sources for figures
+
+| Command | Result |
+|---|---|
+| full backend suite | **298 passed, 1 deselected, 0 failed** (4 min 47 s) |
+| `ruff check src tests` | All checks passed |
+| frontend build + tests | build OK, 14 passed |
+| Live `strengthen_evidence` on the atmosphere job (scratch data) | cited SFSU page robots-disallowed; Springer chapter DOI title only → still insufficient |
+| Live `figure_sources` for "384,399 km" (Moon) | Wieczorek 2006 DOI found via shortened footnote; no abstract → not confirmed (now not added) |
+
+## 2026-12-02 — figures for quantity questions
+
+| Command | Result |
+|---|---|
+| full backend suite | **293 passed, 1 deselected, 0 failed** (4 min 39 s) |
+| `ruff check src tests` | All checks passed |
+| Live (scratch data, qwen3:4b) "What is the Earth's atmosphere made of?" | research → excerpt opens with "dry air contains 78.08% nitrogen, 20.95% oxygen…"; the script states those figures; evidence: single_source (Wikipedia only) after fixing a false "contradiction" from NASA's fact-sheet table; 0 charts (correct) |
+
+## 2026-12-01 — visual data layer
+
+| Command | Result |
+|---|---|
+| full backend suite | **289 passed, 1 deselected, 0 failed**, exit 0 (4 min 52 s) |
+| `ruff check src tests` | All checks passed |
+| Remotion stills of the 9 data scene types, 9:16 + 16:9 (scratch data) | 18 rendered, 0 failed; reviewed visually, 3 issues fixed and re-rendered |
+| Live (scratch data, Ollama qwen3:4b): "largest planets" | research 161 s; the model refused: research lacked size figures (gate working) |
+| Live: "What is the Earth's atmosphere made of?" | research 321 s, draft 148 s, evidence 6 s → insufficient (single-source claims), 0 data scenes (correct fail-closed) |
+
 ## 2026-12-01 — V2 implementation session (branch `5wknow-studio`)
 
 | Command | Result |

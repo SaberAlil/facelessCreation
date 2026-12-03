@@ -11,7 +11,7 @@ from conftest import needs_ffmpeg
 from faceless_studio import research as R
 from faceless_studio.schemas import JobState, Source, Word
 from faceless_studio.subtitles import sentences_from_words, words_for_translation
-from faceless_studio.util import run
+from faceless_studio.util import FacelessError, run
 
 
 def test_parse_research_cell():
@@ -102,6 +102,10 @@ class FakeOllama:
             n = len(body["messages"][1]["content"].splitlines())
             content = json.dumps({"translations": [f"Frase italiana numero {i}." for i in
                                                    range(1, n + 1)]})
+        elif "paragraphs" in json.dumps(fmt):  # the narration: a model that writes plain text
+            content = ("IKEA guides you along one long path. You see every room.\n\n"
+                       "That path is the point. More rooms mean more ideas to buy.\n\n"
+                       "So next time, take the shortcut.")
         elif fmt:
             content = json.dumps({
                 "title": "Why IKEA Paths Wind", "hook": "Ever got lost in IKEA?",
@@ -208,3 +212,51 @@ def test_overlay_drawn_on_media_not_on_graphics(pipeline, short_script, research
     assert "overlay:" not in clip_cmds[0]                # original graphic (scene 1)
     o = pl.render(j, preview=True)
     assert o.details["validation_ok"]
+
+
+def test_quantity_question_puts_the_figures_first():
+    paras = ["The atmosphere of Earth is a layer of gases retained by gravity around the "
+             "planet, protecting life and shaping the weather on the surface.",
+             "Weather happens in the lowest layer, where clouds form and storms move.",
+             "By mole fraction, dry air contains 78.08% nitrogen, 20.95% oxygen, 0.93% argon "
+             "and 0.04% carbon dioxide."]
+    heads = ["", "Weather", "Composition"]
+    q = "What is the Earth's atmosphere made of?"
+    assert R.quantity_kind(q) == "composition" and R.quantity_kind("Why is it blue?") is None
+    ex = R.relevant_excerpt(paras, q, 400, heads)
+    assert ex.startswith("By mole fraction")  # first: the writer sees only the start
+    two = R._figures_first("Air is a mixture of gases. Dry air contains 78% nitrogen and "
+                           "21% oxygen.")
+    assert two.startswith("Dry air contains 78%")
+    zone = R._figures_first("It mixes from 80 to 120 km (50 to 75 mi). Air holds 78% nitrogen, "
+                            "21% oxygen, 0.9% argon and 0.04% carbon dioxide.")
+    assert zone.startswith("Air holds 78%")  # comparable figures beat mixed ones
+    assert R.quantity_kind("How far is the Moon?") == "distance"
+
+
+def test_subject_with_an_article_is_found():
+    """"the spacing effect": Wikipedia titles have no leading article."""
+    from faceless_studio.schemas import Source
+    asked: list[str] = []
+
+    def fetch(url, sid, topic="", max_chars=0):
+        asked.append(url.rsplit("/", 1)[-1])
+        if asked[-1] != "Spacing_effect":
+            raise FacelessError("not found")
+        return Source(id=sid, url=url, title="Spacing effect (Wikipedia)", excerpt="x")
+    got = R.subject_sources("the spacing effect", "When does it emerge?", "WHEN", fetch=fetch,
+                            search=lambda *a, **k: [])
+    assert [s.title for s in got] == ["Spacing effect (Wikipedia)"]
+    assert asked == ["History_of_spacing_effect", "History_of_spacing_effects",
+                     "Spacing_effect"]
+    assert R.bare_subject("Theory of mind") == "Theory of mind"
+    assert R.mentions_subject("the Andes", "High in the Andes mountains")
+
+
+def test_a_busy_wikipedia_is_not_an_empty_one():
+    def busy(*a, **k):
+        raise R.RateLimited(R.BUSY)
+    with pytest.raises(FacelessError, match="busy"):
+        R.subject_sources("glass", "When?", "WHEN", fetch=busy, search=busy)
+    r, log = R.build_research("When?", "", wiki=busy)
+    assert not r.sources and any(R.BUSY in x for x in log)

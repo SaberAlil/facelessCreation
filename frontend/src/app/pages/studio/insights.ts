@@ -3,6 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { errorText } from '../../api';
 import { StudioApi } from '../../studio-api';
 
+type RevenueForm = { kind: string; source: string; period_start: string; period_end: string;
+  amount: number; currency: string };
+
 type Snap = { platform: string; remote_id: string; job_id: string | null; observed_at: string;
   period: string; metrics: Record<string, number | string | null> };
 
@@ -59,13 +62,13 @@ type Snap = { platform: string; remote_id: string; job_id: string | null; observ
       } @empty { <p class="muted">No actual revenue recorded.</p> }
       @for (w of warnings(); track w) { <div class="small warn">{{ w }}</div> }
       <form class="row form" (ngSubmit)="addRevenue()">
-        <select [(ngModel)]="rev.kind" name="kind" aria-label="Kind"><option value="actual">Actual</option><option value="forecast">Forecast</option></select>
-        <select [(ngModel)]="rev.source" name="source" aria-label="Source">
+        <select [ngModel]="rev().kind" (ngModelChange)="setRev('kind', $event)" name="kind" aria-label="Kind"><option value="actual">Actual</option><option value="forecast">Forecast</option></select>
+        <select [ngModel]="rev().source" (ngModelChange)="setRev('source', $event)" name="source" aria-label="Source">
           @for (s of sources; track s) { <option [value]="s">{{ s }}</option> }</select>
-        <input type="date" [(ngModel)]="rev.period_start" name="ps" aria-label="Period start" required>
-        <input type="date" [(ngModel)]="rev.period_end" name="pe" aria-label="Period end" required>
-        <input type="number" step="0.01" [(ngModel)]="rev.amount" name="amount" aria-label="Amount" required>
-        <input [(ngModel)]="rev.currency" name="currency" maxlength="3" size="4" aria-label="Currency">
+        <input type="date" [ngModel]="rev().period_start" (ngModelChange)="setRev('period_start', $event)" name="ps" aria-label="Period start" required>
+        <input type="date" [ngModel]="rev().period_end" (ngModelChange)="setRev('period_end', $event)" name="pe" aria-label="Period end" required>
+        <input type="number" step="0.01" [ngModel]="rev().amount" (ngModelChange)="setRev('amount', $event)" name="amount" aria-label="Amount" required>
+        <input [ngModel]="rev().currency" (ngModelChange)="setRev('currency', $event)" name="currency" maxlength="3" size="4" aria-label="Currency">
         <button type="submit">Add</button>
       </form>
     </section>
@@ -92,7 +95,9 @@ export class InsightsPage implements OnInit {
   files = signal<string[]>([]);
   error = signal('');
   notice = signal('');
-  rev = { kind: 'actual', source: 'youtube', period_start: '', period_end: '', amount: 0, currency: 'EUR' };
+  rev = signal<RevenueForm>({ kind: 'actual', source: 'youtube', period_start: '',
+    period_end: '', amount: 0, currency: 'EUR' }); // signals: this app is zoneless
+  setRev(k: keyof RevenueForm, v: string | number) { this.rev.update((r) => ({ ...r, [k]: v })); }
 
   ngOnInit() { this.load(); }
 
@@ -116,7 +121,7 @@ export class InsightsPage implements OnInit {
   }
 
   async addRevenue() {
-    try { await this.api.addRevenue({ ...this.rev }); this.notice.set('Saved.'); await this.load(); }
+    try { await this.api.addRevenue({ ...this.rev() }); this.notice.set('Saved.'); await this.load(); }
     catch (e) { this.error.set(errorText(e)); }
   }
 

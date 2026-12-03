@@ -1,10 +1,11 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Api, Caption, CaptionsView, JobDetail, LANGUAGES, ReviewView, Task, errorText } from '../../api';
 
 @Component({
   selector: 'app-video-step',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     @if (error()) { <div class="banner error">{{ error() }}</div> }
     @if (!job().files['final.mp4']) {
@@ -57,6 +58,7 @@ import { Api, Caption, CaptionsView, JobDetail, LANGUAGES, ReviewView, Task, err
         @if (otherBlocking().length) {
           <div class="banner error"><b>Before you can approve:</b>
             @for (i of otherBlocking(); track i.check) { <div>• {{ i.check }}{{ i.detail ? ' — ' + i.detail : '' }}</div> }
+            <div style="margin-top:.6rem"><a class="button" [routerLink]="['/quality', job().job.id]">🔎 Open Quality &amp; evidence</a></div>
             @if (stale()) {
               <div style="margin-top:.6rem"><button class="primary" (click)="update()" [disabled]="busy()"
                 title="Settings changed since this video was made: time the subtitles again and render the video. Script and pictures are kept.">↻ Update the subtitles and the video</button></div>

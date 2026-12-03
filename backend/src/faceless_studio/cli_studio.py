@@ -225,6 +225,18 @@ def qa_cmd(job_id: JobArg, quick: Annotated[bool, typer.Option("--quick")] = Fal
                   f"{r['review_items']} review, {r['warnings']} warnings")
 
 
+@app.command("find-figure-sources")
+@handle_errors
+def find_figure_sources_cmd(job_id: JobArg) -> None:
+    """Figure claims with one source: add the sources Wikipedia cites for those figures,
+    then check the evidence again (network; robots.txt respected)."""
+    pl = _pipeline()
+    r = pl.strengthen_evidence(_job(pl, job_id))
+    for line in r["log"]:
+        console.print(f"  {line}")
+    console.print(f"evidence: {r['status']}")
+
+
 @app.command("accept-evidence")
 @handle_errors
 def accept_evidence_cmd(job_id: JobArg, reason: str) -> None:

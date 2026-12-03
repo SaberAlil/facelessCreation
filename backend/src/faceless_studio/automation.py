@@ -157,7 +157,7 @@ def handlers(pl: Any, q: Queue) -> dict[str, Any]:
     def produce_topic(p: dict, ctx: dict) -> dict:
         res = pl.produce_topic(p["topic_id"])
         follow = []
-        if mode(pl, q) == AUTOPILOT:
+        if mode(pl, q) == AUTOPILOT or pl.s.studio.one_click:
             for jid in res["jobs"].values():
                 sh = pl.script_hash(jid) or "none"
                 t = q.enqueue("advance_job", {"job_id": jid}, priority=4,
@@ -168,6 +168,12 @@ def handlers(pl: Any, q: Queue) -> dict[str, Any]:
     def advance_job(p: dict, ctx: dict) -> dict:
         jid = p["job_id"]
         approved = []
+        if pl.s.studio.one_click and mode(pl, q) != AUTOPILOT:
+            try:  # up to the finished video; the owner confirms it
+                gate = pl.auto(jid)
+                return {"state": gate.state.value, "reason": gate.reason}
+            except GateError as e:  # needs the owner: shown on the video's page
+                return {"state": pl.effective_state(jid).value, "reason": str(e)}
         for _ in range(8):
             gate = pl.advance(jid, stop_before_render=p.get("stop_before_render", False))
             if gate.done or mode(pl, q) != AUTOPILOT:

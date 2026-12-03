@@ -14,7 +14,7 @@ export type Motion = {
 
 export type Shot = { from: number; frames: number; motion: Motion; punch: boolean };
 
-export type Transition = 'none' | 'fade' | 'slide' | 'zoom' | 'whip';
+export type Transition = 'none' | 'fade' | 'slide' | 'zoom' | 'whip' | 'circle' | 'rise';
 
 export type Scene = {
   id: string;
@@ -35,7 +35,8 @@ export type Graphic = { type: string; props: Record<string, unknown> };
 
 export type Category = 'WHO' | 'WHAT' | 'WHERE' | 'WHEN' | 'WHY';
 
-export type Outro = { brand: string; slogan: string; logo?: string | null };
+export type Outro = { brand: string; slogan: string; logo?: string | null;
+  follow?: string; start?: number }; // spoken closing line and the frame where it starts
 
 export type CaptionWord = { text: string; from: number }; // absolute frame
 export type Caption = { from: number; to: number; lines: CaptionWord[][] };

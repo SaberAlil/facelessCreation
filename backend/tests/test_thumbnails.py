@@ -22,7 +22,9 @@ Q = "Who invented the modern shopping mall?"
     ("Mall Truth Revealed", "'revealed' is not in the script"),
     ("Opened In 1962", "number 1962 is not in the script"),
     ("Gruen", "1 words"),
-    ("Five Questions. Five Answers. Every Day.", "words (2-5)"),
+    ("Southdale Center Explained", "a label, not a hook"),
+    ("The First Shopping Mall Ever", "5 words"),
+    ("Five Questions. Five Answers. Every Day.", "words (2-4)"),
 ])
 def test_headline_rules(text, problem):
     probs = th.check_headline(text, SCRIPT, Q, SCRIPT.title)
@@ -32,7 +34,21 @@ def test_headline_rules(text, problem):
 def test_fallback_headline():
     assert th.fallback_headline("Victor Gruen", "WHO", Q) == ("Meet Victor Gruen", ["Gruen"])
     text, _ = th.fallback_headline("Black Friday (shopping)", "WHERE", "Where…?")
-    assert text == "Inside the Black Friday"
+    assert text == "But Where?"
+    assert th.fallback_headline("the spacing effect", "WHEN", "When…?")[0] == "When, Exactly?"
+
+
+def test_hooks_are_short_figures_and_questions_first():
+    sc = Script(title="Rainforests", hook="h", scenes=[
+        Scene(id="s1", narration="One hectare holds 42,000 different insect species, 807 trees "
+                                 "of 313 distinct species and 1,500 types of plants since 2011."),
+        Scene(id="s2", narration="They are the world's largest pharmacy.")])
+    hooks = [t for t, _ in th.number_hooks(sc)]
+    assert hooks[0] == "42,000 Insect Species" and "807 Trees" in hooks
+    assert not any("2011" in h or "Types" in h for h in hooks)
+    for good, bad in (("42,000 Insect Species", "Life Density"), ("Hidden Pharmacy?", "But Why?"),
+                      ("Too Cheap?", "Pricing Strategy")):
+        assert th.hook_score(good, "Rainforests") > th.hook_score(bad, "Rainforests")
 
 
 def test_gruen_case_always_gets_a_valid_headline():
@@ -42,7 +58,7 @@ def test_gruen_case_always_gets_a_valid_headline():
     q = "What is the Gruen transfer, and how do shopping malls use it?"
     ok = lambda x: not th.check_headline(x, sc, q, sc.title,  # noqa: E731
                                          context="Gruen transfer Consumer psychology")
-    assert ok("Gruen Transfer Explained") and ok("Mall Psychology Trick")
+    assert ok("Gruen Transfer Explained") is False and ok("Mall Psychology Trick")
     assert ok("Why Malls Confuse You") is False  # 'confuse' is not in the script
     assert any(ok(x) for x, _ in th.fallback_headlines("Gruen transfer", "WHAT", q))
 

@@ -5,6 +5,7 @@
 import React from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useVideoConfig } from 'remotion';
 import type { Category, Graphic, Outro } from './types';
+import { ICON } from './objects';
 import { MORE_SCENES } from './scenes2';
 
 export const BRAND = {
@@ -14,7 +15,8 @@ export const BRAND = {
 };
 
 export const ACCENT: Record<Category, string> = {
-  WHO: BRAND.pink, WHAT: BRAND.yellow, WHERE: BRAND.mint, WHEN: BRAND.lilac, WHY: BRAND.yellow,
+  // same values as compliance.W_COLORS (caption colour)
+  WHO: '#FF8FB1', WHAT: '#FFD43B', WHERE: '#4DE38F', WHEN: '#5CC8FF', WHY: '#FF9F43',
 };
 
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -50,9 +52,19 @@ const Backdrop: React.FC<{ t: number; accent: string }> = ({ t, accent }) => {
           position: 'absolute', width: b.r * 2 * unit, height: b.r * 2 * unit, borderRadius: '50%',
           left: (b.x * W) - b.r * unit + Math.sin(t / 90 + b.p) * 30 * unit,
           top: (b.y * H) - b.r * unit + Math.cos(t / 110 + b.p) * 24 * unit,
-          background: b.c, opacity: 0.13, filter: `blur(${60 * unit}px)`,
+          // a gradient fades like the blur it replaces and is far cheaper to draw
+          background: `radial-gradient(circle, ${b.c} 0%, ${b.c}CC 38%, ${b.c}00 70%)`, opacity: 0.13,
         }} />
       ))}
+      {/* slow drifting rings and dots: the background never stands still */}
+      {Array.from({ length: 9 }, (_, i) => {
+        const r = (10 + ((i * 37) % 26)) * unit, span = H + 4 * r;
+        const y = H + 2 * r - ((t * (0.5 + (i % 4) * 0.22) * unit + (i * 0.137 + 0.05) * span * 1.9) % span);
+        const x = ((i * 0.618) % 1) * W + Math.sin(t / 70 + i * 1.7) * 26 * unit;
+        return <div key={`d${i}`} style={{ position: 'absolute', left: 0, top: 0, width: r * 2, height: r * 2, borderRadius: '50%',
+          transform: `translate(${x - r}px, ${y - r}px)`, opacity: 0.16,
+          ...(i % 3 ? { background: i % 2 ? accent : BRAND.lilac } : { border: `${3 * unit}px solid ${accent}` }) }} />;
+      })}
     </AbsoluteFill>
   );
 };
@@ -84,9 +96,70 @@ export const Words: React.FC<{ text: string; t: number; size: number; color?: st
   </div>
 );
 
-const QuestionReveal: React.FC<{ p: { question: string; category: Category }; t: number }> = ({ p, t }) => {
+/** Opening: the title fills the frame from the first frame and lands with a push; what the
+ * topic looks like pops in around it; then the question takes its place underneath. */
+const HookReveal: React.FC<{ p: { question: string; category: Category; hook: string; icons?: string[] }; t: number }> = ({ p, t }) => {
+  const b = useBox();
+  const { fps } = useVideoConfig();
+  const accent = ACCENT[p.category];
+  const land = spring({ frame: t, fps, config: { damping: 14, stiffness: 170 } });
+  const words = p.hook.split(' ');
+  // the word people stop at: a figure, a word of contrast, else the longest new word
+  const strong = /^(myth|wrong|never|lose|lost|free|without|didn't|isn't|wasn't|don't|not|only|nothing|purpose|accident|mistake|half|more|less|lie|lying|empty|fake|reason|almost|too|myths)$/i;
+  const asked = p.question.toLowerCase();
+  const key = words.map((w) => { const x = w.replace(/’/g, "'").replace(/[^A-Za-z']/g, '');
+    return /\d/.test(w) ? 99 : strong.test(x) ? 50 : x.length - (asked.includes(x.toLowerCase()) ? 8 : 0); })
+    .reduce((best, n, i, a) => (n > a[best] ? i : best), 0);
+  const q = clamp01((t - 34) / 14);
+  const icons = (p.icons ?? []).filter((n) => ICON[n]).slice(0, 3);
+  const side = (b.portrait ? 170 : 150) * b.unit;
+  // the largest size whose lines fit between the drawings and the question
+  const room = b.h - (icons.length ? side + 40 * b.unit : 0) - 150 * b.unit;
+  const longest = Math.max(...words.map((w) => w.length));
+  let size = (b.portrait ? 138 : 128) * b.unit;
+  for (; size > 40 * b.unit; size -= 2 * b.unit) {
+    const per = b.w / (size * 0.6);
+    let lines = 1, used = 0;
+    for (const w of words) { if (used && used + 1 + w.length > per) { lines += 1; used = w.length; } else used += (used ? 1 : 0) + w.length; }
+    if (longest <= per && lines * size * 1.06 <= room) break;
+  }
+  return (
+    <AbsoluteFill>
+      <div style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, display: 'flex',
+        flexDirection: 'column', justifyContent: 'center', gap: 40 * b.unit }}>
+        {icons.length ? (
+          <div style={{ display: 'flex', gap: 40 * b.unit }}>
+            {icons.map((n, i) => {
+              const s = spring({ frame: t - 6 - i * 6, fps, config: { damping: 10, stiffness: 190 } });
+              return (
+                <svg key={n} width={side} height={side} viewBox="0 0 100 100" style={{ overflow: 'visible',
+                  transform: `scale(${s}) translateY(${Math.sin(t / 22 + i) * 6}px) rotate(${Math.sin(t / 34 + i * 2) * 4}deg)` }}>
+                  {ICON[n](accent, t)}</svg>);
+            })}
+          </div>) : null}
+        <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: '0.26em', fontFamily: BRAND.font, fontWeight: 800,
+          fontSize: size, lineHeight: 1.06, color: BRAND.white, textShadow: '0 10px 34px rgba(0,0,0,.45)',
+          transform: `scale(${0.9 + 0.1 * land + Math.min(t, 150) * 0.0002})`, transformOrigin: '0 50%' }}>
+          {words.map((w, i) => {
+            const e = Easing.out(Easing.cubic)(clamp01((t + 12 - i * 2) / 7)); // readable on the first frame
+            return <span key={i} style={{ opacity: 0.35 + 0.65 * e, color: i === key ? accent : BRAND.white,
+              transform: `translateY(${(1 - e) * size * 0.25}px)` }}>{w}</span>;
+          })}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 22 * b.unit, opacity: q, transform: `translateY(${(1 - q) * 30 * b.unit}px)` }}>
+          <Pill text={p.category} color={accent} t={t - 34} size={34 * b.unit} />
+          <div style={{ fontFamily: BRAND.font, fontWeight: 800, color: BRAND.white, opacity: 0.92, lineHeight: 1.15,
+            fontSize: fit(p.question, b.w - 230 * b.unit, b.portrait ? 3 : 2, b.portrait ? 46 : 44) * b.unit }}>{p.question}</div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const QuestionReveal: React.FC<{ p: { question: string; category: Category; hook?: string; icons?: string[] }; t: number }> = ({ p, t }) => {
   const b = useBox();
   const accent = ACCENT[p.category];
+  if (p.hook) return <HookReveal p={{ ...p, hook: p.hook }} t={t} />;
   const size = fit(p.question, b.w, b.portrait ? 5 : 3, b.portrait ? 96 : 92);
   return (
     <AbsoluteFill>
@@ -103,11 +176,61 @@ const QuestionReveal: React.FC<{ p: { question: string; category: Category }; t:
   );
 };
 
+/** Text in motion: ``marker`` sweeps a highlighter over the key words (figures, names and
+ * the longest word); ``lines`` slides the sentence in line by line. Text stays verbatim. */
+const TextMotion: React.FC<{ p: { text: string; label?: string; style?: string }; t: number; accent: string }> = ({ p, t, accent }) => {
+  const b = useBox();
+  const words = p.text.split(' ');
+  const size = fit(p.text, b.w - 60 * b.unit, b.portrait ? 6 : 3, b.portrait ? 86 : 80) * b.unit;
+  const pill = p.label ? <div><Pill text={p.label} color={accent} t={t} size={34 * b.unit} /></div> : null;
+  const text = { fontFamily: BRAND.font, fontWeight: 800, color: BRAND.white, fontSize: size } as const;
+  const box = { position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, display: 'flex',
+    flexDirection: 'column', justifyContent: 'center', gap: 30 * b.unit } as const;
+  if (p.style === 'lines') {
+    const per = Math.max(2, Math.ceil(words.length / (b.portrait ? 5 : 3)));
+    const lines = Array.from({ length: Math.ceil(words.length / per) }, (_, i) => words.slice(i * per, (i + 1) * per).join(' '));
+    const ls = Math.min(...lines.map((l) => fit(l, b.w - 60 * b.unit, 1, b.portrait ? 92 : 88))) * b.unit;
+    return (
+      <AbsoluteFill><div style={box}>{pill}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 * b.unit }}>
+          {lines.map((l, i) => {
+            const e = Easing.out(Easing.cubic)(clamp01((t - 5 - i * 9) / 14));
+            return (
+              <div key={i} style={{ overflow: 'hidden' }}>
+                <div style={{ ...text, fontSize: ls, lineHeight: 1.2, whiteSpace: 'nowrap', opacity: e,
+                  transform: `translateX(${(1 - e) * (i % 2 ? 1 : -1) * 220 * b.unit}px)`,
+                  color: i === lines.length - 1 && lines.length > 1 ? accent : BRAND.white }}>{l}</div>
+              </div>);
+          })}
+        </div></div></AbsoluteFill>
+    );
+  }
+  const bare = (w: string) => w.replace(/[^A-Za-z0-9%]/g, '');
+  const longest = words.reduce((a, w) => (bare(w).length > bare(a).length ? w : a), '');
+  const key = (w: string, i: number) => /\d/.test(w) || w === longest || (i > 0 && /^[A-Z][a-z]{2,}/.test(w) && !/[.!?]$/.test(words[i - 1]));
+  return (
+    <AbsoluteFill><div style={box}>{pill}
+      <div style={{ ...text, lineHeight: 1.22, display: 'flex', flexWrap: 'wrap', columnGap: '0.28em', rowGap: '0.1em' }}>
+        {words.map((w, i) => {
+          const e = Easing.out(Easing.cubic)(clamp01((t - 4 - i * 2) / 8));
+          const m = key(w, i) ? Easing.inOut(Easing.cubic)(clamp01((t - 18 - i * 2) / 14)) : 0;
+          return (
+            <span key={i} style={{ position: 'relative', opacity: e, transform: `translateY(${(1 - e) * size * 0.3}px)` }}>
+              {key(w, i) ? <span style={{ position: 'absolute', left: '-0.1em', right: '-0.1em', top: '0.08em', bottom: '0.06em', background: accent,
+                borderRadius: '0.12em', transform: `scaleX(${m}) skewX(-4deg)`, transformOrigin: 'left' }} /> : null}
+              <span style={{ position: 'relative', color: m > 0.5 ? BRAND.navy : BRAND.white }}>{w}</span>
+            </span>);
+        })}
+      </div></div></AbsoluteFill>
+  );
+};
+
 const FactCard: React.FC<{ p: { text: string; label?: string; style?: string }; t: number; accent: string }> = ({ p, t, accent }) => {
   const b = useBox();
   const { fps } = useVideoConfig();
   const s = spring({ frame: t, fps, config: { damping: 14, stiffness: 120 } });
   const size = fit(p.text, b.w - 120 * b.unit, b.portrait ? 6 : 3, b.portrait ? 78 : 74);
+  if (p.style === 'marker' || p.style === 'lines') return <TextMotion p={p} t={t} accent={accent} />;
   if (p.style === 'bold' || p.style === 'quote') {
     const sweep = Easing.inOut(Easing.cubic)(clamp01((t - 10) / 18));
     return (
@@ -176,6 +299,10 @@ const Timeline: React.FC<{ p: { events: { year: string; label: string }[] }; t: 
   const item = (i: number) => clamp01((t - 10 - i * 10) / 10);
   if (b.portrait) {
     const gap = b.h / n;
+    // each row holds the year and up to two label lines: shrink both to the row height
+    const row = gap / b.unit;
+    const yearSize = Math.min(64, row * 0.3);
+    const labelMax = Math.max(22, Math.min(46, (row - yearSize * 1.1 - 14) / (2 * 1.15)));
     return (
       <AbsoluteFill>
         <div style={{ position: 'absolute', left: b.x + 30 * b.unit, top: b.y, width: 8 * b.unit,
@@ -187,8 +314,8 @@ const Timeline: React.FC<{ p: { events: { year: string; label: string }[] }; t: 
             <div style={{ width: 68 * b.unit, height: 68 * b.unit, borderRadius: '50%', background: accent,
               border: `${8 * b.unit}px solid ${BRAND.white}`, flex: 'none' }} />
             <div style={{ fontFamily: BRAND.font, fontWeight: 800, color: BRAND.white }}>
-              <div style={{ fontSize: 64 * b.unit, color: accent }}>{e.year}</div>
-              <div style={{ fontSize: fit(e.label, b.w - 140 * b.unit, 2, 46) * b.unit, lineHeight: 1.15 }}>{e.label}</div>
+              <div style={{ fontSize: yearSize * b.unit, color: accent, lineHeight: 1.1 }}>{e.year}</div>
+              <div style={{ fontSize: fit(e.label, b.w - 140 * b.unit, 2, labelMax) * b.unit, lineHeight: 1.15 }}>{e.label}</div>
             </div>
           </div>
         ))}
@@ -265,8 +392,14 @@ export const BrandOutro: React.FC<{ o: Outro; t: number; category: Category }> =
         {o.logo ? <Img src={staticFile(o.logo)} style={{ width: (b.portrait ? 420 : 360) * b.unit,
           transform: `scale(${0.6 + 0.4 * s}) rotate(${(1 - s) * -8}deg)` }} /> :
           <div style={{ fontFamily: BRAND.font, fontWeight: 800, fontSize: 120 * b.unit, color: BRAND.white }}>{o.brand}</div>}
-        <div style={{ textAlign: 'center' }}>
-          <Words text={o.slogan} t={t} size={(b.portrait ? 64 : 60) * b.unit} delay={10} step={3} center />
+        <div style={{ textAlign: 'center', maxWidth: o.follow && !b.portrait ? b.w * 0.78 : b.w }}>
+          {o.follow ? (
+            <>
+              <Words text={o.follow} t={t} size={(b.portrait ? 76 : 68) * b.unit} delay={4} step={3} center
+                color={ACCENT[category] ?? BRAND.yellow} />
+              <div style={{ marginTop: 34 * b.unit, opacity: 0.85 * clamp01((t - 40) / 12) }}>
+                <Words text={o.slogan} t={t} size={(b.portrait ? 40 : 38) * b.unit} delay={40} step={2} center /></div>
+            </>) : <Words text={o.slogan} t={t} size={(b.portrait ? 64 : 60) * b.unit} delay={10} step={3} center />}
         </div>
       </div>
     </AbsoluteFill>

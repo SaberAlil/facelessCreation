@@ -12,6 +12,7 @@ import contextvars
 import functools
 import inspect
 import logging
+import re
 import shutil
 import traceback
 from collections.abc import Callable
@@ -82,6 +83,20 @@ _JOB_SETTINGS: contextvars.ContextVar[tuple[Any, str, Settings] | None] = \
     contextvars.ContextVar("job_settings", default=None)
 
 
+_PROGRESS: contextvars.ContextVar[tuple[Any, Any] | None] = \
+    contextvars.ContextVar("progress", default=None)
+
+
+def side_by_side(*steps: Callable[[], Any]) -> None:
+    """Run steps at the same time, each with this job's settings; the first step's error wins
+    (all are finished first, so nothing is left half done)."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max(1, len(steps))) as pool:
+        futures = [pool.submit(contextvars.copy_context().run, s) for s in steps]
+    for f in futures:
+        f.result()
+
+
 def _job_scoped(cls):
     """Run every public ``method(self, job_id, ...)`` with that job's settings in ``self.s``
     (Settings.for_shape: vertical Shorts or horizontal long videos), so sizes, lengths and
@@ -119,7 +134,17 @@ class Pipeline:
         self.studio = studio or Studio()
         self.s = self.studio.settings
         # Set by the dashboard worker: progress(message, done, total)
-        self.progress: Callable[[str, int, int], None] | None = None
+        self.progress = None
+
+    @property
+    def progress(self) -> Callable[[str, int, int], None] | None:
+        """Where this thread's work reports (two videos can be made at the same time)."""
+        cur = _PROGRESS.get()
+        return cur[1] if cur is not None and cur[0] is self else None
+
+    @progress.setter
+    def progress(self, fn: Callable[[str, int, int], None] | None) -> None:
+        _PROGRESS.set((self, fn))
 
     @property
     def s(self) -> Settings:
@@ -136,7 +161,100 @@ class Pipeline:
         return "long" if self._stored_options(job_id).get("shape") == "long" else "short"
 
     def settings_for(self, job_id: str) -> Settings:
-        return self._base_s.for_shape(self.shape(job_id))
+        s = self._base_s.for_shape(self.shape(job_id))
+        o = self._stored_options(job_id)
+        if o.get("follow") and o.get("shape") != "long":
+            # the closing line takes about 4 s of a Short: the script is that much shorter
+            s = s.model_copy(deep=True)
+            c = s.script
+            c.target_words_min -= 10
+            c.target_words_max -= 10
+            c.max_estimated_s -= 4
+            c.min_estimated_s = max(1, c.min_estimated_s - 4)
+        return s
+
+    def category(self, job_id: str) -> str:
+        """WHO | WHAT | WHERE | WHEN | WHY of a 5W video, or ""."""
+        from .calendar import w_of
+        try:
+            ref = self.studio.job_input(job_id).calendar_ref or {}
+        except Exception:  # noqa: BLE001 (job without input yet)
+            return ""
+        w = str((ref.get("extra") or {}).get("W") or "").upper() or \
+            str(w_of(ref) or "").upper()
+        return w if w in self._base_s.fivew.categories else ""
+
+    def style_options(self, job_id: str, opts: dict) -> dict:
+        """The current channel style, stored with the video so that finished videos keep the
+        style they were made with: the series' voice and colour, the closing line, sounds."""
+        w = self.category(job_id)
+        new = {**opts, "style": 2, "follow": self._base_s.fivew.follow_line, "sfx": True}
+        voice = self._base_s.fivew.voices.get(w)
+        if voice and opts.get("voice", self._base_s.tts.voice) == self._base_s.tts.voice:
+            new["voice"] = voice  # a voice chosen by the owner stays
+        if opts.get("visuals") == "animated":
+            new["photos"] = True
+        return new
+
+    def adopt_style(self, job_id: str, force: bool = False) -> bool:
+        """Give a video that was never confirmed (or ``force``) the current style."""
+        opts = self.job_options(job_id)
+        if opts.get("style") or not force and self.studio.latest_approval(job_id, "final"):
+            return False
+        f = self.paths(job_id).root / "options.json"
+        write_json(f, {**self.style_options(job_id, opts), **({"photos": opts["photos"]}
+                       if opts.get("photos") is False else {})})
+        self.refresh(job_id, "current channel style")
+        return True
+
+    # ------------------------------------------------- one click (one_click.py)
+    def auto(self, job_id: str) -> Gate:
+        """Every step up to the finished video; the owner only confirms that."""
+        from . import one_click
+        return one_click.run(self, job_id)
+
+    def run_on(self, job_id: str) -> Gate:
+        """Continue a job the way the studio is set: one click, or step by step."""
+        return self.auto(job_id) if self._base_s.studio.one_click else self.advance(job_id)
+
+    def confirm_view(self, job_id: str) -> dict:
+        from . import one_click
+        return one_click.view(self, job_id)
+
+    def confirm(self, job_id: str, reviewer: str, notes: str = "") -> str:
+        from . import one_click
+        return one_click.confirm(self, job_id, reviewer, notes)
+
+    def start_topic(self, topic_id: str) -> dict[str, str]:
+        """The pair of a topic with its shared research, ready to be made (one click)."""
+        from .storage import pair_gb, require_space
+        require_space(self.s, pair_gb(self.s), f"producing topic {topic_id}")
+        jobs = self.make_pair(topic_id)
+        if not self.research(jobs["short"]).sources:
+            self.prepare_research(jobs["short"], force=True)
+        dst = self.paths(jobs["long"]).research
+        if dst.is_file() and not self.research(jobs["long"]).sources:
+            dst.unlink()  # an empty result of an earlier try
+        self.share_research(jobs["short"], jobs["long"])
+        return jobs
+
+    def restyle(self, job_id: str) -> Gate:
+        """Make a video again after ``adopt_style`` (script kept; a new title and scenes)."""
+        from . import one_click, photos
+        one_click.make_titles(self, job_id, force=True)
+        if self.approval_valid(job_id, "script"):
+            if self.uses_photos(job_id):
+                photos.drop_automatic(self.paths(job_id))
+            self.assets(job_id)
+        return self.run_on(job_id)
+
+    def make_titles(self, job_id: str) -> dict:
+        from . import one_click
+        return one_click.make_titles(self, job_id, force=True)
+
+    def choose_title(self, job_id: str, title: str) -> dict:
+        from . import titles
+        return titles.choose(self.paths(job_id).root, title)
 
     def make_long(self, job_id: str) -> None:
         """Mark a new job as a horizontal long video (before its script is written)."""
@@ -186,14 +304,34 @@ class Pipeline:
     def look(self, job_id: str) -> dict:
         from . import compliance
         name = self.job_options(job_id).get("look", "punchy")
-        return {"name": name, **compliance.LOOKS.get(name, compliance.LOOKS["punchy"])}
+        look = {"name": name, **compliance.LOOKS.get(name, compliance.LOOKS["punchy"])}
+        o = self._stored_options(job_id)
+        if o.get("style"):  # older videos keep theirs (this is part of the render hash)
+            look["transitions"] = [*look["transitions"], "circle", "rise"]
+            w = self.category(job_id)
+            if w:
+                look["accent"] = compliance.W_COLORS[w]
+            look.update(category=w, follow=o.get("follow", ""), sfx=bool(o.get("sfx")))
+        return look
+
+    def uses_photos(self, job_id: str) -> bool:
+        """Real photos inside an animated video (on for new 5WKnow videos)."""
+        o = self._stored_options(job_id)
+        return bool(o.get("photos")) and o.get("visuals") == "animated"
 
     def set_job_options(self, job_id: str, subtitles: str | None = None,
                         voice: str | None = None, look: str | None = None,
-                        fmt: str | None = None) -> dict:
+                        fmt: str | None = None, photos: bool | None = None,
+                        sfx: bool | None = None) -> dict:
         from . import compliance
         from .providers.tts import VOICES
         opts = self.job_options(job_id)
+        if photos is not None:
+            if photos and opts.get("visuals") != "animated":
+                raise FacelessError("real photos are for animated videos")
+            opts["photos"] = photos
+        if sfx is not None:
+            opts["sfx"] = sfx
         if fmt is not None:
             from .formats import FORMATS
             if fmt not in FORMATS:
@@ -261,9 +399,16 @@ class Pipeline:
 
     def _tts_settings(self, job_id: str) -> dict:
         t = self.tts_config(job_id)
+        follow = self._stored_options(job_id).get("follow")
         return {"voice": t.voice, "speed": t.speed, "lang": t.lang_code,
                 "pause": t.pause_between_scenes_ms, "tail": t.tail_silence_ms,
-                "lufs": t.narration_lufs, "repo": t.kokoro_repo}
+                "lufs": t.narration_lufs, "repo": t.kokoro_repo,
+                **({"follow": follow} if follow else {})}
+
+    def _spoken_follow(self, job_id: str) -> str:
+        fw = self._base_s.fivew
+        line = self._stored_options(job_id).get("follow") or ""
+        return line.replace(fw.brand, fw.spoken_brand) if fw.spoken_brand else line
 
     def script_hash(self, job_id: str) -> str | None:
         return files_hash(self.paths(job_id).script)
@@ -289,7 +434,9 @@ class Pipeline:
         if sc is None:
             return None
         if self.job_options(job_id).get("visuals") == "animated":  # text drives the scenes
-            return hash_obj(["animated", [[x.id, x.narration, x.overlay] for x in sc.scenes]])
+            parts = ["animated", [[x.id, x.narration, x.overlay] for x in sc.scenes],
+                     self.verified_claim_ids(job_id)]
+            return hash_obj([*parts, "photos"] if self.uses_photos(job_id) else parts)
         return hash_obj([[x.id, x.visual, x.search_terms, x.overlay] for x in sc.scenes])
 
     def assets_output_hash(self, job_id: str) -> str | None:
@@ -485,18 +632,67 @@ class Pipeline:
             if self.topic_id(job_id) and extra.get("Subject"):  # 5WKnow: the subject's article
                 def wiki(topic, max_chars, _s=str(extra["Subject"]), _c=str(extra.get("W", ""))):
                     return research.subject_sources(_s, topic, _c, max_chars=max_chars)
-            r, log_lines = research.build_research(
-                job.topic, cell, sources, chars, cfg.auto_wikipedia, wiki=wiki)
-            if cfg.second_sources and r.sources:
+            from concurrent.futures import ThreadPoolExecutor
+
+            from . import websearch
+            subject = str(extra.get("Subject") or "")
+            with ThreadPoolExecutor(1) as pool:  # the search runs while Wikipedia answers
+                web = pool.submit(websearch.search, job.topic, self._base_s.cache_dir,
+                                  self._base_s.locks_dir) if cfg.web_results else None
+                r, log_lines = research.build_research(
+                    job.topic, cell, sources, chars, cfg.auto_wikipedia, wiki=wiki)
+                results, note = web.result() if web else ([], "")
+            if results:
+                self._progress("Reading the web results", 0, 0)
+                found, more = websearch.web_sources(job.topic, subject, results, r.sources,
+                                                    cfg.web_results, chars)
+                r.sources += found
+                log_lines += [note, *more]
+            elif note:
+                log_lines.append(note)
+            # Wikipedia's own references fill up to the wanted number of other sites
+            wanted = min(3, cfg.second_sources) if results else cfg.second_sources
+            missing = wanted - sum(
+                1 for s in r.sources if s.url and "wikipedia.org" not in str(s.url))
+            if missing > 0 and r.sources:
                 from .evidence import reference_sources
-                extra, more = reference_sources(r, job.topic, cfg.second_sources)
-                r.sources += extra
+                more_src, more = reference_sources(r, job.topic, missing, pause_s=0.2)
+                r.sources += more_src
                 log_lines += more
             research.save_research(p.research, r)
             return {"sources": [s.id for s in r.sources], "claims": len(r.claims),
                     "log": log_lines, "from_calendar": bool(cell)}
 
         return self._run_stage(job_id, "research", None, fn, lambda: files_hash(p.research))
+
+    def searched(self, job_id: str) -> bool:
+        """The sources were found with the web search (or are the owner's: left alone)."""
+        ids = [s.id for s in self.research(job_id).sources]
+        run = self.studio.last_run(job_id, "research", "ok")
+        if run and any("web search" in x for x in run["details"].get("log", [])):
+            return True  # searched, even if the search was resting
+        return not self._base_s.research.web_results or any(i.startswith("G") for i in ids) or \
+            any(not re.fullmatch(r"[WEF]\d+", i) for i in ids)
+
+    def refresh_research(self, job_id: str) -> None:
+        """Look for sources again; what was found before stays when nothing better is."""
+        if any(not re.fullmatch(r"[WEFG]\d+", s.id) for s in self.research(job_id).sources):
+            return  # the owner's own sources
+        f = self.paths(job_id).research
+        before = f.read_bytes() if f.is_file() else None
+        try:
+            self._progress("Searching the sources again", 0, 0)
+            self.prepare_research(job_id, force=True)
+        except FacelessError as e:
+            log.warning("sources of %s: %s", job_id, e)
+        if before is not None and (not f.is_file() or not self.research(job_id).sources):
+            f.write_bytes(before)
+
+    def rewrite(self, job_id: str) -> Gate:
+        """A new script by the AI, then the video from it (one click)."""
+        from . import one_click
+        one_click.write(self, job_id)
+        return self.auto(job_id)
 
     def evidence_input_hash(self, job_id: str) -> str | None:
         """What an evidence check covers: the script and the research it was checked on."""
@@ -517,6 +713,67 @@ class Pipeline:
         write_json(self.paths(job_id).root / "evidence.json", rep)
         self._sync_topic_evidence(job_id, f"evidence check of {job_id}")
         return rep
+
+    def strengthen_evidence(self, job_id: str, max_new: int = 4) -> dict:
+        """Figure claims with fewer than two independent sites: add the sources Wikipedia
+        cites where it states those figures (evidence.figure_sources), then check again.
+        For a 5WKnow pair the new sources go into both videos' research (shared)."""
+        from . import quantities as Q
+        from .evidence import figure_sources
+        rep = self.current_evidence(job_id) or self.evidence(job_id)
+        sc = self.require_script(job_id)
+        texts = {c.id: c.text for c in sc.claims}
+        weak = [(c["claim_id"], texts[c["claim_id"]]) for c in rep["claims"]
+                if c["status"] in ("single_source", "unsupported") and c["claim_id"] in texts
+                and any(q.kind not in ("year", "decade") for q in Q.parse(texts[c["claim_id"]]))]
+        if not weak:
+            return {"added": [], "status": rep["status"], "log": ["no figure claim to strengthen"]}
+        res = self.research(job_id)
+        from .evidence import site_of
+        have = {site_of(str(s.url)) for s in res.sources if s.url}
+        new, log = figure_sources(res, weak, have, max_new=max_new)
+        if not new:
+            return {"added": [], "status": rep["status"], "log": log}
+        targets = [job_id]
+        tid = self.topic_id(job_id)
+        if tid:
+            targets = [r["job_id"] for r in self.studio.db.all(
+                "SELECT job_id FROM topic_jobs WHERE topic_id = ?", (tid,))] or [job_id]
+        status = rep["status"]
+        for jid in targets:
+            r = self.research(jid)
+            known = {str(s.url) for s in r.sources}
+            used = {s.id for s in r.sources}
+            for s in new:
+                if str(s.url) in known:
+                    continue
+                n = 1
+                while f"F{n}" in used:
+                    n += 1
+                added = s.model_copy(update={"id": f"F{n}"})
+                used.add(added.id)
+                r.sources.append(added)
+            research.save_research(self.paths(jid).research, r)
+            self.refresh(jid, "research: figure sources added")
+            if self.script(jid):
+                st = self.evidence(jid)["status"]
+                if jid == job_id:
+                    status = st
+        return {"added": [str(s.url) for s in new], "status": status, "log": log}
+
+    def current_evidence(self, job_id: str) -> dict | None:
+        """The evidence report, only if it was made for the current script + research."""
+        f = self.paths(job_id).root / "evidence.json"
+        if not f.is_file():
+            return None
+        rep = read_json(f)
+        h = self.evidence_input_hash(job_id)
+        return rep if h is not None and rep.get("inputs_hash") == h else None
+
+    def verified_claim_ids(self, job_id: str) -> list[str]:
+        rep = self.current_evidence(job_id)
+        return sorted(c["claim_id"] for c in (rep or {}).get("claims", [])
+                      if c["status"] in ("verified", "primary"))
 
     def evidence_state(self, job_id: str) -> dict:
         """The job's evidence result *now*: missing | stale (script or research changed
@@ -601,8 +858,9 @@ class Pipeline:
                     if fmt == "long":
                         self.make_long(j.id)
                     f = self.paths(j.id).root / "options.json"
-                    write_json(f, {**self._stored_options(j.id), "visuals": "animated",
-                                   "format": "why"})
+                    opts = {**self._stored_options(j.id), "visuals": "animated",
+                            "format": "why", "photos": True}
+                    write_json(f, self.style_options(j.id, opts))
                     self.studio.db.execute(
                         "INSERT INTO topic_jobs(topic_id, format, job_id, created) "
                         "VALUES (?,?,?,?)", (topic_id, fmt, j.id, utcnow()))
@@ -655,16 +913,39 @@ class Pipeline:
             self.advance(jid, on_step=(lambda m, f=fmt: on_step(f"{f}: {m}")) if on_step
                          else None)
             evidence[fmt] = self.evidence(jid)["status"] if self.script(jid) else None
+        # figure claims short of a second site: follow Wikipedia's citations once
+        for fmt in ("short", "long"):
+            if evidence.get(fmt) == "insufficient":
+                try:
+                    self.strengthen_evidence(jobs[fmt])
+                except Exception as e:  # noqa: BLE001 (network: the gate stays closed)
+                    log.warning("figure sources for %s: %s", jobs[fmt], e)
+        evidence = {f: self.evidence_state(j)["status"] if self.script(j) else None
+                    for f, j in jobs.items()}
         return {"jobs": jobs, "evidence": evidence}
 
     def thumbnails(self, job_id: str, use_llm: bool = True) -> dict:
         """Generate, check and choose this video's thumbnails (thumbnails/ in the job)."""
         from . import thumbnails
         info = thumbnails.job_inputs(self, job_id)
+        f = self.paths(job_id).root / "hooks.json"  # written with the script (one click)
+        old = read_json(f) if f.is_file() else {}
+        hooks = [(t, hl) for t, hl in old["hooks"]] \
+            if use_llm and old.get("script") == self.script_hash(job_id) else None
         return thumbnails.generate(self.s, self.paths(job_id).root,
                                    self.require_script(job_id), self.scene_plan(job_id),
                                    info["category"], info["question"], info["subject"],
-                                   use_llm, context=info["context"])
+                                   use_llm, context=info["context"], hooks=hooks)
+
+    def write_hooks(self, job_id: str) -> None:
+        """The thumbnail hooks of the current script (used once by ``thumbnails``)."""
+        from . import thumbnails
+        sc, info = self.require_script(job_id), thumbnails.job_inputs(self, job_id)
+        hooks = thumbnails.llm_headlines(self.s, sc, info["question"],
+                                         sc.platform.youtube_title or sc.title)
+        if hooks:
+            write_json(self.paths(job_id).root / "hooks.json",
+                       {"script": self.script_hash(job_id), "hooks": hooks})
 
     def share_research(self, src_job: str, dst_job: str) -> bool:
         """Copy research.json (same evidence for both formats); False if already there."""
@@ -720,7 +1001,8 @@ class Pipeline:
                                    self.s.script.target_words_max, metrics,
                                    fmt=self.job_options(job_id)["format"],
                                    long_form=self.s.long if self.shape(job_id) == "long"
-                                   else None)
+                                   else None,
+                                   light=self.job_options(job_id).get("visuals") == "animated")
                 sc.provider_meta["unload_verified"] = getattr(prov, "last_unload_verified",
                                                               None)
             else:
@@ -823,7 +1105,8 @@ class Pipeline:
 
             def fn(metrics: StageMetrics) -> dict:
                 metrics.device = self.s.tts.device if tts.name == "kokoro" else "cpu"
-                vt, d = voice.synthesize_narration(self.s, p, sc, tts, self._progress)
+                vt, d = voice.synthesize_narration(self.s, p, sc, tts, self._progress,
+                                                   self._spoken_follow(job_id))
                 if d.get("speedup", 1.0) > 1.0:
                     gate = self.s.duration_gate().describe()
                     metrics.fallbacks.append(f"narration sped up x{d['speedup']:.3f} to stay "
@@ -872,7 +1155,7 @@ class Pipeline:
         from .scene_plan import validate_plan
         return validate_plan(read_json(f))
 
-    def _animated_assets(self, job_id: str) -> StageOutcome:
+    def _animated_assets(self, job_id: str, search: bool = True) -> StageOutcome:
         """5WKnow videos: plan one animated scene per narration scene (deterministic, all
         on-screen text verbatim from the approved script) and build the manifest."""
         from .scene_plan import plan_scenes
@@ -883,16 +1166,97 @@ class Pipeline:
         fmt = "long" if self.shape(job_id) == "long" else "short"
 
         def fn(metrics: StageMetrics) -> dict:
+            from . import visual_data
             metrics.device = "cpu"
-            plan = plan_scenes(sc, fmt, w, job.topic, ref.get("topic_id", ""), job.date or "",
-                               self.s.fivew.brand, self.s.fivew.slogan)
+            ev = self.current_evidence(job_id)
+            args = (sc, fmt, w, job.topic, ref.get("topic_id", ""), job.date or "",
+                    self.s.fivew.brand, self.s.fivew.slogan)
+            vd = visual_data.build(sc, ev, w)
+            shots: dict = {}
+            if self.uses_photos(job_id):
+                from . import photos
+                entries = photos.pick(self.s, self.studio.db, p, sc, self._plain_types(job_id),
+                                      self._article_photos(job_id) if search else [],
+                                      self._photo_names(job_id), progress=self._progress,
+                                      search=search, subject=self._subject(job_id))
+                props, shots = photos.images(self.s, self.studio.db, entries)
+                vd = visual_data.build(sc, ev, w, images=props)
+            write_json(p.root / "visual_data.json", vd)  # provenance of every data scene
+            plan = plan_scenes(*args, data=vd["scenes"], hook=self._hook(job_id))
+            if shots:
+                plan.disclosure.reason = "Narration is a synthetic (text-to-speech) voice; " \
+                    "visuals are original programmatic graphics and credited real photos"
             write_json(p.root / "scene_plan.json", plan.model_dump())
-            m = assets_mod.animated_manifest(self.s, p, sc, plan)
+            m = assets_mod.animated_manifest(self.s, p, sc, plan, shots)
             return {"scenes": [(a.scene_id, a.template) for a in m.scenes],
+                    "photos": sum(a.kind == "image" for a in m.scenes),
                     "plan": "scene_plan.json"}
 
         return self._run_stage(job_id, "assets", self.assets_input_hash(job_id), fn,
                                lambda: self.assets_output_hash(job_id))
+
+    def _hook(self, job_id: str) -> str:
+        """The opening text of a video in the current style: its title."""
+        from . import titles
+        t = titles.load(self.paths(job_id).root)
+        return str(t["selected"]) if t and self._stored_options(job_id).get("style") else ""
+
+    def _plain_types(self, job_id: str) -> dict[str, str]:
+        """Scene types of the plan without photos (which scenes a photo may replace)."""
+        from . import visual_data
+        from .scene_plan import plan_scenes
+        sc, job = self.require_script(job_id), self.studio.job_input(job_id)
+        w = str(((job.calendar_ref or {}).get("extra") or {}).get("W") or "WHY").upper()
+        data = visual_data.build(sc, self.current_evidence(job_id), w)["scenes"]
+        return {x.scene_id: x.type for x in plan_scenes(sc, "long", w, job.topic,
+                                                        data=data).scenes}
+
+    def _subject(self, job_id: str) -> str:
+        """The calendar subject of a 5WKnow video ("tropical rainforests"), else ""."""
+        ref = self.studio.job_input(job_id).calendar_ref or {}
+        return str((ref.get("extra") or {}).get("Subject") or "")
+
+    def _photo_names(self, job_id: str) -> list[str]:
+        from .photos import vocabulary
+        titles = [s.title.removesuffix(" (Wikipedia)") for s in self.research(job_id).sources
+                  if s.url and "wikipedia.org" in str(s.url)]
+        return vocabulary(self.require_script(job_id), titles)
+
+    def _article_photos(self, job_id: str) -> list:
+        """Free photos of the job's Wikipedia sources (framed prints may be small)."""
+        from .photos import MIN_SIDE
+        from .providers import commons
+        out = []
+        for src in self.research(job_id).sources:
+            if src.url and "wikipedia.org/wiki/" in str(src.url):
+                try:
+                    out += commons.article_photos(str(src.url), self.s.visuals.commons_licenses,
+                                                  MIN_SIDE, 0)
+                except (FacelessError, OSError) as e:
+                    log.info("photos of %s: %s", src.url, e)
+        return out
+
+    def photo_change(self, job_id: str, scene_id: str, action: str, **kw: Any) -> AssetManifest:
+        """One owner action on a photo scene, then the scenes are planned again."""
+        from . import photos
+        if not self.uses_photos(job_id):
+            raise GateError("real photos are off for this video")
+        need = action in ("photo", "search")
+        photos.change(self.s, self.studio.db, self.paths(job_id), self.require_script(job_id),
+                      scene_id, self._plain_types(job_id),
+                      self._article_photos(job_id) if need else [],
+                      self._photo_names(job_id), action, subject=self._subject(job_id), **kw)
+        self._animated_assets(job_id, search=False)  # only this scene changes
+        m = self.manifest(job_id)
+        assert m
+        return m
+
+    def repick_pictures(self, job_id: str) -> StageOutcome:
+        """Pick automatic pictures again; the owner's own choices are kept."""
+        if self.uses_photos(job_id):
+            from . import photos
+            photos.drop_automatic(self.paths(job_id))
+        return self.assets(job_id, rebuild=False)
 
     def _record_manual_assets(self, job_id: str, action: str) -> None:
         now = utcnow()
@@ -918,6 +1282,8 @@ class Pipeline:
         upload for one scene."""
         if self.manifest(job_id) is None:
             raise GateError("no pictures yet", hint="run the Pictures step first")
+        if self.uses_photos(job_id):
+            return self.photo_change(job_id, scene_id, action, query=query, upload=upload)
         sc = self.require_script(job_id)
         m = assets_mod.scene_action(self.s, self.studio.db, self.paths(job_id), sc, scene_id,
                                     action, self.studio.job_input(job_id).topic, upload,
@@ -996,7 +1362,10 @@ class Pipeline:
                                                        sc.title)
                 write_json(p.captions_dir / "transcript.json",
                            [w.model_dump() for w in heard])
-                words, ratio, div = subtitles.align(sc.narration, heard)
+                # the closing line is shown on the end card, not as captions
+                said = [w for w in heard if vt.outro_start is None or
+                        w.start < vt.outro_start - 0.1]
+                words, ratio, div = subtitles.align(sc.narration, said)
                 track_kw = {"source": "whisper", "model": used, "divergence_ratio": ratio,
                             "divergences": div[:50]}
                 details.update({"model": used, "divergence_ratio": ratio,
@@ -1234,8 +1603,13 @@ class Pipeline:
             "approved": self.approval_valid(job_id, "final"),
         }
 
-    def approve_final(self, job_id: str, reviewer: str | None = None, notes: str = "") -> str:
+    def approve_final(self, job_id: str, reviewer: str | None = None, notes: str = "",
+                      accept: tuple[str, ...] = ()) -> str:
+        """``accept``: open checks the owner accepts with this approval (recorded)."""
         items = self.final_checklist(job_id)
+        for i in items:
+            if i["check"] in accept and not i["ok"]:
+                i.update(required=False, accepted=True)
         failed = [f"{i['check']} ({i['detail']})" if i["detail"] else i["check"]
                   for i in items if i["required"] and not i["ok"]]
         if failed:
@@ -1335,7 +1709,10 @@ class Pipeline:
                 rpath = self.paths(job_id).research
                 if not rpath.is_file() or not self.research(job_id).sources:
                     say("research")
-                    self.prepare_research(job_id, force=True)
+                    got = self.prepare_research(job_id, force=True)
+                    if got and any(research.BUSY in x for x in got.details.get("log", [])) and \
+                            not self.research(job_id).sources:
+                        raise GateError(f"no script yet: {research.BUSY}")
                 if not self.research(job_id).sources:
                     return Gate(job_id, JobState.DRAFT, "no research found for this topic: "
                                 "add source URLs in the calendar's research column",

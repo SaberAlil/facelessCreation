@@ -49,7 +49,8 @@ export class App {
   links = [
     { path: '/', label: 'Home' }, { path: '/studio', label: 'Studio' },
     { path: '/calendar', label: 'Calendar' }, { path: '/topics', label: 'Topics' },
-    { path: '/videos', label: 'Videos' }, { path: '/factory', label: 'Factory' },
+    { path: '/videos', label: 'Videos' }, { path: '/quality', label: 'Quality' },
+    { path: '/factory', label: 'Factory' },
     { path: '/publishing', label: 'Publishing' }, { path: '/insights', label: 'Insights' },
     { path: '/system', label: 'System' }, { path: '/settings', label: 'Settings' },
   ];

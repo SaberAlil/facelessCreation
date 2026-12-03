@@ -184,6 +184,15 @@ def prepare_picture(src: Path, out: Path, W: int, H: int, timeout: float = 120,
     return nw, nh
 
 
+def tabs(configured: int) -> int:
+    """Browser tabs that draw side by side: up to 8, as memory and processors allow."""
+    import os
+
+    from .resources import meminfo_mib
+    free = meminfo_mib().get("MemAvailable", 0)
+    return max(min(configured, 4), min(8, (os.cpu_count() or 4) // 2, (free - 3500) // 450))
+
+
 def render_video(s: Settings, plan: dict, public: Path, out: Path, preview: bool,
                  log_file: Path, progress=None) -> float:
     """Run Remotion; returns seconds taken. Raises ToolFailed / ProviderUnavailable."""
@@ -196,8 +205,11 @@ def render_video(s: Settings, plan: dict, public: Path, out: Path, preview: bool
     argv = ["node", str(project_dir(s) / "render.mjs"), "--plan", str(plan_file),
             "--public", str(public), "--out", str(out),
             "--scale", str(r.preview_width / r.width) if preview else "1",
-            "--crf", str(r.remotion_crf), "--preset", r.x264_preset,
-            "--concurrency", str(r.remotion_concurrency)]
+            # the encoder preset and the number of tabs only change the speed (measured on this
+            # machine: 66 s → 53 s at the same size and quality factor), so they are not part
+            # of the settings that decide whether a video is current
+            "--crf", str(r.remotion_crf), "--preset", "veryfast",
+            "--concurrency", str(tabs(r.remotion_concurrency))]
     t0 = time.monotonic()
     log_file.parent.mkdir(parents=True, exist_ok=True)
     tail: list[str] = []

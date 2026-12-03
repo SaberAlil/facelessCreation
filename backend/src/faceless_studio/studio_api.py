@@ -248,9 +248,30 @@ def attach(app: FastAPI, pl: Any, background: bool) -> None:
         pl.studio.get_job(job_id)
         return q.enqueue("evidence", {"job_id": job_id}, priority=4)
 
+    @app.post("/api/jobs/{job_id}/evidence/strengthen")
+    def evidence_strengthen(job_id: str) -> dict:
+        pl.studio.get_job(job_id)
+        return pl.strengthen_evidence(job_id)
+
     @app.post("/api/jobs/{job_id}/evidence/accept")
     def evidence_accept(job_id: str, body: AcceptBody) -> dict:
         return pl.accept_evidence(job_id, body.reason, body.reviewer or None)
+
+    @app.get("/api/quality")
+    def quality_list(limit: int = 100) -> list[dict]:
+        """Every video (newest first) with its fact-check and QA status."""
+        out = []
+        for j in sorted(pl.studio.list_jobs(), key=lambda r: r["created"],
+                        reverse=True)[:max(1, min(limit, 500))]:
+            rep = qa.load(pl, j["id"]) or {}
+            try:
+                ev = pl.evidence_state(j["id"])["status"] if pl.topic_id(j["id"]) else "n/a"
+            except Exception:  # noqa: BLE001 (broken job folder: show it, do not fail)
+                ev = "unknown"
+            out.append({"id": j["id"], "topic": j["topic"], "state": j["state"],
+                        "shape": pl.shape(j["id"]), "evidence": ev,
+                        "qa": rep.get("overall", "not_run")})
+        return out
 
     @app.get("/api/jobs/{job_id}/qa")
     def qa_get(job_id: str) -> dict:

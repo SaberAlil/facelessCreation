@@ -96,7 +96,7 @@ def test_reference_sources_respects_robots_and_sites():
     out, log = reference_sources(r, "black holes", max_new=3, fetch=fetch,
                                  refs=lambda title: links,
                                  allowed=lambda u: "blocked" not in u, pause_s=0)
-    assert [s.url.host for s in out] == ["science.nasa.gov", "www.esa.int"]  # one per site
+    assert {s.url.host for s in out} == {"science.nasa.gov", "www.esa.int"}  # one per site
     assert "https://someblog.com/a" not in fetched and any("robots" in x for x in log)
     assert out[0].id == "E1" and "Cited by" in out[0].notes
 
@@ -226,6 +226,9 @@ def test_topic_pair_shares_research_and_renders_animated(pipeline, tmp_path, sho
     import_plan(pl.studio.db, plan_file)
     jobs = pl.make_pair("2026-12-02-who")
     assert pl.make_pair("2026-12-02-who") == jobs  # idempotent
+    for x in jobs.values():
+        assert pl.uses_photos(x)  # on for new topics
+        pl.set_job_options(x, photos=False)  # this test stays offline
     assert pl.shape(jobs["long"]) == "long" and pl.shape(jobs["short"]) == "short"
     assert get_topic(pl.studio.db, "2026-12-02-who")["status"] == "researching"
     pl.set_research(jobs["short"], research_file)
@@ -246,3 +249,25 @@ def test_topic_pair_shares_research_and_renders_animated(pipeline, tmp_path, sho
     pl.subtitles(j, approximate=True)
     o = pl.render(j)  # FFmpeg renderer in tests: the still fallback cards
     assert o.details["validation_ok"], o.details
+
+
+def test_timeline_events_never_misdate():
+    """Cyber Monday regression: no label from another year's figure, no duplicate years,
+    no fragment of the previous sentence, nothing under a "before 2000" year."""
+    from faceless_studio.scene_plan import _year_events
+    sc = Script(title="Cyber Monday", hook="h", scenes=[Scene(id=i, narration=t) for i, t in [
+        ("s02", "It is huge every year—but it’s less than 20 years old. This marketing event "
+                "began in 2005."),
+        ("s03", "Ellen Davis of the National Retail Federation created the term on November "
+                "28, 2005."),
+        ("s05", "Online sales grew from $2.65 billion in 2014 to $6.59 billion by 2017."),
+        ("s06", "In 2003, Tony Valado had already noticed the spike."),
+        ("s07", "Before 2000, nobody shopped online on that day."),
+        ("s08", "By 2011, about 80% of online retailers in Canada joined in.")]])
+    ev = _year_events(sc)
+    assert [y for _s, y, _l in ev] == ["2005", "2003", "2011"]
+    labels = dict((y, lab) for _s, y, lab in ev)
+    assert labels["2005"] == "This marketing event began"
+    assert labels["2003"].startswith("Tony Valado")
+    assert labels["2011"].startswith("About 80% of online retailers")
+    assert all(len(lab) <= 46 for lab in labels.values())

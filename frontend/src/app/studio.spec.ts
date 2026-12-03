@@ -132,3 +132,26 @@ describe('studio helpers', () => {
     expect(chipClass('verified')).toBe('ok');
   });
 });
+
+describe('QualityPage accept', () => {
+  it('enables "Accept" once the owner has typed what they checked', async () => {
+    const http = setup();
+    const f = TestBed.createComponent(QualityPage);
+    f.componentRef.setInput('id', 'job-1');
+    f.detectChanges();
+    http.expectOne('/api/jobs/job-1/evidence').flush({
+      state: { status: 'insufficient', current: true, problems: ['1 of 1 claims lack 2 sources'] },
+      report: { status: 'insufficient', method: 'm', claims: [], problems: [], uncovered_numbers: [], uncovered_names: [] } });
+    await Promise.resolve(); await Promise.resolve();
+    http.expectOne('/api/jobs/job-1/qa').flush({ overall: 'not_run', checks: [] });
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    const btn = () => [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Accept'))!;
+    expect(btn().disabled).toBe(true);
+    const box = el.querySelector('textarea') as HTMLTextAreaElement;
+    box.value = 'Checked 2005 and the NRF figures on nrf.com';
+    box.dispatchEvent(new Event('input'));
+    await f.whenStable();
+    expect(btn().disabled).toBe(false);
+  });
+});

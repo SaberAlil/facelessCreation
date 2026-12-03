@@ -49,6 +49,9 @@ for names, dim, f in [
     (("k", "kelvin"), "temp_k", 1.0),
     (("km²", "km2", "sq km", "square kilometres", "square kilometers"), "area", 1e6),
     (("m²", "m2", "square metres", "square meters"), "area", 1.0),
+    (("square feet", "square foot", "sq ft"), "area", 0.09290304),
+    (("square miles", "square mile", "sq mi"), "area", 2589988.110336),
+    (("acre", "acres"), "area", 4046.8564224),
     (("ha", "hectare", "hectares"), "area", 1e4),
     (("l", "litre", "litres", "liter", "liters"), "volume", 1.0),
     (("w", "watt", "watts"), "power", 1.0),
@@ -87,6 +90,11 @@ class Quantity:
     approx: bool = False
     bound: str = ""         # "" | "lower" (more than) | "upper" (less than)
     precision: float = 0.0  # half of the last significant step, in base units
+    unit_word: str = ""     # the unit as written ("km", "miles")
+    display: float = 0.0    # value with sign and scale, in the written unit
+    start: int = 0          # position in the parsed text
+    end: int = 0            # end of the number (with %, scale), before any unit word
+    decimals: int = 0       # decimals as written ("78.08" → 2)
 
     def describe(self) -> str:
         return self.raw
@@ -106,6 +114,9 @@ def _precision(num: str, scale: float, factor: float) -> float:
 def parse(text: str) -> list[Quantity]:
     """Every quantity in ``text`` with sign, scale, percent, currency, unit and hedging."""
     out: list[Quantity] = []
+    # thin / no-break spaces as thousands separators ("384 399 km" on Wikipedia) → ","
+    # (same length, so positions in the text stay valid)
+    text = re.sub(r"(?<=\d)[\u2009\u202f\u00a0](?=\d{3}(?!\d))", ",", text)
     for m in _NUM_RE.finditer(text):
         num = m.group("num")
         before = text[max(0, m.start() - 24):m.start()].lower()
@@ -116,15 +127,18 @@ def parse(text: str) -> list[Quantity]:
         scale = SCALES.get(scale_w, 1.0)
         pre = (m.group("pre") or "").strip().lower()
         currency = CURRENCY_SYMBOLS.get(pre, CURRENCY_WORDS.get(pre, ""))
-        kind, unit, factor = "number", "", 1.0
+        kind, unit, factor, unit_word = "number", "", 1.0, ""
         rest = after
         if not currency:
             cm = _CUR_AFTER.match(after)
             if cm:
                 currency = CURRENCY_WORDS[cm.group(1).lower()]
                 rest = after[cm.end():]
+        ppm = re.match(r"\s?(ppm|parts per million)\b", after, re.I)
         if m.group("pct"):
             kind = "percent"
+        elif ppm and not scale_w:  # 9,340 ppm = 0.934 % (exact conversion)
+            kind, factor = "percent", 1e-4
         elif currency:
             kind = "currency"
         elif m.group("s") and len(num) == 4 and not scale_w:
@@ -132,7 +146,8 @@ def parse(text: str) -> list[Quantity]:
         else:
             um = _UNIT_RE.match(rest)
             if um:
-                unit, factor = UNITS[um.group(1).lower()]
+                unit_word = um.group(1)
+                unit, factor = UNITS[unit_word.lower()]
             elif re.fullmatch(r"1\d{3}|20\d{2}", num) and sign > 0 and not scale_w:
                 kind = "year"
         approx = any(re.search(rf"(^|\W){re.escape(w)}\s*$", before) for w in APPROX)
@@ -142,7 +157,10 @@ def parse(text: str) -> list[Quantity]:
         base = value * sign if unit.startswith("temp") else value * sign * scale * factor
         out.append(Quantity(base, m.group(0).strip(), kind, unit, currency, approx, bound,
                             _precision(num, scale, factor if not unit.startswith("temp")
-                                       else 1.0)))
+                                       else 1.0), unit_word,
+                            value * sign * scale * (factor if kind == "percent" else 1.0),
+                            m.start("num"), m.end(),
+                            len(num.split(".")[1]) if "." in num else 0))
     return out
 
 
@@ -176,7 +194,22 @@ def matches(claim: Quantity, source: Quantity) -> tuple[bool, str]:
         if source.approx and not claim.approx:
             return False, f"{claim.raw}: source value is approximate ({source.raw}); say 'about'"
         return True, ""
+    if _rounded(claim, source):
+        return True, ""
     return False, f"{claim.raw} ≠ {source.raw}"
+
+
+def _rounded(claim: Quantity, source: Quantity) -> bool:
+    """The claim states the source's figure rounded to the claim's own written decimals
+    ("78.08%" for 78.084 %, "0.93%" for 9,340 ppm). Only for figures written with
+    decimals and at most 0.5 % apart: "1.5 million" is not accepted for 1,520,000, and
+    trailing zeros count as written ("300" never matches 317)."""
+    if claim.decimals == 0 or claim.approx or source.approx or not source.value:
+        return False
+    # one step of the claim's last written digit, in base units
+    step = claim.precision * 2 if claim.precision else 0.0
+    rel = abs(claim.value - source.value) / abs(source.value)
+    return abs(claim.value - source.value) <= step / 2 + 1e-12 and rel <= 0.005
 
 
 def supported(claim_qs: list[Quantity], source_qs: list[Quantity]) -> tuple[bool, list[str]]:
@@ -200,12 +233,19 @@ def _same_kind(cq: Quantity, sqs: list[Quantity]) -> bool:
 
 
 def conflicting(claim_qs: list[Quantity], source_qs: list[Quantity]) -> list[str]:
-    """Claim quantities the source states differently (same kind and unit, other value)."""
+    """Claim quantities the source states differently. Only a one-to-one case counts: the
+    claim and the passage each state exactly one figure of that kind and unit, and they
+    differ ("1889" vs "1898", "$5 million" vs "$7 million"). In lists ("78% nitrogen, 21%
+    oxygen, 0.9% argon") a value missing from the source is unsupported, not contradicted:
+    it may belong to another item."""
     out = []
     for cq in claim_qs:
-        same = [sq for sq in source_qs if sq.kind == cq.kind and sq.unit == cq.unit and
-                sq.currency == cq.currency and cq.kind not in ("year", "number")]
-        if same and not any(matches(cq, sq)[0] for sq in same):
+        if cq.kind in ("year", "number"):
+            continue
+        group = (cq.kind, cq.unit, cq.currency)
+        mine = [q for q in claim_qs if (q.kind, q.unit, q.currency) == group]
+        same = [sq for sq in source_qs if (sq.kind, sq.unit, sq.currency) == group]
+        if len(mine) == 1 and len(same) == 1 and not matches(cq, same[0])[0]:
             out.append(f"source says {same[0].raw}, claim says {cq.raw}")
     return out
 

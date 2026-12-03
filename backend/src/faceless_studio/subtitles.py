@@ -137,6 +137,20 @@ def _interpolate(times: list[tuple[float, float] | None], sw: list[str]) -> None
             j += 1
         left = times[i - 1][1] if i > 0 and times[i - 1] else 0.0
         right = times[j][0] if j < n and times[j] else left + 0.3 * (j - i)
+        if j < n and right - left < 0.05 * (j - i):
+            # no gap for the unheard words: Whisper gave their time to the next word
+            # ("[break it down.] This", with a 1 s "This"), so they share it by length
+            lo, hi, start, end = i, j + 1, left, times[j][1]  # type: ignore[index]
+            if i > 0 and end - start < 0.05 * (hi - lo):
+                lo, start = i - 1, times[i - 1][0]  # type: ignore[index]
+            tot = sum(max(1, len(w)) for w in sw[lo:hi])
+            t = start
+            for k in range(lo, hi):
+                d = (end - start) * max(1, len(sw[k])) / tot
+                times[k] = (t, t + d)
+                t += d
+            i = j
+            continue
         right = max(right, left + 0.05 * (j - i))
         step = (right - left) / (j - i)
         for k in range(i, j):

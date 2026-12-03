@@ -56,7 +56,7 @@ class LLMConfig(_Section):
     provider: Literal["ollama", "manual"] = "ollama"
     host: str = "http://ollama:11434"
     model: str = "qwen3:4b"
-    num_ctx: int = 4096
+    num_ctx: int = 6144
     reduced_num_ctx: int = 2048
     temperature: float = 0.6
     timeout_s: float = 600.0
@@ -180,6 +180,8 @@ class ResearchConfig(_Section):
     # references the Wikipedia articles cite (robots.txt respected; 0 = off), and require
     # this many independent sites per claim.
     second_sources: int = 5
+    # One web search per topic (websearch.py): how many of the first results are read; 0 = off
+    web_results: int = Field(3, ge=0, le=5)
     min_independent_sites: int = 2
     full_text_evidence: bool = True  # check claims against each source's full text
 
@@ -298,6 +300,14 @@ class FiveWConfig(_Section):
     never uses paid services, and real publishing stays off until the owner enables it."""
     brand: str = "5WKnow"
     slogan: str = "Five Questions. Five Answers. Every Day."
+    # Spoken and shown at the end of every new video ("" = no closing line). Each video keeps
+    # the line it was made with. ``spoken_brand`` is how the narrator says the brand.
+    follow_line: str = Field("Follow 5WKnow for five new answers every day.", max_length=90)
+    spoken_brand: str = "Five W Know"
+    # Narrator of each series (a voice chosen for one video wins)
+    voices: dict[str, str] = Field(default_factory=lambda: {
+        "WHO": "bm_george", "WHAT": "af_heart", "WHERE": "bf_emma", "WHEN": "am_michael",
+        "WHY": "am_fenrir"})
     # Official accounts: each platform's text links to the other ("" = no link)
     tiktok_url: str = "https://www.tiktok.com/@5wknow"
     youtube_url: str = "https://www.youtube.com/channel/UCTGh2B4agMbzSHFVEhKjk2w"
@@ -361,6 +371,8 @@ class StudioConfig(_Section):
     """5WKnow Studio operation (master prompt V2 §20-24). Safe defaults: approval mode,
     live publishing off, never backfill missed days automatically."""
     mode: Literal["manual", "approval", "autopilot"] = "approval"
+    # One click: every step runs by itself and the owner only confirms the finished video
+    one_click: bool = True
     # storage guard: never start work that would leave less than this free
     min_free_gb: float = Field(2.0, ge=0.5)
     short_job_gb: float = Field(0.4, gt=0)  # peak space of one Short (render work incl.)

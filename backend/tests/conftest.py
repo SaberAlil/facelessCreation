@@ -27,11 +27,13 @@ def settings(tmp_path: Path):
         "FACELESS__SUBTITLES__BURN_LANGUAGE": "en",
         "FACELESS__RESEARCH__AUTO_WIKIPEDIA": "false",
         "FACELESS__RESEARCH__SECOND_SOURCES": "0",  # no network in tests
+        "FACELESS__RESEARCH__WEB_RESULTS": "0",
         "FACELESS__RESEARCH__FULL_TEXT_EVIDENCE": "false",
         # offline pictures: your library, then generated test graphics (never in production)
         "FACELESS__VISUALS__ORDER": "[library, graphics]",
         # fast FFmpeg renderer; test_remotion.py renders with Remotion
         "FACELESS__RENDER__ENGINE": "ffmpeg",
+        "FACELESS__STUDIO__ONE_CLICK": "false",  # step by step; test_one_click.py turns it on
         "FACELESS__STOCK__PEXELS_ENABLED": "false",  # never call the real Pexels API
     }
     return load_settings(root=REPO, environ=env)

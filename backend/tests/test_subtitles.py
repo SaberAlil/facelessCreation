@@ -36,6 +36,22 @@ def test_align_reports_real_divergence_and_interpolates():
     assert all(w.end >= w.start for w in words)
 
 
+def test_unheard_words_without_a_gap_do_not_overlap():
+    """Real case: "break it down." was not transcribed and "This" got its whole second."""
+    heard = [Word(text="Let's", start=29.46, end=29.98), Word(text="This", start=29.98, end=30.98),
+             Word(text="practice,", start=30.98, end=31.44)]
+    words, _ratio, div = align("Let's break it down. This practice,", heard)
+    assert div == ["not heard: 'break it down.'"]  # still reported
+    assert all(b.start >= a.end - 0.001 for a, b in zip(words, words[1:], strict=False))
+    assert (words[0].start, words[0].end) == (29.46, 29.98)  # heard words keep their timing
+    assert (words[1].start, words[4].end, words[5].start) == (29.98, 30.98, 30.98)
+    # almost no time at all: the previous word is shared too, still in order
+    words, _r, _d = align("one two three four", [Word(text="one", start=1.0, end=2.0),
+                                                   Word(text="four", start=2.0, end=2.05)])
+    assert all(w.end > w.start for w in words)
+    assert all(b.start >= a.end - 0.001 for a, b in zip(words, words[1:], strict=False))
+
+
 def test_chunking_limits():
     cfg = SubtitleConfig()
     text = ("This is a fairly long sentence that should be split into readable chunks, "

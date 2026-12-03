@@ -194,7 +194,7 @@ def prepare_still_cmd(src: Path, W: int, H: int, fit_mode: str, out: Path) -> li
 
 
 def audio_mix_cmd(narration: Path, music: Path | None, duration: float, s: Settings,
-                  out: Path) -> list[str]:
+                  out: Path, sfx: Path | None = None) -> list[str]:
     r = s.render
     args = ["ffmpeg", "-hide_banner", "-y", "-nostdin", "-i", str(narration)]
     fade_st = max(0.0, duration - 0.5)
@@ -212,6 +212,12 @@ def audio_mix_cmd(narration: Path, music: Path | None, duration: float, s: Setti
             "[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=30:release=350[duck];"
             "[n][duck]amix=inputs=2:duration=first:normalize=0[a]"
         )
+    if sfx is not None:  # sound effects (sfx.py) on top of the voice and music
+        k = args.count("-i")
+        args += ["-i", str(sfx)]
+        graph = graph.removesuffix("[a]") + (
+            f"[mix];[{k}:a]aresample={r.audio_rate},aformat=channel_layouts=stereo,apad,"
+            f"atrim=0:{duration:.3f}[fx];[mix][fx]amix=inputs=2:duration=first:normalize=0[a]")
     args += ["-filter_complex", graph, "-map", "[a]", "-c:a", "pcm_s16le", "-ar",
              str(r.audio_rate), "-ac", "2", str(out)]
     return args
@@ -378,6 +384,12 @@ def _render_remotion(s: Settings, paths: JobPaths, script: Script, timing: Voice
             progress("Preparing pictures", i, len(frames))
         src = asset_file(paths, asset)
         if asset.graphic:  # animated scene: drawn by Remotion from its props
+            if asset.kind == "image":  # photo scene: its picture goes next to the props
+                name = Path(asset.graphic["props"]["src"]).name
+                remotion.prepare_picture(src, prep_dir / name, r.width, r.height,
+                                         log_file=paths.render_log)
+                keep.add(name)
+                shutil.copyfile(prep_dir / name, public / "media" / name)
             scenes.append((asset, "", r.width, r.height, i))
             video_frames.append(0)
             shot_plans.append([(n, None)])
@@ -411,13 +423,27 @@ def _render_remotion(s: Settings, paths: JobPaths, script: Script, timing: Voice
         plan["category"] = sp.category
         plan["outro"] = {**sp.outro.model_dump(),
                          "logo": f"media/watermark{logo.suffix.lower()}" if logo else None}
+    follow = (look or {}).get("follow")
+    if follow and timing.outro_start is not None:  # spoken closing line: the card covers it
+        plan.setdefault("outro", {"brand": s.fivew.brand, "slogan": s.fivew.slogan,
+                                  "logo": f"media/watermark{logo.suffix.lower()}" if logo
+                                  else None})
+        plan["outro"].update(follow=follow, start=round(timing.outro_start * r.fps))
+        plan["category"] = plan.get("category") or (look or {}).get("category") or "WHY"
     video = work / "video.mp4"
     took = remotion.render_video(s, plan, public, video, preview, paths.render_log, progress)
     if progress:
         progress("Mixing audio", 1, 1)
     mix, mix_norm = work / "mix.wav", work / "mix.norm.wav"
     music = asset_file(paths, manifest.music) if manifest.music else None
-    run(audio_mix_cmd(paths.narration, music, duration, s, mix), timeout=600,
+    effects = None
+    if (look or {}).get("sfx"):
+        from . import sfx
+        events = sfx.plan([(a.graphic or {}).get("type", "") for a in manifest.scenes],
+                          [sc["from"] / r.fps for sc in plan["scenes"]], duration,
+                          "long" if r.width > r.height else "short", timing.outro_start)
+        effects = sfx.write_track(events, duration, work / "sfx.wav")
+    run(audio_mix_cmd(paths.narration, music, duration, s, mix, effects), timeout=600,
         log_file=paths.render_log)
     loud = media.normalize_audio(mix, mix_norm, r.loudness_lufs, r.true_peak_db,
                                  r.audio_rate, channels=2, log_file=paths.render_log)

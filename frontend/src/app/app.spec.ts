@@ -68,7 +68,7 @@ describe('VideosPage', () => {
     await f.whenStable();
     const text = (f.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Why prices end in 99');
-    expect(text).toContain('Watch & approve');
+    expect(text).toContain('Watch & confirm');
   });
 });
 
@@ -96,6 +96,29 @@ describe('ScriptStep', () => {
     btn.click();
     const req = http.expectOne('/api/jobs/j1/approve-script');
     expect(req.request.body).toEqual({ acknowledge_flags: true });
+    req.flush({ approved: true, hash: 'h', task: null });
+  });
+
+  it('confirms the finished video with one click, naming the unconfirmed facts', async () => {
+    const http = setup();
+    const { ConfirmStep } = await import('./pages/steps/confirm-step');
+    const f = TestBed.createComponent(ConfirmStep);
+    f.componentRef.setInput('job', { job: { id: 'j1' }, files: { 'final.mp4': true }, options: { shape: 'short' } });
+    f.detectChanges();
+    http.expectOne('/api/jobs/j1/confirm').flush({
+      ready: true, state: 'RENDERED', approved: false, blocking: [], warnings: [], photos: [], doubtful: 1,
+      claims: [{ id: 'C1', text: 'A fact.', status: 'single_source', sources: [] }],
+      titles: { selected: 'Stores Lose Money on Purpose', candidates: [] }, thumbnails: [], thumbnail: { h: '', v: '' },
+    });
+    await f.whenStable();
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.textContent).toContain('1 of 1 facts');
+    expect(el.textContent).toContain('Stores Lose Money on Purpose');
+    const b = Array.from(el.querySelectorAll('button')).find((x) => x.textContent?.includes('Confirm the video'))!;
+    expect(b.disabled).toBe(false);
+    b.click();
+    const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/jobs/j1/confirm');
     req.flush({ approved: true, hash: 'h', task: null });
   });
 });

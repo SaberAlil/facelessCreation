@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -254,13 +255,15 @@ def build(pl: Any, job_id: str, deep: bool = True) -> dict[str, Any]:
         m.add(g, "final render validated", "hard", None, "not rendered yet")
     if deep and p.final.is_file():
         try:
-            blacks = black_segments(p.final)
+            with ThreadPoolExecutor(3) as pool:  # three passes over the file, side by side
+                f_black = pool.submit(black_segments, p.final)
+                f_frozen = pool.submit(frozen_segments, p.final)
+                f_silent = pool.submit(silent_segments, p.final)
+                blacks, frozen, silent = f_black.result(), f_frozen.result(), f_silent.result()
             m.add("visual", "no black frames", "hard", not blacks,
                   f"{len(blacks)} black segment(s) ≥ {BLACK_MIN_S}s" if blacks else "none")
-            frozen = frozen_segments(p.final)
             m.add("visual", "no frozen picture", "warn", not frozen,
                   f"{len(frozen)} still segment(s) ≥ {FREEZE_MIN_S}s" if frozen else "none")
-            silent = silent_segments(p.final)
             m.add("audio", "no long silences", "warn", not silent,
                   f"{len(silent)} silence(s) ≥ {SILENCE_MIN_S}s" if silent else "none")
         except Exception as e:  # noqa: BLE001

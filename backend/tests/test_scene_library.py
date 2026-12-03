@@ -3,10 +3,24 @@ render of every type in 9:16 and 16:9 (skipped without the Remotion project)."""
 
 from __future__ import annotations
 
+import json
+import re
+from pathlib import Path
+
 import pytest
 
 from faceless_studio import remotion
-from faceless_studio.scene_plan import REGISTRY, _special, country_name, plan_scenes
+from faceless_studio.emoji_icons import EMOJI
+from faceless_studio.scene_plan import (
+    _ICONS,
+    _SETTINGS,
+    ICONS,
+    REGISTRY,
+    _special,
+    country_name,
+    icons_in,
+    plan_scenes,
+)
 from faceless_studio.schemas import Scene, Script
 
 SAMPLES: dict[str, dict] = {
@@ -55,6 +69,9 @@ SAMPLES: dict[str, dict] = {
                                 {"label": "Outer core", "thickness": 2200},
                                 {"label": "Inner core", "thickness": 1220}]},
     "ObjectAnimation": {"icon": "telescope", "caption": "Telescopes changed what we could see."},
+    "ObjectRow": {"items": [{"icon": "butterfly", "label": "insects"},
+                            {"icon": "bird", "label": "birds"}], "caption": "Insects and birds."},
+    "SceneryAnimation": {"setting": "forest", "caption": "A rainforest.", "rain": True},
     "OrbitAnimation": {"center": "Sun", "bodies": [{"label": "Earth", "period": 1},
                                                     {"label": "Mars", "period": 1.88}]},
     "QuoteCard": {"quote": "The most incomprehensible thing about the world is that it is "
@@ -65,8 +82,8 @@ SAMPLES: dict[str, dict] = {
 }
 
 
-def test_registry_has_all_25_types_and_samples_validate():
-    assert len(REGISTRY) == 25 and set(SAMPLES) == set(REGISTRY)
+def test_registry_has_all_27_types_and_samples_validate():
+    assert len(REGISTRY) == 27 and set(SAMPLES) == set(REGISTRY)
     for kind, props in SAMPLES.items():
         REGISTRY[kind].model_validate(props)
 
@@ -78,7 +95,9 @@ def test_registry_has_all_25_types_and_samples_validate():
     ("PieChart", {"title": "abc", "source_note": "src",
                   "slices": [{"label": "a", "value": 0}, {"label": "b", "value": 0}]}),
     ("ImageReveal", {"src": "https://example.org/x.jpg", "credit": "someone"}),
-    ("ObjectAnimation", {"icon": "skull", "caption": "nope nope"}),
+    ("ObjectAnimation", {"icon": "unicorn", "caption": "nope nope"}),
+    ("ObjectRow", {"items": [{"icon": "bird", "label": "birds"}], "caption": "one only"}),
+    ("SceneryAnimation", {"setting": "hell", "caption": "nope nope"}),
 ])
 def test_bad_props_are_rejected(kind, props):
     with pytest.raises(ValueError):
@@ -164,3 +183,42 @@ def test_every_scene_type_renders_in_both_formats(settings, tmp_path):
             assert img.shape == blank.shape, kind
             # an empty frame scores ~0; sparse line drawings score from ~1.5
             assert abs(img - blank).mean() > 1.0, f"{kind} at {w} drew nothing"
+
+
+def test_every_icon_is_drawn():
+    """The planner can only name drawings that exist in the video project (and all of them)."""
+    src = (Path(__file__).parents[2] / "video/src/objects.tsx").read_text()
+    drawn = set(re.findall(r"\w+", src[src.index("export const ICON"):].split("{", 1)[1]))
+    emoji = json.loads((Path(__file__).parents[2] / "video/src/emoji.json").read_text())
+    assert set(emoji) == set(EMOJI) and all(x.startswith("<") for x in emoji.values())
+    drawn = drawn - {"FLUENT"} | set(emoji)
+    assert set(ICONS) == drawn and {n for n, _rx in _ICONS} <= drawn
+    scenery = (Path(__file__).parents[2] / "video/src/scenery.tsx").read_text()
+    assert all(f"{n}:" in scenery for n, _rx in _SETTINGS)
+
+
+def test_drawings_follow_whole_words():
+    def icons(t):
+        return [n for n, _w in icons_in(t)]
+    assert icons("Streetlights are never private.") == []             # "street" is not "tree"
+    assert icons("unique insects and birds") == ["butterfly", "bird"]
+    assert icons_in("Warmth and heavy rainfall.")[1] == ("rain", "rainfall")  # its own word
+    assert icons("the planet’s lungs") == ["globe"] and icons("many planets") == ["planet"]
+    assert "apple" not in icons("Apple sold the Macintosh") + icons("food webs")
+    assert "ball" not in icons("a small team of engineers")
+    assert "mall" not in icons("The forest stores carbon.")
+    assert "rocket" not in icons("The product was launched.")
+
+
+def test_planner_uses_landscapes_groups_and_never_repeats_a_drawing():
+    lines = ["Why are rainforests important?", "Rainforests are dense and old.",
+             "They host unique insects and birds.", "Trees grow tall there.",
+             "Trees grow old there.", "Trees fall there too.", "And that is the answer."]
+    sc = Script(title="Rainforests", hook="h", scenes=[
+        Scene(id=f"s{i}", narration=t) for i, t in enumerate(lines, 1)])
+    plan = plan_scenes(sc, "short", "WHY", "Why are rainforests important?")
+    types = [s.type for s in plan.scenes]
+    assert types[1] == "SceneryAnimation" and types[2] == "ObjectRow"
+    assert types[3:6] == ["ObjectAnimation", "FactCard", "FactCard"]  # one tree is enough
+    labels = [i["label"] for i in plan.scenes[2].props["items"]]
+    assert labels == ["insects", "birds"]

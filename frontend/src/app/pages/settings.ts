@@ -18,8 +18,12 @@ import { Api, AppSettings, LANGUAGES, VOICES, errorText } from '../api';
         <select [(ngModel)]="subtitles">
           @for (l of langs; track l[0]) { <option [value]="l[0]">{{ l[1] }}</option> }
         </select></label>
-      <label class="field"><b>Voice for new videos</b>
-        <span class="small muted">You can still change it for each video. ▶ plays a short sample.</span>
+      <label class="field"><b>Closing line of new videos</b>
+        <span class="small muted">Spoken and shown at the end. Empty = no closing line.</span>
+        <input [(ngModel)]="follow" maxlength="90" /></label>
+      <label class="field"><b>Voice for videos outside the 5 Ws</b>
+        <span class="small muted">WHO George · WHAT Heart · WHERE Emma · WHEN Michael · WHY Fenrir. You can change
+          the voice of each video. ▶ plays a short sample.</span>
         <span class="row" style="flex-wrap:nowrap">
           <select [(ngModel)]="voice">
             @for (v of voices; track v[0]) { <option [value]="v[0]">{{ v[1] }}</option> }
@@ -68,12 +72,13 @@ export class SettingsPage {
   langs = Object.entries(LANGUAGES);
   voices = Object.entries(VOICES);
   voice = 'af_heart';
+  follow = '';
   playing = signal(false);
 
   constructor() {
     this.api.settings().then((s) => {
       this.s.set(s); this.reviewer = s.reviewer; this.subtitles = s.default_subtitles;
-      this.voice = s.default_voice;
+      this.voice = s.default_voice; this.follow = s.follow_line;
     }).catch((e) => this.error.set(errorText(e)));
   }
 
@@ -94,7 +99,7 @@ export class SettingsPage {
   async save() {
     try {
       this.s.set(await this.api.saveSettings({ reviewer: this.reviewer, default_subtitles: this.subtitles,
-                                               default_voice: this.voice }));
+                                               default_voice: this.voice, follow_line: this.follow }));
       this.saved.set(true); setTimeout(() => this.saved.set(false), 2500);
     } catch (e) { this.error.set(errorText(e)); }
   }

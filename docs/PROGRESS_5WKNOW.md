@@ -165,10 +165,137 @@ Effects on existing jobs: their `evidence.json` files predate the hash → shown
 "stale" until the evidence check runs again; their export packages are in the old text
 format until re-exported (`faceless export JOB`).
 
+## Checkpoint 7 — 1 Dec 2026 (evidence-backed visual data layer)
+
+Tested: `visual_data.py` builds BarChart, LineChart, PieChart, Size/DistanceComparison,
+CrossSection, ScientificDiagram, OrbitAnimation and PortraitCard only from claims whose
+current evidence is verified/primary (labels and numbers from the claim text, parsed with
+`quantities.py`; ambiguous text → no scene). `visual_data.json` keeps claim, sources and
+sites per scene; the planner prefers these scenes; the assets hash includes the verified
+claim ids. All nine rendered through Remotion in both formats and reviewed; three render
+issues fixed (scenes2.tsx). Suite: 289 passed. Live run: 0 data scenes (no comparable
+verified numbers in the model's claims) — see checklist.
+
+## Checkpoint 8 — 2 Dec 2026 (figures reach the script)
+
+Tested: quantity questions pick figure paragraphs (figure sentence first); labels after
+figures ("78.08% nitrogen"); short titles; claims linked to scenes by their figures;
+false contradictions in value lists fixed (one-to-one rule). Live atmosphere run: the
+script now states the composition figures; still no chart because the claim has only one
+independent source (fail-closed). Suite: 293 passed.
+
+## Checkpoint 9 — 2 Dec 2026 (second sources for figures)
+
+Tested: rounding rule (written decimals, ≤ 0.5 %), ppm ↔ %, thin-space thousands; citation
+following (`cited_urls`: paragraph / list item / table row → cite notes → URLs, incl.
+shortened footnotes); `figure_sources` keeps only reputable, robots-allowed pages that state
+the figures; `strengthen_evidence` adds them to both videos of a pair and re-checks; runs in
+`produce_topic`. Live: citations found, but the cited pages were robots-blocked or
+title-only papers, so no claim was confirmed (fail-closed). Suite: 298 passed.
+
+## Checkpoint 10 — 2 Dec 2026 (real photos in animated videos, opt-in)
+
+Tested: `photos.py` (option "photos", off by default, animated long videos only): photos only
+where the narration names the thing, tied to the video (ambiguous names refused), PD/CC0/CC BY,
+≤ 40 % of scenes, never adjacent; recognisable people refused except portraits of people who
+died ≥ 20 years ago (owner decision 2 Dec 2026). Owner choices in `<job>/photos.json`; every
+photo needs approval. ImageReveal layouts `full`/`print` with slow move, label, credit and an
+owner-placed highlight. Pictures step controls (build + unit tests only, not seen in a
+browser). Live on a scratch copy of the mall video: 3 photos of 29 scenes, preview rendered
+(246 s, validation ok). Also fixed: unheard words overlapping captions (`_interpolate`).
+Update (same day): Shorts too (≤ 3 photos); no white frame; the whole picture zooms by
+transforms over the whole scene (largest step 1.26 → 0.12 px); labels are never the person's
+name unless the file title says so; editing one photo no longer searches again.
+Not done: documentary look (step 3), side-by-side comparison (step 4).
+
+Object drawings (owner request, tested): `video/src/objects.tsx` replaces the 13 flat shapes
+of ObjectAnimation and the thumbnails (same names); the rocking is now a slow push-in.
+Existing videos keep the old drawings until their render inputs change.
+
+## Checkpoint 11 — 3 Dec 2026 (subject photos, WHEN research, hooks, more drawings)
+
+Tested:
+- Research: subjects starting with the/a/an found no Wikipedia article (765 of 1,980 topics);
+  `bare_subject`. A busy Wikipedia (429) is now reported (`RateLimited`), not "no source".
+  Live, scratch data: the 2 Dec WHEN Short got 4 sources and a 179-word script in 449 s.
+- Photos: besides named people and places, photos of the subject itself (Commons only).
+  On by default for new 5WKnow jobs; ≤ 4 in a Short. Existing jobs keep their setting.
+  Openverse refused: it returned an AI-generated image as a photo.
+- Thumbnail hooks: ≤ 4 words / 24 characters, ranked (`hook_score`), category fallbacks.
+- 49 drawings, ObjectRow and SceneryAnimation (7 moving landscapes): 27 scene types.
+- Live renders of the rainforest pair (scratch): Short 84 s, 3 photos; long 431 s, 11 photos
+  of 34 scenes. Afterwards fixed: landscape caption under the logo, captions cut to
+  "For example", "Take" read as part of a name (tests + one still; pair not rendered again).
+Known: unrelated NASA Europa Clipper page is source E1 of the rainforest long job; Instagram
+caption "4:00%" for 40%; some photos are weak matches (clouds for medicine, dark forest);
+photos on means autopilot stops at Pictures for owner review.
+
+## Checkpoint 12 — 3 Dec 2026 (one click, series voices/colours, closing line, titles, sounds)
+
+Owner decisions: one Confirm on the finished video also accepts facts without two independent
+sources (contradicted facts still block); sound effects only, few; closing line as below.
+Tested (`test_one_click.py`, live runs on a scratch copy, pages seen in a browser):
+- `one_click.py` + `Pipeline.auto`: script and pictures are approved by reviewer "auto" after
+  the checks; stops for no sources, contradicted facts, script errors after 2 rewrites, bad
+  pictures, length, failed render. `confirm` = owner's decision (accepts evidence with a
+  recorded reason, captions). `studio.one_click: false` = old step-by-step flow.
+- Job option `style: 2` (new jobs; older videos keep theirs, so their hashes do not change):
+  series voice (`fivew.voices`) and colour (`compliance.W_COLORS` = scenes.tsx ACCENT), closing
+  line (`follow`, spoken + end card, `VoiceTiming.outro_start`), sounds (`sfx.py`), two more
+  transitions, real photos. "Use the new style" button (`restyle`) for older videos.
+- `titles.py`: proposals built from one script sentence, judged by the model, checked by rule
+  (figures, names, dropped limiting words), ranked; owner may choose. Title = YouTube title,
+  first TikTok line, opening text (HookReveal).
+- `script_quality.py`: weak openings/endings/filler → ≤ 2 rewrites; garbled figures removed
+  from post texts. 242 more drawings (`emoji_icons.py`, Fluent Emoji, MIT).
+- Photos: dark, blurred, duplicate, chart-like and subject-only matches refused. Second sources
+  that never name the subject refused. robots.txt read has a 10 s limit (a silent server had
+  blocked a run for over 20 minutes).
+Known: local-model titles and thumbnail hooks are sometimes flat; few free photos for some
+subjects (reforestation: 3 of 31 scenes); the health disclaimer also matches "soil health";
+nine videos of 29 Nov-1 Dec were already out of date from earlier rule changes.
+
+## Checkpoint 13 — 3 Dec 2026 (web search, reading numbers, speed)
+
+Tested (`test_speed_search.py`, live on a scratch copy):
+- `websearch.py`: one search of the question per topic (DuckDuckGo HTML: robots.txt allows it,
+  terms without a ban, read 3 Dec 2026; honest agent, 25 s spacing, month cache; a challenge =
+  no search for an hour, never worked around). First 3 usable results (trusted sites first;
+  social/shops/mirrors skipped, robots.txt respected). Notes "WEB:" = unknown site: two unknown
+  sites alone never verify a claim. "History of …s" articles are found. Sources read side by side.
+- `speech.py`: Roman numerals, ranges, units, abbreviations said as words (captions unchanged).
+- Writer: answers forced into JSON lists (free text made qwen3 write ~1,600 words of reasoning,
+  53-116 s); animated videos need only narration + post texts, claims are the narration's own
+  sentences; long scripts by section; sentences about "the research" or with figures no source
+  states are left out. Model kept loaded for script + titles + hooks (`llm.warm`).
+- Side by side: voice + subtitles / titles + pictures; render / thumbnails; Short / long video
+  (2 worker threads, progress per thread). Render: gradient instead of blur, up to 8 tabs,
+  preset veryfast (66 → 42 s for one Short).
+- Home warns when the AI ran on the processor. No card visible here no longer forces
+  `num_gpu: 0` (Ollama is another container).
+Known: claims still rarely reach two sources (wording check: Gothic pair 0 of 61); the small model
+still makes mistakes (it called Peter Parler French). After a restart both containers lost the GPU
+(NVML "Unknown Error"): restart them.
+
+## Checkpoint 14 — 3 Dec 2026 (reset, answering the question)
+
+- Reset by the owner: only the 20 videos of the topics of 1 and 2 Dec 2026 are kept (verified
+  unchanged). Removed: d001-d004, the 3 Dec pair, unused library files and caches, benchmarks,
+  old calendars and their two scripts, calendar rows. Database backup before the reset:
+  `data/backups/faceless.sqlite3.before-reset-20261203`. Topics from 3 Dec on are "planned".
+- `answers.py`: answering sentences found by rule and given to the writer; the script must state
+  one of their names/dates/places, else rewritten (new search first), then a warning; the Confirm
+  page shows the answer given. Related articles ("Microdrive") no longer count as the subject.
+- Live, GPU (scratch): hard-disk pair: sources 5 s, Short 262 s start to finish while the long
+  video was being made; answer "a team in San Jose led by Reynold Johnson". Long video not
+  rendered (stopped at the owner's request). Full backend suite not run after the last change
+  (related files: 112 + 52 tests passed).
+
 ## Next step (start here)
 
-1. Evidence-backed visual data layer (numbers only from verified claims) so the planner can
-   use the 10 unused scene types (BarChart … ImageReveal).
+1. Figures still lack readable second sources: add a small allowlisted set of open
+   reference data pages (e.g. NASA planetary fact sheets, NOAA) searched by subject, and
+   improve distance/size questions (Moon distance, largest planet).
 2. Topic scoring with "unavailable" metrics + replacement suggestions for blocked topics.
 3. Hook candidates (≥ 5) and title candidates (≥ 5) with rule-based scoring.
 4. Acceptance A on one topic (needs evidence to pass), then benchmark (Acceptance G).

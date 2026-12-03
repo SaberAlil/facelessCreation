@@ -191,6 +191,9 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
     extra = (job.calendar_ref or {}).get("extra") or {}
     titles = title_candidates(job.topic, script.title, yt_title, str(extra.get("Subject", "")),
                               "long" if s.render.width > s.render.height else "short")
+    from .titles import load as load_titles
+    own = load_titles(paths.root)  # ranked titles (titles.generate), with the owner's choice
+    titles = own or titles
     write_json(tmp / "titles.json", titles)  # variants kept for future A/B comparison
     yt_title = titles["selected"] or yt_title
     atomic_write_text(tmp / "youtube-title.txt", _youtube_clean(yt_title)[:YOUTUBE_TITLE_MAX]
@@ -212,6 +215,8 @@ def build_export(s: Settings, paths: JobPaths, job: JobInput, script: Script,
                  "-update", "1", str(tmp / f"{base}-thumbnail.jpg")], timeout=60)
     else:
         tt_body = p.tiktok_caption or script.hook
+        if own and own["selected"].lower() not in tt_body.lower():
+            tt_body = f"{own['selected']}\n\n{tt_body}"
         if s.fivew.youtube_url:  # cross-link: TikTok → YouTube (long deep dives there)
             tt_body += f"\n\nFull deep dives on YouTube: {s.fivew.youtube_url}"
         atomic_write_text(tmp / "tiktok.txt", _caption(tt_body, tags[:5], credits, disclaimers))

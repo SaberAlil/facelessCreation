@@ -7,7 +7,7 @@ export function stateLabel(state: JobState): { text: string; cls: string } {
     case 'RESEARCH_REVIEW': return { text: 'Check the script', cls: 'review' };
     case 'SCRIPT_APPROVED': return { text: 'Pictures', cls: 'working' };
     case 'ASSETS_READY': return { text: 'Making the video', cls: 'working' };
-    case 'RENDERED': return { text: 'Watch & approve', cls: 'review' };
+    case 'RENDERED': return { text: 'Watch & confirm', cls: 'review' };
     case 'FINAL_APPROVED': return { text: 'Preparing downloads', cls: 'working' };
     case 'EXPORTED': return { text: 'Ready to publish', cls: 'ok' };
     case 'FAILED': return { text: 'Needs attention', cls: 'bad' };

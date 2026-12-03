@@ -11,8 +11,9 @@ Openverse** (AI images from
 Stable Diffusion or your own uploads when no photo fits), a cut every ~3 seconds,
 Shorts-style word-by-word captions in the language you choose (English by default), smooth
 motion and transitions rendered with Remotion (FFmpeg as fallback).
-No paid APIs. **You approve three things with one click each**: the script, the pictures,
-the video. Nothing is approved or published automatically.
+No paid APIs. **You confirm one thing: the finished video.** Every step before it runs by
+itself and can be changed (set `studio.one_click: false` in `config/local.yaml` to approve the
+script, the pictures and the video one by one). Nothing is published automatically.
 
 ### Dashboard (easiest)
 
@@ -24,8 +25,9 @@ First time only, in an existing container: `cd video && npm ci && npx remotion b
 (the video renderer; new containers do this in `setup.sh`).
 
 Open http://localhost:4200 → **Home** (or **Calendar**) → **Make video**. The video page
-guides you through four steps: **Script → Pictures → Video → Publish**. Each approval
-starts the next steps automatically; a progress bar shows what is happening. Set your
+shows the finished video with its title, thumbnail and facts and one **Confirm** button;
+**Script**, **Pictures** and **Subtitles** stay editable. A progress bar shows what is
+happening. Set your
 name and the default subtitle language once in **Settings**.
 
 ### Terminal

@@ -7,7 +7,8 @@ import montserrat900 from '@fontsource/montserrat/files/montserrat-latin-900-nor
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useVideoConfig } from 'remotion';
 import { ACCENT, BRAND } from './scenes';
-import { ICON, MapSvg } from './scenes2';
+import { ICON } from './objects';
+import { MapSvg } from './scenes2';
 import type { Category } from './types';
 
 loadFont({ family: 'Montserrat', url: montserrat900, weight: '900' });
@@ -47,9 +48,9 @@ function fitSize(text: string, w: number, h: number, max: number) {
 }
 
 const Headline: React.FC<{ text: string; highlight: string[]; w: number; h: number; max: number;
-  align?: 'left' | 'center' }> = ({ text, highlight, w, h, max, align = 'left' }) => {
+  align?: 'left' | 'center'; accent: string }> = ({ text, highlight, w, h, max, align = 'left', accent }) => {
   const size = fitSize(text, w, h, max);
-  const hl = new Set(highlight.map((x) => x.toUpperCase()));
+  const hl = new Set(highlight.map((x) => x.replace(/[^\w']/g, '').toUpperCase()));
   return (
     <div style={{ ...font(), width: w, fontSize: size, lineHeight: 1.02, letterSpacing: '-0.01em',
       textAlign: align, textTransform: 'uppercase', display: 'flex', flexWrap: 'wrap',
@@ -57,7 +58,7 @@ const Headline: React.FC<{ text: string; highlight: string[]; w: number; h: numb
       WebkitTextStroke: `${size * 0.05}px ${BRAND.navy}`, paintOrder: 'stroke fill',
       filter: `drop-shadow(0 ${size * 0.08}px ${size * 0.12}px rgba(0,0,0,.45))` }}>
       {text.split(' ').map((word, i) => (
-        <span key={i} style={{ color: hl.has(word.replace(/[^\w']/g, '').toUpperCase()) ? BRAND.yellow : BRAND.white }}>
+        <span key={i} style={{ color: hl.has(word.replace(/[^\w']/g, '').toUpperCase()) ? accent : BRAND.white }}>
           {word}</span>))}
     </div>
   );
@@ -77,7 +78,7 @@ const HeroArt: React.FC<{ hero: Hero; size: number; accent: string }> = ({ hero,
         <MapSvg w={size * 1.3} h={size * 0.8} highlights={hero.highlights} focus={hero.focus ?? undefined} t={200} accent={accent} /></div>;
     case 'number':
       return ring(<div style={{ textAlign: 'center' }}>
-        <div style={{ ...font(), fontSize: size / Math.max(2.2, hero.value.length * 0.62), color: BRAND.yellow, lineHeight: 1,
+        <div style={{ ...font(), fontSize: size / Math.max(2.2, hero.value.length * 0.62), color: accent, lineHeight: 1,
           WebkitTextStroke: `${size * 0.01}px ${BRAND.navy}`, paintOrder: 'stroke fill' }}>{hero.value}</div>
         {hero.label ? <div style={{ ...font(), fontSize: size * 0.07, color: BRAND.white, maxWidth: size * 0.8 }}>{hero.label}</div> : null}
       </div>);
@@ -133,13 +134,13 @@ export const Thumbnail: React.FC<ThumbProps> = (p) => {
       <AbsoluteFill style={{ display: 'grid', placeItems: 'center', opacity: 0.38 }}>
         <HeroArt hero={p.hero} size={Math.min(W, H) * 1.05} accent={accent} /></AbsoluteFill>
       <div style={{ position: 'absolute', left: 2 * pad, right: 2 * pad, top, bottom: 200 * u, display: 'grid', placeItems: 'center' }}>
-        <Headline text={p.headline} highlight={p.highlight} w={W - 4 * pad} h={H - top - 200 * u} max={(v ? 260 : 230) * u} align="center" />
+        <Headline accent={accent} text={p.headline} highlight={p.highlight} w={W - 4 * pad} h={H - top - 200 * u} max={(v ? 260 : 230) * u} align="center" />
       </div></>);
   } else if (p.template === 4 && p.hero.kind === 'split') {
     body = (
       <div style={{ position: 'absolute', left: pad, top, right: pad, bottom: v ? 420 * u : 220 * u, display: 'flex',
         flexDirection: 'column', gap: 40 * u }}>
-        <Headline text={p.headline} highlight={p.highlight} w={W - 2 * pad} h={(v ? 0.16 : 0.2) * H} max={(v ? 220 : 150) * u} align="center" />
+        <Headline accent={accent} text={p.headline} highlight={p.highlight} w={W - 2 * pad} h={(v ? 0.16 : 0.2) * H} max={(v ? 220 : 150) * u} align="center" />
         <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
           <Split hero={p.hero} w={W - 2 * pad} h={v ? H * 0.5 : H * 0.48} accent={accent} vertical={v} /></div>
       </div>);
@@ -148,7 +149,7 @@ export const Thumbnail: React.FC<ThumbProps> = (p) => {
     body = (
       <div style={{ position: 'absolute', left: pad, right: pad, top, bottom: 520 * u, display: 'flex',
         flexDirection: p.template === 2 ? 'column-reverse' : 'column', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Headline text={p.headline} highlight={p.highlight} w={W - 2 * pad} h={H - top - 520 * u - heroSize - 60 * u} max={250 * u} align="center" />
+        <Headline accent={accent} text={p.headline} highlight={p.highlight} w={W - 2 * pad} h={H - top - 520 * u - heroSize - 60 * u} max={250 * u} align="center" />
         {art}
       </div>);
   } else {
@@ -157,7 +158,7 @@ export const Thumbnail: React.FC<ThumbProps> = (p) => {
     body = (
       <div style={{ position: 'absolute', left: pad, right: pad, top, bottom: 200 * u, display: 'flex',
         flexDirection: p.template === 2 ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Headline text={p.headline} highlight={p.highlight} w={textW} h={H - top - 200 * u} max={210 * u} />
+        <Headline accent={accent} text={p.headline} highlight={p.highlight} w={textW} h={H - top - 200 * u} max={210 * u} />
         <div style={{ marginBottom: p.template === 2 ? 0 : 120 * u }}>{art}</div>
       </div>);
   }

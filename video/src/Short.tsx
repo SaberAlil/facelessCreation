@@ -64,6 +64,8 @@ function enter(tr: Transition, u: number, W: number): React.CSSProperties {
     case 'fade': return { opacity: e };
     case 'zoom': return { opacity: clamp01(e * 1.6), transform: `scale(${1.18 - 0.18 * e})` };
     case 'slide': return { transform: `translateX(${(1 - e) * W}px)`, boxShadow: '-30px 0 60px rgba(0,0,0,.5)' };
+    case 'circle': return { clipPath: `circle(${e * 76}% at 50% 45%)` };
+    case 'rise': return { transform: `translateY(${(1 - e) * 100}%)`, boxShadow: '0 -30px 60px rgba(0,0,0,.45)' };
     case 'whip': {
       const w = Easing.inOut(Easing.exp)(u);
       return { transform: `translateX(${(1 - w) * W}px)`, filter: `blur(${(1 - w) * w * 4 * 22}px)` };
@@ -81,6 +83,8 @@ function leave(tr: Transition, u: number, W: number): React.CSSProperties {
       return { transform: `translateX(${-w * W}px)`, filter: `blur(${(1 - w) * w * 4 * 22}px)` };
     }
     case 'zoom': return { transform: `scale(${1 + 0.12 * e})` };
+    case 'circle': return { transform: `scale(${1 - 0.06 * e})`, filter: `brightness(${1 - 0.3 * e})` };
+    case 'rise': return { transform: `translateY(${-18 * e}%)`, filter: `brightness(${1 - 0.35 * e})` };
     default: return {};
   }
 }
@@ -176,7 +180,7 @@ const WatermarkView: React.FC<{ wm: Watermark }> = ({ wm }) => (
   </AbsoluteFill>
 );
 
-const OutroLayer: React.FC<{ o: NonNullable<ShortProps['outro']>; start: number; category: Category }> = ({ o, category }) => {
+const OutroLayer: React.FC<{ o: NonNullable<ShortProps['outro']>; category: Category }> = ({ o, category }) => {
   const frame = useCurrentFrame();
   return <BrandOutro o={o} t={frame} category={category} />;
 };
@@ -201,8 +205,8 @@ export const Short: React.FC<ShortProps> = (props) => {
         })}
         {props.watermark ? <WatermarkView wm={props.watermark} /> : null}
         {props.outro ? (
-          <Sequence from={Math.max(0, durationInFrames - 75)} layout="none">
-            <OutroLayer o={props.outro} start={Math.max(0, durationInFrames - 75)} category={props.category ?? 'WHY'} />
+          <Sequence from={props.outro.start ?? Math.max(0, durationInFrames - 75)} layout="none">
+            <OutroLayer o={props.outro} category={props.category ?? 'WHY'} />
           </Sequence>
         ) : null}
       </AbsoluteFill>

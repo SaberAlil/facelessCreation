@@ -27,7 +27,7 @@ llm:
   provider: ollama
   host: http://ollama:11434
   model: qwen3:4b
-  num_ctx: 4096
+  num_ctx: 6144
   reduced_num_ctx: 2048
   temperature: 0.6
   timeout_s: 600.0
@@ -124,6 +124,7 @@ research:
   max_sources: 4
   excerpt_chars: 1500
   second_sources: 5
+  web_results: 3
   min_independent_sites: 2
   full_text_evidence: true
 visuals:
@@ -211,6 +212,9 @@ long:
 fivew:
   brand: 5WKnow
   slogan: Five Questions. Five Answers. Every Day.
+  follow_line: Follow 5WKnow for five new answers every day.
+  spoken_brand: Five W Know
+  voices: {WHO: bm_george, WHAT: af_heart, WHERE: bf_emma, WHEN: am_michael, WHY: am_fenrir}
   tiktok_url: https://www.tiktok.com/@5wknow
   youtube_url: https://www.youtube.com/channel/UCTGh2B4agMbzSHFVEhKjk2w
   language: en
@@ -250,6 +254,7 @@ fivew:
   long_offset_minutes: 60
 studio:
   mode: approval
+  one_click: true  # you only confirm the finished video
   min_free_gb: 2.0
   short_job_gb: 0.4
   long_job_gb: 1.2

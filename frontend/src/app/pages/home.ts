@@ -7,7 +7,7 @@ import { Api, Overview, errorText } from '../api';
   imports: [RouterLink],
   template: `
     <h1>Good to see you</h1>
-    <p class="muted">Pick a topic, check the script, the pictures and the video. The rest runs by itself.</p>
+    <p class="muted">Pick a topic and confirm the finished videos. Everything else runs by itself, and you can change any step.</p>
     @if (error()) { <div class="banner error">{{ error() }}</div> }
 
     @if (o(); as o) {
@@ -19,6 +19,12 @@ import { Api, Overview, errorText } from '../api';
         <div class="banner warn">The AI image generator is off. Real photos still work; scenes without a
           suitable photo will ask you to upload one. To start it, run on the laptop:
           <code>docker compose -f .devcontainer/compose.yaml -f .devcontainer/compose.local.yaml --profile comfyui up -d comfyui</code></div>
+      }
+
+      @if (o.ai_slow) {
+        <div class="banner warn">The script AI ran on the processor last time, so videos take several times longer. It has
+          probably lost the graphics card (this happens after the computer sleeps or restarts). On the laptop run
+          <code>docker restart</code> with the name of the Ollama container, and keep the laptop plugged in.</div>
       }
 
       @if (o.upcoming[0]; as t) {
@@ -42,7 +48,7 @@ import { Api, Overview, errorText } from '../api';
           @for (r of o.review; track r.id) {
             <a class="item card" [routerLink]="['/videos', r.id]">
               <div><b>{{ r.topic }}</b><div class="small muted">{{ r.date ?? 'free topic' }}</div></div>
-              <span class="chip review">Check the {{ r.step.toLowerCase() }}</span>
+              <span class="chip review">{{ r.step === 'Video' ? 'Watch and confirm' : 'Check the ' + r.step.toLowerCase() }}</span>
             </a>
           } @empty { <p class="muted small">Nothing to check right now.</p> }
         </section>

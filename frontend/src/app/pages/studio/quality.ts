@@ -19,7 +19,10 @@ import { Evidence, QaReport, StudioApi, chipClass } from '../../studio-api';
     <section class="card">
       <div class="row spread">
         <h2>Evidence</h2>
-        <button (click)="rerun()">Check again (queued)</button>
+        <div class="row">
+          <button (click)="strengthen()" [disabled]="busy()">{{ busy() ? 'Searching…' : 'Find sources for figures' }}</button>
+          <button (click)="rerun()">Check again (queued)</button>
+        </div>
       </div>
       @if (ev(); as e) {
         <p><span [class]="'chip ' + chip(e.state.status)">{{ e.state.status }}</span>
@@ -48,7 +51,7 @@ import { Evidence, QaReport, StudioApi, chipClass } from '../../studio-api';
           <div class="accept">
             <label for="reason"><b>I checked these problems myself</b> (what you checked; tied to this exact script):</label>
             <textarea id="reason" rows="2" [(ngModel)]="reason"></textarea>
-            <button (click)="accept()" [disabled]="reason.trim().length < 10">Accept for this script</button>
+            <button (click)="accept()" [disabled]="reason().trim().length < 10">Accept for this script</button>
           </div>
         }
       } @else { <p class="muted">Loading…</p> }
@@ -93,7 +96,8 @@ export class QualityPage implements OnInit {
   qa = signal<QaReport | null>(null);
   error = signal('');
   notice = signal('');
-  reason = '';
+  reason = signal(''); // signals: this app is zoneless
+  busy = signal(false);
   chip = chipClass;
   keys = Object.keys;
 
@@ -116,8 +120,19 @@ export class QualityPage implements OnInit {
     catch (e) { this.error.set(errorText(e)); }
   }
 
+  async strengthen() {
+    this.busy.set(true); this.error.set('');
+    try {
+      const r = await this.api.strengthenEvidence(this.id());
+      this.notice.set(r.added.length ? `${r.added.length} source(s) added from Wikipedia's citations; evidence: ${r.status}.`
+                                     : `No new source found (${r.log[r.log.length - 1] ?? ''}).`);
+      await this.load();
+    } catch (e) { this.error.set(errorText(e)); }
+    finally { this.busy.set(false); }
+  }
+
   async accept() {
-    try { await this.api.acceptEvidence(this.id(), this.reason); this.reason = ''; this.notice.set('Accepted.'); await this.load(); }
+    try { await this.api.acceptEvidence(this.id(), this.reason()); this.reason.set(''); this.notice.set('Accepted.'); await this.load(); }
     catch (e) { this.error.set(errorText(e)); }
   }
 

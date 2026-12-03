@@ -53,8 +53,16 @@ Never "Tested" because a file or button exists. Last update: 2026-12-01.
 ## Phase 3 — scripts and visual planning (§12, §15)
 | Requirement | Status | Notes |
 |---|---|---|
-| 25 scene types preserved | Tested | earlier checkpoints |
-| Planner use of BarChart, LineChart, PieChart, SizeComparison, DistanceComparison, ScientificDiagram, CrossSection, OrbitAnimation, PortraitCard, ImageReveal | Not started | all 10 still unused by the planner (checked in `scene_plan.py`); need the evidence-backed data layer |
+| 25 scene types preserved, ObjectRow + SceneryAnimation added (27) | Tested | `test_scene_library.py` |
+| Evidence-backed visual data layer (numbers only from verified claims, provenance in `visual_data.json`, source note on screen) | Tested | `visual_data.py`; `test_visual_data.py` (16); assets stage uses only evidence current for the script; verified-claim set is part of the assets freshness hash |
+| Planner use of BarChart, LineChart, PieChart, SizeComparison, DistanceComparison, ScientificDiagram, CrossSection, OrbitAnimation, PortraitCard | Tested (unit + Remotion render of every type, 9:16 and 16:9) | Render review fixed: duplicated "Source:", pie legend rounding 0.9 % to 1 %, portrait size-comparison overlap |
+| ImageReveal | Tested | licensed photo search, named things + subject, long and Shorts (`photos.py`, `test_photos.py`); on by default for new jobs; rainforest pair: 11 of 34 scenes, 3 in the Short |
+| Research excerpts for quantity questions (composition/size/distance/count/time/speed) | Tested | `research.quantity_kind`; paragraphs with comparable figures weighted (multiplying topic relevance), figure sentence moved first so the writer's 800-char window has it |
+| Claims linked to scenes when the writer gives no links | Tested | a claim whose 2+ figures are all in a scene's narration |
+| False contradictions in value lists (evidence) | Tested (fixed) | contradiction only one-to-one; lists → unsupported |
+| Rounded figures, ppm ↔ %, thin-space thousands | Tested | claim with decimals = source rounded to its written decimals and ≤ 0.5 % apart (78.08 ← 78.084); "1.5 million" ≠ 1,520,000; "300" ≠ 317 |
+| Second sources for figure claims (Wikipedia citations of the block stating the figures) | Tested (offline) / live: no confirmation yet | `evidence.cited_urls`, `figure_sources`, `Pipeline.strengthen_evidence` (both videos of a pair), `faceless find-figure-sources`, API + Quality-page button; runs automatically in topic production. Live: citations found (SFSU page, Springer chapter, Wieczorek 2006) but robots-blocked or title-only papers → claims stay insufficient (correct) |
+| Data scenes in real scripts | Partial | live run 2026-12-02 (atmosphere): the writer now states "78.08% nitrogen, 20.95% oxygen, and 0.93% argon"; it would draw as a PieChart, but the claim is single-source (only Wikipedia; NASA lists argon in ppm) → no chart (correct). Distance/size questions still open with weaker paragraphs (Moon distance, largest planet) |
 | ≥ 5 hook candidates per video, scored | Not started | |
 | Script version history, per-scene regeneration | Partial | drafts folder keeps versions; no per-scene regeneration |
 
@@ -63,7 +71,10 @@ Never "Tested" because a file or button exists. Last update: 2026-12-01.
 |---|---|---|
 | Strict duration gates on the final file | Tested | earlier (boundary tests) |
 | Approximate caption timing never passes silently | Tested | QA review item + final checklist |
-| Thumbnails ≥ 3 horizontal + vertical, QA, history | Tested | earlier + atomic swap now |
+| Web search per topic, parallel production, spoken numbers | Tested | `websearch.py`, `speech.py`, `test_speed_search.py` |
+| One click per video (owner confirms the finished video; facts listed; contradictions block) | Tested | `one_click.py`, `test_one_click.py`, live on a scratch copy; replaces the script/pictures approvals by owner decision of 3 Dec 2026 |
+| Series voices and colours, spoken closing line, sound effects, ranked titles | Tested | job option `style: 2` |
+| Thumbnails ≥ 3 horizontal + vertical, QA, history | Tested | earlier + atomic swap; hooks ≤ 4 words / 24 characters |
 | ≥ 5 title candidates, rule-checked, stored for A/B | Partial (tested) | `titles.py` → `titles.json` in each export; variants from question/script/subject only (no LLM ideas yet) |
 | Playlists, related-video recommendations | Not started | |
 | Pronunciation dictionary, voice previews in UI | Not started | |

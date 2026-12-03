@@ -113,3 +113,14 @@ def test_uncovered_names_block():
         claims=[ScriptClaim(id="C1", text=good, source_ids=["A"])])
     rep = check_evidence(sc, r)
     assert "napoleon" in rep.uncovered_names and rep.status == "insufficient"
+
+
+def test_lists_of_values_are_not_contradictions():
+    claim = "Dry air contains 78.08% nitrogen, 20.95% oxygen, and 0.93% argon by mole fraction."
+    table = "Atmospheric composition by volume: 78.08% nitrogen, 20.95% oxygen, argon 9340 ppm."
+    verdict, why, _ = assess(claim, table)
+    assert verdict == "none"  # 0.93% is not in this source: unsupported, not contradicted
+    # one figure each side, same kind, different value: a real contradiction
+    verdict, why, _ = assess("The tower cost $5 million to build in Paris.",
+                             "The tower cost $7 million to build in Paris.")
+    assert verdict == "contradicts"

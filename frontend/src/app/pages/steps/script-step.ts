@@ -35,13 +35,14 @@ import { Api, Script, ScriptView, Source, Task, errorText, estimateSeconds } fro
         }
         <div class="row">
           <button (click)="save()" [disabled]="!dirty()">Save changes</button>
-          <button class="link" (click)="rewrite()" [disabled]="busy()">Rewrite with AI</button>
+          <button class="link" (click)="rewrite()" [disabled]="busy()"
+            [title]="oneClick() ? 'Writes a new script and makes the video from it' : ''">Rewrite with AI</button>
           @if (dirty()) { <span class="small warn">Unsaved changes</span> }
         </div>
         @for (e of v()!.report.errors; track e) { <div class="banner error small">{{ e }}</div> }
       </div>
 
-      @if (v()!.report.flagged_claims.length) {
+      @if (v()!.report.flagged_claims.length && !oneClick()) {
         <h2>Facts to check ({{ s.claims.length }})</h2>
         <p class="small muted">The AI only used your sources, but it can still misread them. Open the source and
           check each fact; edit the scene text if it is not supported.</p>
@@ -64,8 +65,11 @@ import { Api, Script, ScriptView, Source, Task, errorText, estimateSeconds } fro
 
       <div class="card approve">
         @if (v()!.approved && !dirty()) {
-          <span class="chip ok">✓ Approved</span>
+          <span class="chip ok">{{ oneClick() ? '✓ Used in the video' : '✓ Approved' }}</span>
           <span class="small muted">You can still edit the text above: saving a change redoes the voice, pictures and video.</span>
+        } @else if (oneClick()) {
+          <button class="primary big" (click)="write()" [disabled]="!canApprove()">▶ Make the video with this script</button>
+          <span class="small muted">{{ canApprove() ? 'Voice, pictures and video are made again; you confirm the result.' : approveHint() }}</span>
         } @else {
           <button class="primary big" (click)="approve()" [disabled]="!canApprove()">
             {{ v()!.report.flagged_claims.length ? '✓ I checked the facts — approve the script' : '✓ Approve the script' }}</button>
@@ -95,6 +99,7 @@ export class ScriptStep {
   jobId = input.required<string>();
   version = input(0);
   busy = input(false);
+  oneClick = input(false);
   task = output<Task | null>();
   changed = output<void>();
   v = signal<ScriptView | null>(null);

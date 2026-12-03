@@ -86,6 +86,7 @@ def test_analytics_import_and_storage(client):
     assert client.get("/api/analytics/export?format=csv").text.startswith("platform,")
     assert client.get("/api/analytics/summary").json()["analytics"]["youtube"][
         "videos_with_data"] == 1
+    assert client.get("/api/quality").json() == []  # no videos yet: empty list, no error
     st = client.get("/api/storage").json()
     assert "forecast" in st and st["cleanup_preview"]["applied"] is False
     assert client.post("/api/storage/backup", headers=H).json()["integrity_ok"]

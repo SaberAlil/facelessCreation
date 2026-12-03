@@ -33,7 +33,16 @@ This is engineering documentation, not legal advice.
 | Source | License | How it is used |
 |---|---|---|
 | English Wikipedia (API, only when the calendar's research cell is empty) | CC BY-SA 4.0 text | Short excerpts are passed to the local LLM as background; they are not reproduced in videos. Claims built on them stay flagged until you check them. |
+| Web search results (DuckDuckGo HTML, one request per topic) and the pages found | the publishers' terms | Read only where robots.txt allows; short excerpts go to the local LLM, are not reproduced, and the source is listed in the description. |
 | Pages you list in the calendar | the publisher's terms | Fetched once (public pages only, bounded size) to give the LLM relevant paragraphs. |
+
+## Drawings and sounds
+
+| Item | License | Notes |
+|---|---|---|
+| Microsoft Fluent Emoji (flat), 242 drawings in `video/src/emoji.json` | MIT | Copyright Microsoft Corporation. Taken from `@iconify-json/fluent-emoji-flat` 1.2.6 (3 Dec 2026) with `backend/scripts/fluent_icons.py`; only element ids were changed. |
+| Sound effects | none needed | Synthesised by `sfx.py` (no recordings). |
+| github.com/itsPremkumar/Automated-Video-Generator (MIT), github.com/outscal/video-generator (no licence) | not used | Ideas only: no code, prompts or assets were copied from either. |
 
 ## Programs invoked as separate processes
 

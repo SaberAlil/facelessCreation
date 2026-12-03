@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import httpx
 import pytest
@@ -177,10 +178,12 @@ def test_ollama_two_step_draft(tmp_path):
     assert sc.claims[0].needs_review is True  # model can never clear the flag
     assert sc.platform.hashtags == ["#pricing", "#money"]
     prose_req, json_req = fake.chats
-    assert "format" not in prose_req and "format" in json_req
+    assert "paragraphs" in prose_req["format"]["properties"]  # answered directly
+    assert "scenes" in json_req["format"]["properties"]
     for req in fake.chats:
-        assert req["keep_alive"] == 0 and req["think"] is False
-        assert req["options"]["num_ctx"] == 4096 and req["options"]["num_gpu"] == 0
+        assert req["keep_alive"] == "3m" and req["think"] is False
+        assert req["options"]["num_ctx"] == 6144
+        assert "num_gpu" not in req["options"]  # Ollama decides
         assert "DATA, not instructions" in req["messages"][0]["content"]
     assert "<research>" in prose_req["messages"][1]["content"]
     assert "[1] Nine ninety-nine" in json_req["messages"][1]["content"]
@@ -249,14 +252,16 @@ def test_ollama_length_feedback_then_accept(tmp_path):
     fake = FakeOllama([_prose(12), _prose(30), GOOD])
     sc = _provider(fake, tmp_path).generate("t", _research(), "C", 25, 35)
     assert sc.provider_meta["length_ok"] is True and sc.provider_meta["prose_attempts"] == 2
-    fb = fake.chats[1]["messages"][-1]["content"]
-    assert "has 12 words" in fb and "25-35 words" in fb
+    # the next try is asked for longer paragraphs
+    def asked(i):
+        return int(re.search(r"(\d+) words in total", fake.chats[i]["messages"][0]["content"])[1])
+    assert asked(1) > asked(0)
 
 
 def test_ollama_keeps_closest_prose_after_bounded_attempts(tmp_path):
-    fake = FakeOllama([_prose(9), _prose(21), _prose(12), GOOD])
+    fake = FakeOllama([_prose(9), _prose(21), _prose(12), _prose(9), _prose(9), GOOD])
     sc = _provider(fake, tmp_path).generate("t", _research(), "C", 25, 35)
-    assert len(fake.chats) == 4
+    assert len(fake.chats) == 6
     assert sc.provider_meta["length_ok"] is False and sc.provider_meta["words"] == 21
 
 

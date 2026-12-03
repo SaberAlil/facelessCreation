@@ -4,12 +4,13 @@ import { RouterLink } from '@angular/router';
 import { Api, FORMATS, JobDetail, LANGUAGES, LOOKS, Task, VOICES, errorText } from '../api';
 import { ScriptStep } from './steps/script-step';
 import { PicturesStep } from './steps/pictures-step';
+import { ConfirmStep } from './steps/confirm-step';
 import { VideoStep } from './steps/video-step';
 import { PublishStep } from './steps/publish-step';
 
 @Component({
   selector: 'app-job',
-  imports: [RouterLink, FormsModule, ScriptStep, PicturesStep, VideoStep, PublishStep],
+  imports: [RouterLink, FormsModule, ScriptStep, PicturesStep, ConfirmStep, VideoStep, PublishStep],
   template: `
     <p class="small"><a routerLink="/videos">← All videos</a></p>
     @if (d(); as d) {
@@ -17,6 +18,7 @@ import { PublishStep } from './steps/publish-step';
         <div>
           <h1>{{ d.title || d.job.topic }}</h1>
           <div class="small muted">@if (d.options.shape === 'long') { <span class="chip">▭ Long video · 16:9</span> }
+            @if (d.category) { <span class="chip">{{ d.category }}</span> }
             {{ d.job.date ?? 'free topic' }}{{ d.job.day ? ' · day ' + d.job.day : '' }}
             @if (d.timing) { · {{ d.timing.duration.toFixed(0) }} s }</div>
         </div>
@@ -45,12 +47,22 @@ import { PublishStep } from './steps/publish-step';
               @for (l of langs; track l[0]) { <option [value]="l[0]">{{ l[1] }}</option> }
             </select>
           </label>
+          @if (d.options.style) {
+            <label class="small" title="A few soft sounds on figures, drawings and some cuts">Sounds
+              <select [ngModel]="d.options.sfx ? 'on' : 'off'" (ngModelChange)="setSfx($event === 'on')" [disabled]="!!running()">
+                <option value="on">Soft effects</option><option value="off">None</option>
+              </select>
+            </label>
+          } @else if (d.one_click) {
+            <button (click)="restyle()" [disabled]="!!running()"
+              title="Make this video again in today's style: the series' voice and colour, new title and opening, real photos, closing line and sounds. The script is kept. You confirm the result again.">✨ Use the new style</button>
+          }
         </div>
       </div>
 
       <ol class="stepper">
         @for (s of d.steps; track s.key; let i = $index) {
-          <li [class]="s.status" [class.current]="panel() === s.key" (click)="panel.set(s.key)">
+          <li [class]="s.status" [class.current]="isCurrent(s.key)" (click)="show(s.key)">
             <span class="num">{{ s.status === 'done' ? '✓' : i + 1 }}</span>
             <span><b>{{ s.title }}</b><br /><span class="small">{{ statusText(s.status) }}</span></span>
           </li>
@@ -72,10 +84,13 @@ import { PublishStep } from './steps/publish-step';
       @if (error()) { <div class="banner error">{{ error() }}</div> }
 
       @switch (panel()) {
-        @case ('script') { <app-script-step [jobId]="d.job.id" [version]="version()" [busy]="!!running()"
+        @case ('confirm') { <app-confirm-step [job]="d" [version]="version()" [busy]="!!running()"
+                             (task)="track($event)" (changed)="refresh()" (goto)="show($event)" /> }
+        @case ('script') { <app-script-step [jobId]="d.job.id" [version]="version()" [busy]="!!running()" [oneClick]="!!d.one_click"
                             (task)="track($event)" (changed)="refresh()" /> }
         @case ('pictures') { <app-pictures-step [jobId]="d.job.id" [version]="version()" [busy]="!!running()" [wide]="d.options.shape === 'long'"
-                              [step]="d.steps[1]" (task)="track($event)" (changed)="refresh()" /> }
+                              [photosPossible]="d.options.visuals === 'animated'" [photos]="!!d.options.photos"
+                              [step]="d.steps[1]" [oneClick]="!!d.one_click" (task)="track($event)" (changed)="refresh()" /> }
         @case ('video') { <app-video-step [job]="d" [version]="version()" [busy]="!!running()"
                            (task)="track($event)" (changed)="refresh()" (goto)="panel.set($event)" /> }
         @case ('publish') { <app-publish-step [job]="d" [version]="version()" /> }
@@ -153,13 +168,36 @@ export class JobPage implements OnDestroy {
       if (d.task) this.task.set(d.task);
       if (!this.chosePanel || (wasRunning && !this.running())) {
         const cur = d.steps.find((s) => s.status !== 'done');
-        this.panel.set(cur ? cur.key : 'publish');
+        // one click: the finished video is the page; the steps are there to change things
+        this.panel.set(!cur ? 'publish' : d.one_click ? 'confirm' : cur.key);
         this.chosePanel = true;
       }
       this.version.update((v) => v + 1);
       this.error.set('');
     } catch (e) { this.error.set(errorText(e)); }
     this.schedule();
+  }
+
+  /** Open a step; with one click "Video" is the confirm page (its subtitles stay editable). */
+  show(key: string) {
+    this.panel.set(key === 'subtitles' ? 'video' : key === 'video' && this.d()?.one_click ? 'confirm' : key);
+  }
+  isCurrent(key: string) {
+    const p = this.panel();
+    return p === key || (key === 'video' && p === 'confirm');
+  }
+
+  async setSfx(sfx: boolean) {
+    try {
+      await this.api.setOptions(this.id(), { sfx });
+      const d = this.d();
+      if (d && d.files['final.mp4']) await this.cont(); else await this.refresh();
+    } catch (e) { this.error.set(errorText(e)); }
+  }
+
+  async restyle() {
+    try { this.track(await this.api.run(this.id(), 'restyle')); }
+    catch (e) { this.error.set(errorText(e)); }
   }
 
   private schedule() {

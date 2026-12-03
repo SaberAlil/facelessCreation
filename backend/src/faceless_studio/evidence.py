@@ -17,9 +17,13 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import re
 import time
+import urllib.error
+import urllib.request
 import urllib.robotparser
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
@@ -76,16 +80,35 @@ def reputable(url: str) -> bool:
 _ROBOTS: dict[str, urllib.robotparser.RobotFileParser | None] = {}
 
 
+def _read_robots(base: str, agent: str, timeout: float = 10.0
+                 ) -> urllib.robotparser.RobotFileParser | None:
+    """A site's robots.txt, with a time limit (RobotFileParser.read has none: one silent
+    server would stop the whole queue). Same rules: 401/403 = nothing allowed, other 4xx =
+    everything allowed; unreadable = None."""
+    rp = urllib.robotparser.RobotFileParser(f"{base}/robots.txt")
+    req = urllib.request.Request(  # noqa: S310 (http/https only: reputable())
+        f"{base}/robots.txt", headers={"User-Agent": agent})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (http/https only)
+            rp.parse(r.read(500_000).decode("utf-8", "replace").splitlines())
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            rp.disallow_all = True
+        elif 400 <= e.code < 500:
+            rp.allow_all = True
+        else:
+            return None
+    except (OSError, ValueError, http.client.HTTPException):
+        return None
+    return rp
+
+
 def robots_allowed(url: str, agent: str = WIKI_UA) -> bool:
     """robots.txt says we may fetch this URL (unreadable robots.txt = not allowed)."""
     u = urlparse(url)
     base = f"{u.scheme}://{u.netloc}"
     if base not in _ROBOTS:
-        rp = urllib.robotparser.RobotFileParser(f"{base}/robots.txt")
-        try:
-            rp.read()
-        except OSError:
-            rp = None
+        rp = _read_robots(base, agent)
         _ROBOTS[base] = rp
     rp = _ROBOTS[base]
     return bool(rp and rp.can_fetch(agent, url))
@@ -97,6 +120,14 @@ def wikipedia_references(title: str, limit: int = 60) -> list[str]:
                       "ellimit": limit, "redirects": 1, "format": "json"}, 20)
     page = next(iter(data.get("query", {}).get("pages", {}).values()), {})
     return [x.get("*") or x.get("url", "") for x in page.get("extlinks", [])]
+
+
+def names_subject(title: str, text: str) -> bool:
+    """The text uses at least one of the article title's own words."""
+    bare = re.sub(r"\([^)]*\)", "", title).lower()
+    words = [w.rstrip("s") for w in re.findall(r"[a-z0-9]+", bare)
+             if len(w) > 3 and w not in ("history", "list")]
+    return not words or any(w in text.lower() for w in words)
 
 
 def reference_sources(research: Research, topic: str, max_new: int = 3,
@@ -117,24 +148,52 @@ def reference_sources(research: Research, topic: str, max_new: int = 3,
         except (FacelessError, OSError) as e:
             log.append(f"references of {title}: {e}")
             continue
-        for url in links:
+        def read(url: str) -> Source | Exception | None:
+            try:
+                if not allowed(url):
+                    return None
+                return fetch(url, "E0", topic=topic, max_chars=max_chars)
+            except Exception as e:  # noqa: BLE001 (network/site errors: try the next one)
+                return e
+
+        def side_by_side(links: list[str] = links):
+            """(url, page) in order: up to four different sites are read at the same time; a
+            site that gave nothing may be tried again with its next link."""
+            left = list(links)
+            while left and len(out) < max_new:
+                batch: list[str] = []
+                for u in left:
+                    if site_of(u) not in have | {site_of(b) for b in batch}:
+                        batch.append(u)
+                    if len(batch) == 4:
+                        break
+                if not batch:
+                    return
+                left = [u for u in left if u not in batch]
+                with ThreadPoolExecutor(4) as pool:
+                    yield from zip(batch, list(pool.map(read, batch)), strict=True)
+                time.sleep(pause_s)
+
+        for url, got in side_by_side():
             if len(out) >= max_new:
                 break
-            if site_of(url) in have:
-                continue
-            if not allowed(url):
+            if got is None:
                 log.append(f"robots.txt disallows {url}")
                 continue
             n += 1
-            sid = f"E{len(out) + 1}"
-            try:
-                time.sleep(pause_s)
-                src = fetch(url, sid, topic=topic, max_chars=max_chars)
-            except Exception as e:  # noqa: BLE001 (network/site errors: try the next one)
-                log.append(f"{url}: {e}")
+            if isinstance(got, Exception):
+                log.append(f"{url}: {got}")
                 continue
+            sid = f"E{len(out) + 1}"
+            src = got.model_copy(update={"id": sid})
             if len(src.excerpt) < 500:  # landing pages, paywalls, abstracts only
                 log.append(f"{url}: too little text")
+                continue
+            # a page that never names its subject was moved or redirected (a NASA link that
+            # now opens the news page); papers keep their own title and abstract
+            if not re.search(r"(^|\.)doi\.org$", urlparse(url).hostname or "") and \
+                    not names_subject(title, f"{src.title} {src.excerpt}"):
+                log.append(f"{url}: does not mention {title}")
                 continue
             src.notes = f"Cited by {s.title}; fetched automatically on {date.today()}."
             out.append(src)
@@ -333,6 +392,7 @@ def check_evidence(script: Script, research: Research, min_sites: int = 2,
         texts = {s.id: f"{s.title}. {s.excerpt}" for s in research.sources if s.excerpt}
     primary = {s.id for s in research.sources if s.notes.upper().startswith("PRIMARY:")}
     sites = {s.id: site_of(str(s.url)) if s.url else s.id for s in research.sources}
+    unknown = {s.id for s in research.sources if s.notes.startswith("WEB:")}
     out: list[ClaimEvidence] = []
     for c in script.claims:
         ce = ClaimEvidence(c.id, c.text, "unsupported")
@@ -347,9 +407,11 @@ def check_evidence(script: Script, research: Research, min_sites: int = 2,
             elif sid in c.source_ids:
                 ce.notes.append(f"{sid}: {why}")
         ce.sites = sorted({sites.get(s, s) for s in ce.supported_by})
+        # two unknown websites confirm nothing: one must be Wikipedia or a trusted site
+        known = any(s not in unknown for s in ce.supported_by)
         if ce.contradicted_by:
             ce.status = "conflicting"
-        elif len(ce.sites) >= min_sites:
+        elif len(ce.sites) >= min_sites and known:
             ce.status = "verified"
         elif any(s in primary for s in ce.supported_by):
             ce.status = "primary"
@@ -380,3 +442,118 @@ def check_evidence(script: Script, research: Research, min_sites: int = 2,
         status="insufficient" if problems else "verified", method=METHOD,
         claims=out, uncovered_numbers=uncovered, problems=problems,
         uncovered_names=uncovered_names)
+
+
+def likely_sources(text: str, research: Research, share: float = 0.5) -> list[str]:
+    """Sources (at most two) that use most of a sentence's content words."""
+    words = _content(text)
+    if not words:
+        return []
+    scored = [(len(words & _content(f"{s.title} {s.excerpt}")) / len(words), s.id)
+              for s in research.sources]
+    return [sid for sc, sid in sorted(scored, reverse=True)[:2] if sc >= share]
+
+
+# ------------------------------------------------- second sources for figures
+def wikipedia_html(title: str) -> str:
+    """Rendered HTML of an English Wikipedia article (with its reference list)."""
+    data = _wiki_get({"action": "parse", "page": title, "prop": "text", "formatversion": 2,
+                      "redirects": 1, "format": "json"}, 30)
+    return (data.get("parse") or {}).get("text") or ""
+
+
+def _strip(fragment: str) -> str:
+    import html as _html
+    fragment = re.sub(r"<style\b.*?</style>", " ", fragment, flags=re.S)
+    # "384<span style=margin-left:.25em>399</span>": digit groups split only by tags
+    fragment = re.sub(r"(?<=\d)(?:<[^>]+>)+(?=\d{3}(?!\d))", "", fragment)
+    text = _html.unescape(re.sub(r"<[^>]+>", " ", fragment))
+    text = re.sub(r"(?<=\d)[\u2009\u202f\u00a0](?=\d{3}(?!\d))", ",", text)  # 384 399
+    return " ".join(text.split())
+
+
+def cited_urls(page_html: str, claim_text: str) -> list[str]:
+    """External URLs Wikipedia cites for the block (paragraph, list item or table row)
+    that states all of the claim's figures. Follows shortened footnotes ("Lang 2011,
+    p. 3") to their bibliography entry. Table rows fall back to the table's caption notes.
+    """
+    import html as _html
+    cq = [q for q in Q.parse(claim_text) if q.kind not in ("year", "decade")]
+    if not cq:
+        return []
+    refs = {_html.unescape(m.group(1)): m.group(2) for m in
+            re.finditer(r'<li id="([^"]+)"(.*?)</li>', page_html, re.S)}
+    biblio = {_html.unescape(m.group(1)): m.group(2) for m in
+              re.finditer(r'id="(CITEREF[^"]+)"(.*?)</cite>', page_html, re.S)}
+
+    def urls_of(note: str) -> list[str]:
+        body = refs.get(note, "")
+        found = re.findall(r'href="(https?://[^"]+)"', body)
+        for target in re.findall(r'href="#(CITEREF[^"]+)"', body):
+            found += re.findall(r'href="(https?://[^"]+)"', biblio.get(_html.unescape(target),
+                                                                     ""))
+        return [_html.unescape(u) for u in found]
+
+    out: list[str] = []
+    for m in re.finditer(r"<(p|tr|li)\b([^>]*)>(.*?)</\1>", page_html, re.S):
+        if 'id="cite' in m.group(2):
+            continue  # the reference list itself
+        ok, _ = Q.supported(cq, Q.parse(_strip(m.group(3))))
+        if not ok:
+            continue
+        notes = re.findall(r'href="#(cite_note-[^"]+)"', m.group(3))
+        if not notes and m.group(1) == "tr":
+            start = page_html.rfind("<table", 0, m.start())
+            head = page_html[start:page_html.find("</tr>", start)] if start >= 0 else ""
+            notes = re.findall(r'href="#(cite_note-[^"]+)"', head)
+        for n in notes:
+            for u in urls_of(_html.unescape(n)):
+                if u not in out:
+                    out.append(u)
+    return out
+
+
+def figure_sources(research: Research, claims: list[tuple[str, str]], have_sites: set[str],
+                   max_new: int = 4, html_for=wikipedia_html, fetch=fetch_any,
+                   allowed=robots_allowed, pause_s: float = 1.0
+                   ) -> tuple[list[Source], list[str]]:
+    """Second sources for figure claims (``claims``: (claim id, text) lacking a second
+    site): the references Wikipedia cites where it states the claim's figures. Reputable
+    hosts only, robots.txt respected, one source per site, never a site already used."""
+    log: list[str] = []
+    out: list[Source] = []
+    sites = set(have_sites)
+    for s in research.sources:
+        if len(out) >= max_new or not s.url or "wikipedia.org" not in str(s.url):
+            continue
+        title = s.title.removesuffix(" (Wikipedia)")
+        try:
+            page = html_for(title)
+        except (FacelessError, OSError) as e:
+            log.append(f"{title}: {e}")
+            continue
+        for cid, text in claims:
+            for url in cited_urls(page, text):
+                if len(out) >= max_new:
+                    break
+                if not reputable(url) or site_of(url) in sites:
+                    continue
+                if not allowed(url):
+                    log.append(f"robots.txt disallows {url}")
+                    continue
+                try:
+                    time.sleep(pause_s)
+                    src = fetch(url, f"F{len(out) + 1}", topic=text, max_chars=4000)
+                except Exception as e:  # noqa: BLE001 (site errors: try the next one)
+                    log.append(f"{url}: {e}")
+                    continue
+                verdict, why, _ = assess(text, f"{src.title}. {src.excerpt}")
+                if verdict != "supports":  # e.g. a paper's title only, no figures
+                    log.append(f"{url}: does not state the figures ({why})")
+                    continue
+                src.notes = f"Cited by {s.title} for claim {cid}; fetched {date.today()}."
+                out.append(src)
+                sites.add(site_of(url))
+                log.append(f"F{len(out)}: {url} (for claim {cid})")
+    log.append(f"{len(out)} figure source(s) added")
+    return out, log
