@@ -1,0 +1,269 @@
+{
+ "question": "When did the Titanic sink?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Sinking_of_the_Titanic"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/Titanic"
+  },
+  {
+   "id": "P3",
+   "url": "https://en.wikipedia.org/wiki/RMS_Carpathia"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/Wreck_of_the_Titanic"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Lifeboats_of_the_Titanic"
+  }
+ ],
+ "short": {
+  "title": "When Did the Titanic Sink?",
+  "answer": "The Titanic sank in the early hours of April 15, 1912, about two hours and forty minutes after hitting an iceberg in the North Atlantic on her maiden voyage.",
+  "scenes": [
+   {
+    "say": "At 11:40 p.m. on April 14, 1912, lookouts on the Titanic saw an iceberg dead ahead. It was too late to avoid it. The ship was on her maiden voyage, from Southampton to New York.",
+    "photo": "File:Titanic Iceberg 1912.jpg",
+    "label": "Iceberg photographed near the wreck site, 1912"
+   },
+   {
+    "say": "The ice scraped along the right side of the ship, opening several of her front compartments to the sea. She was designed to survive four flooded compartments. Five were open.",
+    "photo": "File:RMS Titanic 3.jpg",
+    "label": "RMS Titanic, 1912"
+   },
+   {
+    "say": "There were lifeboats for only about half of the roughly 2,200 people on board.",
+    "photo": "File:Photograph of two lifeboats carying TITANIC survivors. The folowing caption appears on the back of the mat, \"Boat No... - NARA - 278336.jpg",
+    "label": "Titanic lifeboats approaching the Carpathia"
+   },
+   {
+    "say": "At 2:20 a.m. on April 15, the Titanic broke apart and sank. More than 1,500 people died in the freezing water."
+   },
+   {
+    "say": "The ship Carpathia arrived about two hours later and rescued around 700 survivors. It reached New York three days later.",
+    "photo": "File:RMS Carpathia.jpg",
+    "label": "RMS Carpathia"
+   },
+   {
+    "say": "The wreck was found in 1985, almost four kilometers down."
+   },
+   {
+    "say": "The Titanic sank on April 15, 1912, two hours and forty minutes after hitting an iceberg, on her very first voyage.",
+    "photo": "File:Titanic wreck bow.jpg",
+    "label": "The bow of the Titanic wreck"
+   }
+  ],
+  "platform": {
+   "youtube_title": "When Did the Titanic Sink?",
+   "youtube_description": "April 15, 1912, 2:20 a.m.: the Titanic sank two hours and forty minutes after hitting an iceberg on her maiden voyage.",
+   "tiktok_caption": "April 15, 1912, 2:20 a.m.: the Titanic sank two hours and forty minutes after hitting an iceberg on her maiden voyage.",
+   "instagram_caption": "April 15, 1912, 2:20 a.m.: the Titanic sank two hours and forty minutes after hitting an iceberg on her maiden voyage.",
+   "hashtags": [
+    "#Titanic",
+    "#History",
+    "#Ocean",
+    "#Shipwreck",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "When Did the Titanic Sink?",
+  "answer": "The Titanic sank in the early hours of April 15, 1912, about two hours and forty minutes after hitting an iceberg in the North Atlantic on her maiden voyage.",
+  "scenes": [
+   {
+    "say": "The night was clear, cold and moonless, and the sea was perfectly flat. The lookouts had only starlight to see by.",
+    "photo": "File:Titanic Iceberg 1912.jpg",
+    "label": "Iceberg photographed near the wreck site, 1912"
+   },
+   {
+    "say": "Then, at 11:40 p.m., one of them saw a dark shape ahead, rang the bell three times and called the bridge: Iceberg, right ahead."
+   },
+   {
+    "say": "So when did the Titanic sink? The Titanic sank in the early hours of April 15, 1912, about two hours and forty minutes after hitting an iceberg in the North Atlantic on her maiden voyage."
+   },
+   {
+    "say": "The Titanic was a British passenger liner of the White Star Line. She was built in Belfast by the shipyard Harland and Wolff.",
+    "photo": "File:RMS Titanic ready for launch, 1911.jpg",
+    "label": "Titanic ready for launch, Belfast, 1911"
+   },
+   {
+    "say": "Her sister ship, the Olympic, had entered service a year earlier. The Titanic was slightly larger, and more luxurious."
+   },
+   {
+    "say": "When she entered service, she was the largest ship afloat, about 269 meters long, with nine decks and four huge funnels.",
+    "photo": "File:RMS Titanic 3.jpg",
+    "label": "RMS Titanic, 1912"
+   },
+   {
+    "say": "She was built for luxury. First-class passengers had a swimming pool, a gym, a Turkish bath, restaurants and a grand staircase under a glass dome.",
+    "photo": "File:Grand Staircase aboard the RMS Olympic (William H. Rau 1911).jpg",
+    "label": "Grand staircase of the Olympic, Titanic's sister ship"
+   },
+   {
+    "say": "She also had new safety features, such as watertight compartments with doors that could be closed from the bridge. A shipbuilding magazine described her as practically unsinkable."
+   },
+   {
+    "say": "On April 10, 1912, the Titanic left Southampton, in England, on her first voyage to New York. She called at Cherbourg in France and Queenstown in Ireland on the way.",
+    "photo": "File:RMS Titanic in Southampton, April 9th of 1912.jpg",
+    "label": "Titanic at Southampton, April 1912"
+   },
+   {
+    "say": "As she left, the Titanic's wake pulled a smaller ship, the New York, away from its moorings. The two nearly collided. Some saw it as a bad omen."
+   },
+   {
+    "say": "On board were around 2,200 people: some of the richest people in the world in first class, and many emigrants hoping for a new life in America in third class."
+   },
+   {
+    "say": "Among them were John Jacob Astor, one of the richest men in the world, and Isidor and Ida Straus, owners of Macy's department store."
+   },
+   {
+    "say": "Her captain was Edward Smith, one of the most experienced captains of the White Star Line."
+   },
+   {
+    "say": "On April 14, the ship's radio operators received several warnings from other ships about ice in the area. The Titanic kept up a high speed."
+   },
+   {
+    "say": "One of the last warnings, from the Californian, came at about 11 p.m. The Titanic's busy radio operator, sending passengers' private messages, cut it off."
+   },
+   {
+    "say": "When the lookout spotted the iceberg, the officer on duty, William Murdoch, ordered the ship turned and the engines stopped. The bow swung slowly to the left."
+   },
+   {
+    "say": "It was not enough. About 37 seconds after the warning, the iceberg scraped along the right side of the ship, below the waterline."
+   },
+   {
+    "say": "Murdoch closed the watertight doors. Down in the boiler rooms, stokers saw the sea burst through the side of the ship."
+   },
+   {
+    "say": "There was no huge crash. Some passengers barely felt it. Pieces of ice fell onto the deck, and a few played with them."
+   },
+   {
+    "say": "But below, the sea was pouring in. The iceberg had damaged the hull along about 90 meters, opening the first five or six compartments."
+   },
+   {
+    "say": "The Titanic was designed to stay afloat with up to four front compartments flooded. With more than that, the water would spill from one compartment into the next."
+   },
+   {
+    "say": "Thomas Andrews, the ship's designer, inspected the damage. He told the captain that the ship would sink, probably within an hour or two."
+   },
+   {
+    "say": "Some passengers went back to bed. The ship was brightly lit and warm, and the danger seemed unreal."
+   },
+   {
+    "say": "Shortly after midnight, the captain ordered the lifeboats uncovered and the radio operators to call for help."
+   },
+   {
+    "say": "The ship also fired white distress rockets into the sky, hoping a nearby vessel would see them."
+   },
+   {
+    "say": "And now the biggest problem appeared. The Titanic had 20 lifeboats, with room for about 1,178 people, about half of those on board.",
+    "photo": "File:Photograph of two lifeboats carying TITANIC survivors. The folowing caption appears on the back of the mat, \"Boat No... - NARA - 278336.jpg",
+    "label": "Titanic lifeboats approaching the Carpathia"
+   },
+   {
+    "say": "That met the regulations of the time, because they were written for much smaller ships. The idea was that boats would ferry passengers to rescue ships."
+   },
+   {
+    "say": "The order was women and children first. But the crew had never done a proper lifeboat drill, and many passengers did not believe the ship could sink."
+   },
+   {
+    "say": "So the first boats left half empty. The first one, lifeboat 7, was lowered at around 12:45 a.m. with only about 28 people in it, though it could hold 65."
+   },
+   {
+    "say": "In some boats, crew members had to persuade women to leave their husbands. Many refused, and stayed behind."
+   },
+   {
+    "say": "Meanwhile the radio operators, Jack Phillips and Harold Bride, sent distress calls, including the new signal, SOS."
+   },
+   {
+    "say": "The closest ship to answer was the Carpathia, about 107 kilometers away. Her captain, Arthur Rostron, turned toward the Titanic at full speed, through the ice field.",
+    "photo": "File:RMS Carpathia.jpg",
+    "label": "RMS Carpathia"
+   },
+   {
+    "say": "Rostron posted extra lookouts, and the Carpathia raced at her top speed, swerving around icebergs in the dark."
+   },
+   {
+    "say": "Another ship, the Californian, was probably much closer, close enough to see the Titanic's lights. But her radio operator had gone to bed, and her crew did not understand the rockets they saw.",
+    "photo": "File:Californian.jpg",
+    "label": "SS Californian"
+   },
+   {
+    "say": "On the Titanic, the band played on deck to keep people calm. The bow sank lower and lower, and the stern began to rise out of the water."
+   },
+   {
+    "say": "At around 2:05 a.m., the last lifeboat was lowered. More than 1,500 people were still on board."
+   },
+   {
+    "say": "At about 2:17 a.m., the lights went out. Moments later, the ship broke in two between the third and fourth funnels."
+   },
+   {
+    "say": "For years, many believed the ship had sunk in one piece. The discovery of the wreck proved that it had broken in two."
+   },
+   {
+    "say": "At 2:20 a.m. on April 15, 1912, the Titanic disappeared beneath the surface."
+   },
+   {
+    "say": "Hundreds of people were left in the water, at about minus two degrees Celsius. Most died of the cold within minutes. Only one lifeboat went back to look for survivors."
+   },
+   {
+    "say": "At around 4 a.m., the Carpathia arrived. Over the next hours, she picked up about 705 survivors from the lifeboats, and took them to New York.",
+    "photo": "File:Carpathia - Titanic lifeboats.jpg",
+    "label": "Titanic lifeboats aboard the Carpathia"
+   },
+   {
+    "say": "The Carpathia reached New York on the evening of April 18, where around 40,000 people were waiting in the rain."
+   },
+   {
+    "say": "More than 1,500 people died. Captain Smith, Thomas Andrews, Jack Phillips and the members of the band were among them."
+   },
+   {
+    "say": "More men than women died, and far more third-class passengers than first-class passengers."
+   },
+   {
+    "say": "The disaster shocked the world. Inquiries in the United States and Britain led to new rules for safety at sea."
+   },
+   {
+    "say": "In 1914, the first International Convention for the Safety of Life at Sea was agreed. Ships had to carry enough lifeboats for everyone, hold lifeboat drills and keep their radios staffed day and night."
+   },
+   {
+    "say": "An International Ice Patrol was set up to watch for icebergs in the North Atlantic. It still operates today."
+   },
+   {
+    "say": "For decades the wreck lay undiscovered. Then, on September 1, 1985, a French and American expedition found it, at a depth of about 3,800 meters.",
+    "photo": "File:Titanic wreck bow.jpg",
+    "label": "The bow of the Titanic wreck, 2004"
+   },
+   {
+    "say": "The two halves lie about 600 meters apart on the sea floor, surrounded by a field of debris. Slowly, bacteria are eating away at the steel."
+   },
+   {
+    "say": "So, when did the Titanic sink? In the early hours of April 15, 1912, about two hours and forty minutes after hitting an iceberg in the North Atlantic on her maiden voyage."
+   },
+   {
+    "say": "She sailed for only four days. More than a century later, we still remember that night.",
+    "photo": "File:Titanic wreck bow.jpg",
+    "label": "The bow of the Titanic wreck"
+   }
+  ],
+  "platform": {
+   "youtube_title": "When Did the Titanic Sink?",
+   "youtube_description": "The full timeline of the Titanic's last night: the ice warnings, the iceberg at 11:40 p.m., the lifeboats, the rescue by the Carpathia, and the rules that changed afterwards.",
+   "tiktok_caption": "The full timeline of the Titanic's last night: the ice warnings, the iceberg at 11:40 p.m., the lifeboats, the rescue by the Carpathia, and the rules that changed afterwards.",
+   "instagram_caption": "The full timeline of the Titanic's last night: the ice warnings, the iceberg at 11:40 p.m., the lifeboats, the rescue by the Carpathia, and the rules that changed afterwards.",
+   "hashtags": [
+    "#Titanic",
+    "#History",
+    "#Ocean",
+    "#Shipwreck",
+    "#5WKnow"
+   ]
+  }
+ }
+}

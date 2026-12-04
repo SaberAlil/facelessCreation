@@ -1,0 +1,278 @@
+{
+ "question": "What is the Voynich Manuscript?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Voynich_manuscript"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/Wilfrid_Voynich"
+  },
+  {
+   "id": "P3",
+   "url": "https://en.wikipedia.org/wiki/Beinecke_Rare_Book_%26_Manuscript_Library"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/Rudolf_II,_Holy_Roman_Emperor"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Johannes_Marcus_Marci"
+  }
+ ],
+ "short": {
+  "title": "What Is the Voynich Manuscript?",
+  "answer": "The Voynich manuscript is an illustrated book from the early 1400s, written in an unknown script that nobody has ever been able to read.",
+  "scenes": [
+   {
+    "say": "This book is about 600 years old. Nobody on Earth can read a single word of it.",
+    "photo": "File:Voynich Manuscript (32).jpg",
+    "label": "A plant page, Voynich manuscript"
+   },
+   {
+    "say": "It is the Voynich manuscript: around 240 pages of an unknown script, with drawings of strange plants, star charts and women bathing in green pools. The writing flows smoothly, letter after letter."
+   },
+   {
+    "say": "Carbon dating shows that its vellum was made in the early 1400s. Some people once thought Voynich faked it himself. The dating ruled that out."
+   },
+   {
+    "say": "It is named after Wilfrid Voynich, a book dealer who bought it in 1912. Long before that, an emperor, Rudolf the Second, is said to have paid 600 gold ducats for it. Since 1969 it has been kept at Yale University.",
+    "photo": "File:Hans von Aachen - Portrait of Emperor Rudolf II.jpg",
+    "label": "Emperor Rudolf II",
+    "who": "Rudolf II"
+   },
+   {
+    "say": "Codebreakers who cracked military codes in the Second World War tried and failed. So have computers. Statistics show the text behaves a lot like a real language.",
+    "photo": "File:Voynich manuscript astronomical example 70r crop.jpg",
+    "label": "A zodiac page, Voynich manuscript"
+   },
+   {
+    "say": "Maybe it is a code, an invented language, or an elaborate hoax. The answer is still unknown."
+   },
+   {
+    "say": "The Voynich manuscript is an illustrated book from the early 1400s, written in a script that nobody has ever been able to read.",
+    "photo": "File:68r.jpg",
+    "label": "Voynich manuscript, page 68r"
+   }
+  ],
+  "platform": {
+   "youtube_title": "What Is the Voynich Manuscript?",
+   "youtube_description": "A 600-year-old book full of strange plants, star charts and bathing women, written in a script that nobody has ever been able to read.",
+   "tiktok_caption": "A 600-year-old book full of strange plants, star charts and bathing women, written in a script that nobody has ever been able to read.",
+   "instagram_caption": "A 600-year-old book full of strange plants, star charts and bathing women, written in a script that nobody has ever been able to read.",
+   "hashtags": [
+    "#Voynich",
+    "#Mystery",
+    "#History",
+    "#Books",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "What Is the Voynich Manuscript?",
+  "answer": "The Voynich manuscript is an illustrated book from the early 1400s, written in an unknown script that nobody has ever been able to read.",
+  "scenes": [
+   {
+    "say": "In a library at Yale University, there is a small book that has defeated codebreakers, linguists and computers for more than a hundred years.",
+    "photo": "File:Beinecke Rare Book & Manuscript Library (54106261813).jpg",
+    "label": "Beinecke Library, Yale University"
+   },
+   {
+    "say": "Every page is covered in neat, flowing handwriting. Every word looks like it means something. And nobody can read any of it.",
+    "photo": "File:Voynich manuscript (head).jpg",
+    "label": "The Voynich manuscript"
+   },
+   {
+    "say": "So what is the Voynich manuscript? It is an illustrated book from the early 1400s, written in an unknown script that nobody has ever been able to read."
+   },
+   {
+    "say": "It is a handwritten book on vellum, a thin material made from animal skin. Around 240 pages survive. Some pages fold out into large sheets."
+   },
+   {
+    "say": "The pages are about 23 by 16 centimeters, roughly the size of a modern paperback, though the book is thicker."
+   },
+   {
+    "say": "The text runs from left to right in an alphabet of its own. About 20 to 30 different letters appear again and again, and they match no known writing system."
+   },
+   {
+    "say": "The words are separated by spaces, just like in a normal book, and there are tens of thousands of them."
+   },
+   {
+    "say": "And then there are the pictures. They are drawn in ink and painted in green, brown, blue and red.",
+    "photo": "File:Voynich Manuscript (32).jpg",
+    "label": "A plant page, Voynich manuscript"
+   },
+   {
+    "say": "The biggest section looks like a herbal, a book about plants. Each page shows a plant with roots, leaves and flowers. But most of these plants cannot be matched to any real species.",
+    "photo": "File:Voynich Manuscript (177).jpg",
+    "label": "A page of the Voynich manuscript"
+   },
+   {
+    "say": "Botanists have proposed matches for a handful of them, and argued about every one."
+   },
+   {
+    "say": "Another section seems to be about astronomy or astrology. There are circular charts with suns, moons and stars, and some signs of the zodiac, such as fish for Pisces and a bull for Taurus.",
+    "photo": "File:Voynich manuscript astronomical example 70r crop.jpg",
+    "label": "A zodiac page, Voynich manuscript"
+   },
+   {
+    "say": "Some of the zodiac pages show small women standing in circles, each holding a star."
+   },
+   {
+    "say": "The strangest part shows small women bathing in green and blue pools, connected by tubes and pipes that look almost like organs of the body."
+   },
+   {
+    "say": "One large fold-out page is covered with nine circles, linked by causeways, which researchers call the rosettes.",
+    "photo": "File:68r.jpg",
+    "label": "Voynich manuscript, page 68r"
+   },
+   {
+    "say": "Some researchers see a map in it, with towns, castles or volcanoes. Others think it shows the heavens, or something else entirely."
+   },
+   {
+    "say": "Other pages show jars and small parts of plants, like a pharmacy. The last section is pages of short paragraphs, each marked with a little star."
+   },
+   {
+    "say": "How old is it? For a long time, people guessed. Then, in 2009, scientists at the University of Arizona carbon dated the vellum."
+   },
+   {
+    "say": "Four small samples were taken from different pages, and they all gave similar dates."
+   },
+   {
+    "say": "The results showed that the animal skins were made between 1404 and 1438. The book was most likely written soon after, in the early fifteenth century."
+   },
+   {
+    "say": "That ruled out a popular theory that the book was a fake made by Voynich himself in the twentieth century. The vellum is genuinely old."
+   },
+   {
+    "say": "The first clear record of the book comes from the seventeenth century, in a letter from 1665 or 1666."
+   },
+   {
+    "say": "Johannes Marcus Marci, a scholar in Prague, sent the manuscript to Athanasius Kircher, a famous Jesuit in Rome, who claimed he could read Egyptian hieroglyphs. Marci hoped Kircher could read this too."
+   },
+   {
+    "say": "Kircher's readings of hieroglyphs later turned out to be wrong. If he studied this book, his notes on it are lost."
+   },
+   {
+    "say": "In the letter, Marci repeated a story: the book had once been bought by the Holy Roman Emperor Rudolf the Second, for 600 gold ducats.",
+    "photo": "File:Hans von Aachen - Portrait of Emperor Rudolf II.jpg",
+    "label": "Emperor Rudolf II",
+    "who": "Rudolf II"
+   },
+   {
+    "say": "Some have suggested that the seller was the English scholar John Dee, who visited Rudolf's court, but the evidence for that is weak."
+   },
+   {
+    "say": "Rudolf, who ruled from Prague, loved strange objects, alchemy and astrology. A mysterious book would have suited his famous collection."
+   },
+   {
+    "say": "There is a faint name on the first page, too: Jacobus Horcicky de Tepenecz, who ran Rudolf's botanical gardens. It suggests he owned the book for a while."
+   },
+   {
+    "say": "After Kircher, the trail goes cold for about 250 years. The book seems to have stayed in Jesuit hands in Rome.",
+    "photo": "File:Villa Mondragone stampa Matteo Greuter 1620 img063.jpg",
+    "label": "Villa Mondragone, 1620 print"
+   },
+   {
+    "say": "In 1912 a Polish-born book dealer, Wilfrid Voynich, bought it from the Jesuits at the Villa Mondragone, near Rome. That is why it carries his name.",
+    "photo": "File:Wilfrid Michael Voynich.jpg",
+    "label": "Wilfrid Voynich",
+    "who": "Wilfrid Voynich"
+   },
+   {
+    "say": "For years Voynich kept quiet about where exactly he had found it. Only later did the real source, the Jesuit villa, come to light."
+   },
+   {
+    "say": "Voynich spent the rest of his life trying to understand it, and to sell it. He died in 1930 without succeeding at either."
+   },
+   {
+    "say": "His wife, Ethel Voynich, a well-known novelist, kept it after his death."
+   },
+   {
+    "say": "After passing through other hands, the book was bought by a rare-book dealer, Hans Kraus. He found no buyer either, and in 1969 he gave it to Yale University."
+   },
+   {
+    "say": "Today it is kept at Yale's Beinecke Rare Book and Manuscript Library, under the catalog number MS 408.",
+    "photo": "File:Yale University's Beinecke Rare Book and Manuscript Library.jpg",
+    "label": "Beinecke Library, Yale University"
+   },
+   {
+    "say": "Many people have claimed to have solved it. In 1921 a professor, William Newbold, announced that he had decoded it. His readings were later shown to come from cracks in the ink, seen under a magnifying glass."
+   },
+   {
+    "say": "He believed the book was written by Roger Bacon, a thirteenth-century English friar, which the carbon dating later showed was impossible."
+   },
+   {
+    "say": "During and after the Second World War, some of the best codebreakers in the world worked on it, including William Friedman, who had led the team that broke a Japanese cipher machine."
+   },
+   {
+    "say": "Friedman eventually concluded that it was probably an early attempt at an artificial language."
+   },
+   {
+    "say": "They made careful copies of the text and studied it for years. The book kept its secret."
+   },
+   {
+    "say": "Then came computers. Researchers counted the letters and words and studied how they repeat. They found something surprising."
+   },
+   {
+    "say": "In 2013 a study found that the text contains clusters of related words, like keywords in real texts about a topic."
+   },
+   {
+    "say": "The text follows patterns similar to real languages. Some words are very common and many are rare, in the same proportions you see in English or Latin."
+   },
+   {
+    "say": "But it also has strange features. Words often repeat two or three times in a row. And some letters appear only at the beginnings or endings of words."
+   },
+   {
+    "say": "So there are several main ideas. Perhaps it is a real language, written in an invented alphabet. Perhaps it is a code, hiding a known language."
+   },
+   {
+    "say": "Perhaps it is a constructed language, invented by its author. Or perhaps it is an elaborate hoax: meaningless text, made to look important and sold to a rich collector."
+   },
+   {
+    "say": "Each theory has a problem. A code from the 1400s would usually be simpler. An invented language would be rare for its time. And a hoax this large would have taken years of work."
+   },
+   {
+    "say": "In 2004 a researcher showed that text with similar features could be produced using a simple tool from the 1500s, a card with holes in it. But that does not prove the book is a hoax."
+   },
+   {
+    "say": "Every few years, a new solution makes headlines. So far, none has convinced the experts."
+   },
+   {
+    "say": "Some recent attempts have used artificial intelligence. They have produced bold claims, but so far, every claimed reading has fallen apart under checking."
+   },
+   {
+    "say": "The good news is that anyone can try. Yale has put high-resolution scans of every page online, free to view.",
+    "photo": "File:Voynich manuscript (tail).jpg",
+    "label": "The Voynich manuscript"
+   },
+   {
+    "say": "In 2016 an exact facsimile edition was printed in Spain, so that readers could hold a copy that looks and feels like the original."
+   },
+   {
+    "say": "So, what is the Voynich manuscript? An illustrated book from the early 1400s, written in an unknown script that nobody has ever been able to read."
+   },
+   {
+    "say": "Six hundred years later, its author's message is still waiting for its first reader.",
+    "photo": "File:Voynich Manuscript (32).jpg",
+    "label": "A plant page, Voynich manuscript"
+   }
+  ],
+  "platform": {
+   "youtube_title": "What Is the Voynich Manuscript?",
+   "youtube_description": "The Voynich manuscript: what is inside it, how old it is, the emperor who may have owned it, the codebreakers who failed, and the theories about what it really is.",
+   "tiktok_caption": "The Voynich manuscript: what is inside it, how old it is, the emperor who may have owned it, the codebreakers who failed, and the theories about what it really is.",
+   "instagram_caption": "The Voynich manuscript: what is inside it, how old it is, the emperor who may have owned it, the codebreakers who failed, and the theories about what it really is.",
+   "hashtags": [
+    "#Voynich",
+    "#Mystery",
+    "#History",
+    "#Books",
+    "#5WKnow"
+   ]
+  }
+ }
+}

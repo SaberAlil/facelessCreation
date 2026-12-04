@@ -1,0 +1,260 @@
+{
+ "question": "Who invented the internet?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/History_of_the_Internet"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/ARPANET"
+  },
+  {
+   "id": "P3",
+   "url": "https://en.wikipedia.org/wiki/Internet_protocol_suite"
+  },
+  {
+   "id": "P4",
+   "url": "https://www.internetsociety.org/internet/history-internet/brief-history-internet/",
+   "title": "Brief History of the Internet",
+   "publisher": "Internet Society"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/World_Wide_Web"
+  }
+ ],
+ "short": {
+  "title": "Who Invented the Internet?",
+  "answer": "No single person invented the internet, but Vint Cerf and Bob Kahn come closest: they designed TCP/IP, the rules that join separate networks into one.",
+  "scenes": [
+   {
+    "say": "Who invented the internet? There is no single inventor, but two engineers come closest."
+   },
+   {
+    "say": "It began with ARPANET. On October 29, 1969, a computer at UCLA sent the first message to one at the Stanford Research Institute. The plan was to type login. The system crashed after two letters, L and O.",
+    "photo": "File:Interface Message Processor (\"IMP\") (2586235502).jpg",
+    "label": "An Interface Message Processor"
+   },
+   {
+    "say": "But ARPANET was one network. Other networks, over radio and satellite, spoke different languages and could not talk to each other."
+   },
+   {
+    "say": "In 1974 Vint Cerf and Bob Kahn published a fix: a common set of rules, TCP/IP, that lets any network connect to any other.",
+    "photo": "File:Ethernet socket with two cables connected (TIA-568B) (CAT6).jpg",
+    "label": "Network cables"
+   },
+   {
+    "say": "On January 1, 1983, ARPANET switched to TCP/IP. Many people call that day the birth of the internet.",
+    "photo": "File:IMP Control Panel (2370926497).jpg",
+    "label": "An IMP control panel"
+   },
+   {
+    "say": "That same year the network gained names, through the Domain Name System, so we could type dot com addresses instead of numbers."
+   },
+   {
+    "say": "And the World Wide Web? Tim Berners-Lee invented it at CERN in 1989. The web is a service that runs on the internet, like email.",
+    "photo": "File:Primeiro servidor Web (2640164998).jpg",
+    "label": "The first web server, a NeXT computer"
+   },
+   {
+    "say": "So who invented the internet? Vint Cerf and Bob Kahn designed its rules, on a network built by many others."
+   }
+  ],
+  "platform": {
+   "youtube_title": "Who Invented the Internet?",
+   "youtube_description": "The first message crashed after two letters. No single person invented the internet, but Vint Cerf and Bob Kahn designed the rules that join networks into one.",
+   "tiktok_caption": "The first message crashed after two letters. No single person invented the internet, but Vint Cerf and Bob Kahn designed the rules that join networks into one.",
+   "instagram_caption": "The first message crashed after two letters. No single person invented the internet, but Vint Cerf and Bob Kahn designed the rules that join networks into one.",
+   "hashtags": [
+    "#Internet",
+    "#TechHistory",
+    "#ARPANET",
+    "#Computing",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "Who Invented the Internet?",
+  "answer": "No single person invented the internet. It was built by many people over two decades. But if you need two names, they are Vint Cerf and Bob Kahn, who designed TCP/IP, the rules that let separate networks join into one.",
+  "scenes": [
+   {
+    "say": "On October 29, 1969, a student programmer at the University of California, Los Angeles, tried to log in to a computer hundreds of miles away. He typed two letters. Then the system crashed."
+   },
+   {
+    "say": "Those two letters, L and O, were the first message on the network that grew into the internet. So who invented it?"
+   },
+   {
+    "say": "No single person invented the internet. It was built by many people over two decades. But if you need two names, they are Vint Cerf and Bob Kahn, who designed TCP/IP, the rules that let separate networks join into one."
+   },
+   {
+    "say": "The story starts with a shock. On October 4, 1957, the Soviet Union launched Sputnik 1, the first artificial satellite.",
+    "photo": "File:Sputnik asm.jpg",
+    "label": "A model of Sputnik 1"
+   },
+   {
+    "say": "The United States responded in 1958 by creating the Advanced Research Projects Agency, known as ARPA, to fund ambitious research."
+   },
+   {
+    "say": "Computers in those days were huge and expensive, and each one stood alone. Using one meant going to where it was.",
+    "photo": "File:IMP foreground, SAGE background (4376973356).jpg",
+    "label": "Early computers, Computer History Museum"
+   },
+   {
+    "say": "In August 1962 J. C. R. Licklider of MIT wrote memos about a Galactic Network. He imagined a globally interconnected set of computers through which everyone could quickly access data and programs from any site.",
+    "photo": "File:Portrait of J. C. R. Licklider.jpg",
+    "label": "J. C. R. Licklider",
+    "who": "J. C. R. Licklider"
+   },
+   {
+    "say": "Licklider was the first head of the computer research program at ARPA, starting in October 1962. While there, he convinced his successors of the importance of this networking concept."
+   },
+   {
+    "say": "There was a technical problem, though. A telephone line keeps a whole circuit open for one call. Computers talk in short bursts, so most of that line would sit idle."
+   },
+   {
+    "say": "The solution was packet switching. A message is cut into small blocks, each block travels on its own, and the receiving computer puts them back together."
+   },
+   {
+    "say": "The idea appeared in several places at once. Leonard Kleinrock at MIT published the first paper on packet switching theory in July 1961."
+   },
+   {
+    "say": "Paul Baran at the RAND Corporation studied networks that could survive damage. In Britain, Donald Davies at the National Physical Laboratory gave the blocks their name: packets."
+   },
+   {
+    "say": "In late 1966 Lawrence Roberts went to ARPA to develop the computer network concept, and quickly put together his plan for the ARPANET, publishing it in 1967."
+   },
+   {
+    "say": "Each site would get a small computer of its own, called an Interface Message Processor, to handle the network. A company in Cambridge, Massachusetts, Bolt Beranek and Newman, won the contract to build them.",
+    "photo": "File:Interface Message Processor (\"IMP\") (2586235502).jpg",
+    "label": "An Interface Message Processor"
+   },
+   {
+    "say": "Because of Kleinrock's work on packet switching, his center at UCLA was selected to be the first node on the ARPANET. In September 1969 the first Interface Message Processor was installed there.",
+    "photo": "File:Boelter Hall, UCLA.jpg",
+    "label": "Boelter Hall, UCLA"
+   },
+   {
+    "say": "The second node was the Stanford Research Institute, in Menlo Park. That is where the first message went, and where the system crashed after L and O."
+   },
+   {
+    "say": "By the end of 1969, four computers were connected: UCLA, the Stanford Research Institute, the University of California, Santa Barbara, and the University of Utah.",
+    "photo": "File:A sketch of the ARPANET in December 1969.png",
+    "label": "The ARPANET in December 1969"
+   },
+   {
+    "say": "The network grew quickly. In October 1972 Bob Kahn organized a large demonstration of the ARPANET at a computer conference in Washington. It was the first public demonstration of this new network technology."
+   },
+   {
+    "say": "That same year came electronic mail. In March 1972 Ray Tomlinson at BBN wrote the basic software to send and read email, and it became the largest network application for over a decade."
+   },
+   {
+    "say": "But ARPANET had a limit. It was one network with its own rules. Other packet networks were appearing, over radio and satellite, and each used incompatible rules of its own."
+   },
+   {
+    "say": "This is where Bob Kahn comes in. He had worked on the Interface Message Processors at BBN, and after he moved to ARPA in 1972 he began working on connecting different networks."
+   },
+   {
+    "say": "His idea was called open architecture networking. Each network could be designed in its own way, and a common set of rules would connect them. A network of networks: an internet."
+   },
+   {
+    "say": "In the spring of 1973 Kahn asked Vint Cerf, then at Stanford, to work with him on the detailed design of the protocol. Cerf had been closely involved in the design of the original ARPANET protocol."
+   },
+   {
+    "say": "In May 1974 they published their design in a paper titled A Protocol for Packet Network Intercommunication. It described the Transmission Control Protocol, TCP."
+   },
+   {
+    "say": "The design asked little of each network. Each distinct network would stand on its own, and no internal changes would be required to connect it. Gateways between them would simply pass the packets along.",
+    "photo": "File:Ethernet socket with two cables connected (TIA-568B) (CAT6).jpg",
+    "label": "Network cables"
+   },
+   {
+    "say": "Later the protocol was split in two. TCP makes sure the data arrives complete and in order, and the Internet Protocol, IP, carries each packet to its address. Together they are called TCP/IP."
+   },
+   {
+    "say": "In November 1977 the design passed a big test: a demonstration across three networks, the ARPANET, a packet radio network and a packet satellite network over the Atlantic."
+   },
+   {
+    "say": "The sender was a van driving along a California freeway, sending packets by radio. They crossed the Atlantic by satellite and came back to California over the ARPANET."
+   },
+   {
+    "say": "Then came the switch. On January 1, 1983, TCP/IP became the standard for the ARPANET. Many people consider that day the birth of the internet.",
+    "photo": "File:IMP Control Panel (2370926497).jpg",
+    "label": "An IMP control panel"
+   },
+   {
+    "say": "Names came the same year. The Domain Name System, created in 1983, lets us type names ending in dot com or dot org instead of long numbers."
+   },
+   {
+    "say": "Personal computers were spreading at the same time. More and more of them joined local networks, and through TCP/IP, those networks joined the internet."
+   },
+   {
+    "say": "In 1985 the National Science Foundation began building its own network, NSFNET, to connect universities, and it used TCP/IP too. ARPANET itself was shut down in 1990. Its job was done.",
+    "photo": "File:Nsfnet.jpg",
+    "label": "The NSFNET backbone"
+   },
+   {
+    "say": "And here is the most common mistake. The World Wide Web is not the internet. It is one of the services that run on it."
+   },
+   {
+    "say": "In March 1989 Tim Berners-Lee, an English computer scientist at CERN, the physics laboratory near Geneva, proposed a system for sharing documents through links.",
+    "photo": "File:Meyrin-CERN.jpg",
+    "label": "CERN, near Geneva"
+   },
+   {
+    "say": "His NeXT computer became the first web server. The first website went online in 1991, and in April 1993 CERN made the web's software free for anyone to use.",
+    "photo": "File:Primeiro servidor Web (2640164998).jpg",
+    "label": "The first web server, a NeXT computer"
+   },
+   {
+    "say": "The web made the internet easy enough for everyone. Email, video calls and streaming all travel as packets, under rules that Cerf and Kahn first wrote in the 1970s."
+   },
+   {
+    "say": "Today most of that traffic crosses the oceans through cables laid on the sea floor, linking every continent except Antarctica.",
+    "photo": "File:Submarine cables.png",
+    "label": "Undersea cables, 2007"
+   },
+   {
+    "say": "Cerf and Kahn are often called the fathers of the internet. In 2004 they shared the Turing Award, the highest honor in computer science, for their work on internetworking."
+   },
+   {
+    "say": "Both have always said that the internet was built by many hands: engineers, students, and researchers who wrote the rules and shared them openly in documents called Requests for Comments.",
+    "photo": "File:RJ45 Ethernet Cable.jpg",
+    "label": "An Ethernet cable"
+   },
+   {
+    "say": "Those documents are still written today. Anyone can read them, and that openness is a big part of why the internet grew so fast."
+   },
+   {
+    "say": "The first one, Request for Comments number 1, was written in April 1969, months before the first message was even sent."
+   },
+   {
+    "say": "So who invented the internet? No single person. Licklider imagined it. Kleinrock, Baran and Davies worked out packets. Roberts and BBN built the ARPANET."
+   },
+   {
+    "say": "And Vint Cerf and Bob Kahn designed TCP/IP, the rules that let any network join all the others. That is the internet: a network of networks.",
+    "photo": "File:Fujikura optic fiber at Science Museum.jpg",
+    "label": "Optical fiber cable"
+   },
+   {
+    "say": "It all began with a crashed login and two letters on a screen, L and O. As in, lo and behold.",
+    "photo": "File:Boelter Hall, UCLA.jpg",
+    "label": "Boelter Hall, UCLA"
+   }
+  ],
+  "platform": {
+   "youtube_title": "Who Invented the Internet?",
+   "youtube_description": "From Sputnik and ARPANET to TCP/IP and the web: the people who built the internet, why no single person invented it, and why Vint Cerf and Bob Kahn come closest.",
+   "tiktok_caption": "From Sputnik and ARPANET to TCP/IP and the web: the people who built the internet, why no single person invented it, and why Vint Cerf and Bob Kahn come closest.",
+   "instagram_caption": "From Sputnik and ARPANET to TCP/IP and the web: the people who built the internet, why no single person invented it, and why Vint Cerf and Bob Kahn come closest.",
+   "hashtags": [
+    "#Internet",
+    "#TechHistory",
+    "#ARPANET",
+    "#Computing",
+    "#5WKnow"
+   ]
+  }
+ }
+}

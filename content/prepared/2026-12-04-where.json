@@ -1,0 +1,286 @@
+{
+ "question": "Where is the deepest point on Earth?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Challenger_Deep"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/Mariana_Trench"
+  },
+  {
+   "id": "P3",
+   "url": "https://oceanservice.noaa.gov/facts/oceandepth.html",
+   "title": "How deep is the ocean?",
+   "publisher": "NOAA National Ocean Service"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/Trieste_(bathyscaphe)"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole"
+  }
+ ],
+ "short": {
+  "title": "Where Is the Deepest Point on Earth?",
+  "answer": "The deepest point on Earth is the Challenger Deep, at the southern end of the Mariana Trench in the western Pacific Ocean, nearly 11 kilometers down.",
+  "scenes": [
+   {
+    "say": "Drop Mount Everest into this spot, and its peak would still be under two kilometers of water.",
+    "photo": "File:Mount Everest, Himalayas.jpg",
+    "label": "Mount Everest"
+   },
+   {
+    "say": "This is the Challenger Deep, the deepest known point on Earth. It lies at the southern end of the Mariana Trench, in the western Pacific Ocean.",
+    "photo": "File:GEBCO 2019 bathymetry Challenger Deep and Sirena Deep.jpg",
+    "label": "Challenger Deep, sea floor map"
+   },
+   {
+    "say": "It is nearly 11 kilometers deep. Down there the pressure is more than a thousand times what we feel at the surface."
+   },
+   {
+    "say": "That is like the weight of a large truck pressing on every square inch of your body."
+   },
+   {
+    "say": "The trench forms where the Pacific Plate dives beneath the Mariana Plate, deep into the Earth's mantle."
+   },
+   {
+    "say": "In 1960 the bathyscaphe Trieste carried two men to the bottom for the first time. They stayed for about 20 minutes.",
+    "photo": "File:Bathyscaphe Trieste.jpg",
+    "label": "The bathyscaphe Trieste"
+   },
+   {
+    "say": "In 2012 James Cameron dived there alone, and since 2019 more explorers have followed."
+   },
+   {
+    "say": "Even there, life survives: shrimp-like amphipods, giant single-celled xenophyophores and microbes.",
+    "photo": "File:Xenophyophore (10.1016-j.ejop.2020.125715) Figure 17.jpg",
+    "label": "A xenophyophore"
+   },
+   {
+    "say": "The deepest point on Earth is the Challenger Deep, at the southern end of the Mariana Trench in the western Pacific, nearly 11 kilometers down."
+   }
+  ],
+  "platform": {
+   "youtube_title": "Where Is the Deepest Point on Earth?",
+   "youtube_description": "Deep enough to swallow Mount Everest: the Challenger Deep, at the southern end of the Mariana Trench, is nearly 11 kilometers down.",
+   "tiktok_caption": "Deep enough to swallow Mount Everest: the Challenger Deep, at the southern end of the Mariana Trench, is nearly 11 kilometers down.",
+   "instagram_caption": "Deep enough to swallow Mount Everest: the Challenger Deep, at the southern end of the Mariana Trench, is nearly 11 kilometers down.",
+   "hashtags": [
+    "#MarianaTrench",
+    "#Ocean",
+    "#Geography",
+    "#DeepSea",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "Where Is the Deepest Point on Earth?",
+  "answer": "The deepest point on Earth is the Challenger Deep, at the southern end of the Mariana Trench in the western Pacific Ocean, nearly 11 kilometers down.",
+  "scenes": [
+   {
+    "say": "Take Mount Everest, the highest mountain on Earth, and drop it into the ocean at one particular spot. Its peak would still be under about two kilometers of water.",
+    "photo": "File:Mount Everest, Himalayas.jpg",
+    "label": "Mount Everest"
+   },
+   {
+    "say": "That spot is the deepest place we know of on our planet. So where is it?"
+   },
+   {
+    "say": "The deepest point on Earth is the Challenger Deep, at the southern end of the Mariana Trench in the western Pacific Ocean, nearly 11 kilometers down.",
+    "photo": "File:GEBCO 2019 bathymetry Challenger Deep and Sirena Deep.jpg",
+    "label": "Challenger Deep, sea floor map"
+   },
+   {
+    "say": "The Mariana Trench is a long, narrow scar in the sea floor, east of the Mariana Islands. It curves for about 2,550 kilometers, shaped like a crescent.",
+    "photo": "File:ISS036-E-5626 - View of Northern Mariana Islands.jpg",
+    "label": "The Northern Mariana Islands from space"
+   },
+   {
+    "say": "The nearest large island is Guam, a United States territory, to the northeast of the deep.",
+    "photo": "File:Orote Peninsula old airfield Guam aerial 1999.JPEG",
+    "label": "Guam"
+   },
+   {
+    "say": "How deep is it exactly? Measurements differ by a few dozen meters, but direct measurements from deep-diving submersibles put it at about 10,900 meters."
+   },
+   {
+    "say": "Measuring it is hard. Sound is used to map the sea floor, and its speed changes with the temperature and saltiness of the water, so every survey comes out a little different."
+   },
+   {
+    "say": "That is deeper than Mount Everest is tall. Everest rises about 8,849 meters above sea level.",
+    "photo": "File:Mount Everest, Himalayas.jpg",
+    "label": "Mount Everest"
+   },
+   {
+    "say": "Put another way, the Challenger Deep lies about as far below the sea surface as a passenger jet flies above it."
+   },
+   {
+    "say": "Why is the ocean so deep there? The answer lies under our feet. The surface of the Earth is broken into huge plates that move very slowly."
+   },
+   {
+    "say": "At the Mariana Trench, the Pacific Plate is sliding beneath the smaller Mariana Plate. Geologists call this subduction."
+   },
+   {
+    "say": "The Pacific Plate moves only a few centimeters a year, about as fast as your fingernails grow. But over millions of years, that adds up to thousands of kilometers."
+   },
+   {
+    "say": "The old Pacific sea floor is cold and heavy, so it sinks steeply into the Earth's mantle. Where it bends downward, the deepest trench on the planet opens up."
+   },
+   {
+    "say": "The same process builds the volcanoes of the Mariana Islands and shakes the region with earthquakes."
+   },
+   {
+    "say": "Along the volcanic arc, scientists have found hot springs on the sea floor, where chimneys several meters tall pour out mineral-rich water."
+   },
+   {
+    "say": "The Challenger Deep is named after a ship. From 1872 to 1876 the British ship HMS Challenger sailed around the world on the first great expedition to study the oceans.",
+    "photo": "File:HMS Challenger (1858).jpg",
+    "label": "HMS Challenger"
+   },
+   {
+    "say": "Its scientists measured ocean depths, collected thousands of new species, and laid the foundations of oceanography."
+   },
+   {
+    "say": "In 1875 its crew lowered a weighted rope near the Mariana Islands and measured a depth of more than 8,000 meters. Nobody had found deeper water before."
+   },
+   {
+    "say": "In 1951 another British ship, also named Challenger, used echo sounding. It sent sound down to the sea floor and timed the echo. Its crew found an even deeper spot, which was named the Challenger Deep after the ship."
+   },
+   {
+    "say": "Later surveys with better sonar refined the number again and again, slowly closing in on the figure of about 10,900 meters."
+   },
+   {
+    "say": "Imagine the conditions down there. No sunlight reaches it. It is completely dark, and the water is only a few degrees above freezing."
+   },
+   {
+    "say": "And then there is the pressure. At the bottom, the weight of the water above pushes with more than a thousand times the pressure of the air at the surface."
+   },
+   {
+    "say": "That is like having the weight of a large truck pressing on every square inch of your body. Any normal submarine would be crushed."
+   },
+   {
+    "say": "So getting down there took a special vessel: a bathyscaphe called Trieste, designed by the Swiss scientist Auguste Piccard.",
+    "photo": "File:Bathyscaphe Trieste.jpg",
+    "label": "The bathyscaphe Trieste"
+   },
+   {
+    "say": "A bathyscaphe works like an underwater balloon. A large float filled with gasoline, which is lighter than water and hard to compress, held up a small, thick steel sphere where the crew sat."
+   },
+   {
+    "say": "On January 23, 1960, Jacques Piccard, his son, and Don Walsh of the United States Navy rode Trieste to the bottom of the Challenger Deep.",
+    "photo": "File:Bathyscaphe Trieste with USS Lewis (DE-535) over the Marianas Trench, 23 January 1960 (NH 96797).jpg",
+    "label": "Trieste over the Mariana Trench, January 1960"
+   },
+   {
+    "say": "On the way down, one of the outer windows cracked with a loud bang, shaking the whole vessel. They decided to continue."
+   },
+   {
+    "say": "The descent took almost five hours. They stayed on the bottom for only about 20 minutes, in a cloud of stirred-up sediment, before beginning the long climb back up."
+   },
+   {
+    "say": "Walsh later described the bottom as a soft, light brown ooze. Piccard reported seeing something like a flatfish, although many scientists doubt that a fish could live there."
+   },
+   {
+    "say": "Then nobody went back for more than 50 years. In 2012 the film director James Cameron reached the bottom alone in a submersible called Deepsea Challenger."
+   },
+   {
+    "say": "In between, an uncrewed Japanese probe called Kaiko reached the bottom in 1995 and later collected samples of mud and tiny life."
+   },
+   {
+    "say": "In 2019 the explorer Victor Vescovo dove there several times in the submersible Limiting Factor. Since then, more people have made the trip."
+   },
+   {
+    "say": "His Five Deeps Expedition visited the deepest point of each of the five oceans. In 2020 the former astronaut Kathryn Sullivan became the first woman to reach the bottom."
+   },
+   {
+    "say": "And what did they find? Life. Even in the cold, the dark and the crushing pressure, the Challenger Deep is not empty."
+   },
+   {
+    "say": "Shrimp-like animals called amphipods scavenge the bottom. Giant single-celled organisms called xenophyophores grow there, some as large as your hand.",
+    "photo": "File:Xenophyophore (10.1016-j.ejop.2020.125715) Figure 17.jpg",
+    "label": "A xenophyophore"
+   },
+   {
+    "say": "Microbes live in the sediment, feeding on what slowly drifts down from the sunlit surface far above.",
+    "photo": "File:Xenophyophore (10.1016-j.ejop.2020.125715) Figure 15.jpg",
+    "label": "A xenophyophore"
+   },
+   {
+    "say": "Animals that live this deep have special molecules in their cells that keep their proteins working under the enormous pressure."
+   },
+   {
+    "say": "Fish cannot go quite that deep. Snailfish have been filmed more than 8,000 meters down, which seems to be about the limit for any fish."
+   },
+   {
+    "say": "Sadly, people have left traces even there. Explorers have spotted plastic, including a plastic bag, on the floor of the Mariana Trench."
+   },
+   {
+    "say": "Scientists have also found man-made chemical pollutants in amphipods from the trench, showing that pollution reaches even the most remote places on Earth."
+   },
+   {
+    "say": "Now, here is a twist. The Challenger Deep is the deepest natural point on the surface of the Earth. But humans have dug deeper."
+   },
+   {
+    "say": "In northern Russia, scientists drilled the Kola Superdeep Borehole. In 1989 it reached 12,262 meters, deeper than the Challenger Deep.",
+    "photo": "File:Museum of the History of the Mirozdanie - geological section of the Kola Superdeep Borehole - 2026-03 - p05.jpg",
+    "label": "Rock layers of the Kola Superdeep Borehole, museum model"
+   },
+   {
+    "say": "But that hole is only about 23 centimeters wide. You could not stand at the bottom of it, so most lists still name the Challenger Deep as Earth's deepest point."
+   },
+   {
+    "say": "At its bottom the rock was about 180 degrees Celsius, much hotter than expected, and drilling stopped."
+   },
+   {
+    "say": "What about dry land? The lowest place on land that you can stand in the open air is the shore of the Dead Sea, more than 400 meters below sea level.",
+    "photo": "File:Shore of the Dead Sea (53258647442).jpg",
+    "label": "The shore of the Dead Sea"
+   },
+   {
+    "say": "Under the ice of Antarctica there are even deeper valleys, buried beneath kilometers of ice."
+   },
+   {
+    "say": "The deepest of them, beneath the Denman Glacier, reaches about 3,500 meters below sea level, but it is filled with ice."
+   },
+   {
+    "say": "And the deep ocean is still the least explored part of our planet. Large parts of the sea floor have never been mapped in high detail.",
+    "photo": "File:The Pacific Ocean, 1920.jpg",
+    "label": "Map of the Pacific Ocean, 1920"
+   },
+   {
+    "say": "Scientists have mapped the whole surface of the Moon and Mars in more detail than most of our own ocean floor."
+   },
+   {
+    "say": "More people have walked on the Moon than had visited the Challenger Deep, until the recent dives."
+   },
+   {
+    "say": "So, where is the deepest point on Earth? It is the Challenger Deep, at the southern end of the Mariana Trench in the western Pacific Ocean, nearly 11 kilometers down.",
+    "photo": "File:GEBCO 2019 bathymetry Challenger Deep and Sirena Deep.jpg",
+    "label": "Challenger Deep, sea floor map"
+   },
+   {
+    "say": "Deep enough to swallow Everest, dark, freezing, crushing, and still home to life.",
+    "photo": "File:Xenophyophore (10.1016-j.ejop.2020.125715) Figure 17.jpg",
+    "label": "A xenophyophore"
+   }
+  ],
+  "platform": {
+   "youtube_title": "Where Is the Deepest Point on Earth?",
+   "youtube_description": "The Challenger Deep in the Mariana Trench: how it formed, how it was found, the 1960 Trieste dive, the life that survives there, and the man-made hole that goes even deeper.",
+   "tiktok_caption": "The Challenger Deep in the Mariana Trench: how it formed, how it was found, the 1960 Trieste dive, the life that survives there, and the man-made hole that goes even deeper.",
+   "instagram_caption": "The Challenger Deep in the Mariana Trench: how it formed, how it was found, the 1960 Trieste dive, the life that survives there, and the man-made hole that goes even deeper.",
+   "hashtags": [
+    "#MarianaTrench",
+    "#Ocean",
+    "#Geography",
+    "#DeepSea",
+    "#5WKnow"
+   ]
+  }
+ }
+}

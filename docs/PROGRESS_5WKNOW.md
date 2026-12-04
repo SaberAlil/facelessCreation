@@ -311,6 +311,12 @@ still makes mistakes (it called Peter Parler French). After a restart both conta
   videos keep 360-600 s.
 - Written by Claude for the owner's test: 2026-12-03 WHERE, WHEN, WHY. Scratch run up to the
   narration: long 8.0 / 9.5 / 8.0 min at natural speed, no contradicted facts, not rendered.
+- 2026-12-04: render tabs capped at `render.remotion_concurrency` (now 2) and the local model
+  unloaded before voice and render (long videos ran the machine out of memory).
+- Prepared files for 2026-12-04, 05 and 06 (all five Ws): Shorts 146-184 words, long
+  1196-1268 words, no contradicted facts in the lexical check; photos checked by the licence
+  and people rules (two Aldrin photos refused and removed). 06 sources are mostly Wikipedia
+  (other sites block the reader), so most facts show as single-source. Not rendered.
 
 ## Next step (start here)
 

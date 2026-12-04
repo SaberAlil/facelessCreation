@@ -1,0 +1,271 @@
+{
+ "question": "Where is Point Nemo, the most remote place on Earth?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Pole_of_inaccessibility"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/Spacecraft_cemetery"
+  },
+  {
+   "id": "P3",
+   "url": "https://oceanservice.noaa.gov/facts/nemo.html",
+   "title": "Where is Point Nemo?",
+   "publisher": "NOAA National Ocean Service"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/Ducie_Island"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/South_Pacific_Gyre"
+  }
+ ],
+ "short": {
+  "title": "Where Is Point Nemo, the Most Remote Place on Earth?",
+  "answer": "Point Nemo is in the South Pacific Ocean, between New Zealand and South America, about 2,688 kilometers from the nearest land.",
+  "scenes": [
+   {
+    "say": "There is a spot in the ocean so remote that the nearest humans are often astronauts, passing overhead.",
+    "photo": "File:STS-134 International Space Station after undocking.jpg",
+    "label": "The International Space Station"
+   },
+   {
+    "say": "It is called Point Nemo, the oceanic pole of inaccessibility. It lies in the South Pacific, between New Zealand and South America. If you sailed there from Chile, you would travel for days and see only water.",
+    "photo": "File:Oceanic pole of inaccessibility.png",
+    "label": "Point Nemo, the oceanic pole of inaccessibility"
+   },
+   {
+    "say": "The nearest land is 2,688 kilometers away, in three directions: Ducie Island, Motu Nui near Easter Island, and Maher Island in Antarctica. The circle of ocean around it is larger than Russia.",
+    "photo": "File:Ducie Island from Space (ISS002-E-10044).jpg",
+    "label": "Ducie Island from space"
+   },
+   {
+    "say": "Nemo is Latin for nobody, a nod to Captain Nemo from Jules Verne's novel."
+   },
+   {
+    "say": "The ocean there is also one of the emptiest on Earth, with few nutrients and very little life."
+   },
+   {
+    "say": "Space agencies use the area as a graveyard. Hundreds of old spacecraft have been steered to crash there, including the Mir space station. Pieces that survive reentry fall here, far from anyone.",
+    "photo": "File:Mir on 12 June 1998edit1.jpg",
+    "label": "The Mir space station, 1998"
+   },
+   {
+    "say": "Point Nemo is in the South Pacific Ocean, about 2,688 kilometers from the nearest land."
+   }
+  ],
+  "platform": {
+   "youtube_title": "Where Is Point Nemo, the Most Remote Place on Earth?",
+   "youtube_description": "The nearest humans are often astronauts. Point Nemo, in the South Pacific, is about 2,688 kilometers from the nearest land, and a graveyard for spacecraft.",
+   "tiktok_caption": "The nearest humans are often astronauts. Point Nemo, in the South Pacific, is about 2,688 kilometers from the nearest land, and a graveyard for spacecraft.",
+   "instagram_caption": "The nearest humans are often astronauts. Point Nemo, in the South Pacific, is about 2,688 kilometers from the nearest land, and a graveyard for spacecraft.",
+   "hashtags": [
+    "#PointNemo",
+    "#Ocean",
+    "#Geography",
+    "#Space",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "Where Is Point Nemo, the Most Remote Place on Earth?",
+  "answer": "Point Nemo is in the South Pacific Ocean, between New Zealand and South America, about 2,688 kilometers from the nearest land.",
+  "scenes": [
+   {
+    "say": "Imagine you are floating at a spot in the ocean where the closest human beings are not on land, and not on a ship. They are in space, flying over your head.",
+    "photo": "File:STS-134 International Space Station after undocking.jpg",
+    "label": "The International Space Station"
+   },
+   {
+    "say": "That spot exists. It is called Point Nemo, and it is the most remote place on Earth. So where is it?"
+   },
+   {
+    "say": "Point Nemo is in the South Pacific Ocean, between New Zealand and South America, about 2,688 kilometers from the nearest land.",
+    "photo": "File:Oceanic pole of inaccessibility.png",
+    "label": "Point Nemo, the oceanic pole of inaccessibility"
+   },
+   {
+    "say": "Its official name is the oceanic pole of inaccessibility: the point in the ocean that is farthest from any land."
+   },
+   {
+    "say": "There are other poles of inaccessibility too. On land, the most remote point is in Asia, in northwestern China, about 2,500 kilometers from the nearest coast."
+   },
+   {
+    "say": "The pole sits at about 48 degrees south and 123 degrees west. If you sailed straight there from the coast of Chile, you would travel for days without seeing anything but water.",
+    "photo": "File:View from the bow of Fugro Discovery in the southern Indian Ocean (4).jpg",
+    "label": "Waves in the southern Indian Ocean"
+   },
+   {
+    "say": "What makes it special is that three islands are exactly the same distance away, at about 2,688 kilometers. Point Nemo is the center of a circle that touches all three."
+   },
+   {
+    "say": "To the north is Ducie Island, a tiny, uninhabited coral atoll, part of the Pitcairn Islands.",
+    "photo": "File:Ducie Island from Space (ISS002-E-10044).jpg",
+    "label": "Ducie Island from space"
+   },
+   {
+    "say": "Ducie is a ring of coral around a lagoon, only a couple of kilometers across. Seabirds nest there, and humans visit only rarely."
+   },
+   {
+    "say": "To the northeast is Motu Nui, a small islet off the coast of Easter Island.",
+    "photo": "File:Motu Nui Islet - Easter Island (5956399066).jpg",
+    "label": "Motu Nui, Easter Island"
+   },
+   {
+    "say": "Easter Island is famous for its giant stone statues, the moai. It is itself one of the most remote inhabited islands in the world."
+   },
+   {
+    "say": "And to the south is Maher Island, off the coast of Antarctica."
+   },
+   {
+    "say": "Maher Island is a small, ice-covered island near the coast of Marie Byrd Land, in West Antarctica."
+   },
+   {
+    "say": "2,688 kilometers is about the distance from London to Moscow. And in every direction, there is only ocean."
+   },
+   {
+    "say": "The circle of ocean around the point, with no land inside it, is larger than the whole of Russia."
+   },
+   {
+    "say": "Who found it? For most of history, nobody could calculate it. It took computers."
+   },
+   {
+    "say": "In 1992 a Croatian-Canadian survey engineer, Hrvoje Lukatela, used a computer program and a global database of coastlines to work out exactly where it was."
+   },
+   {
+    "say": "Before that, the point could only be estimated. Maps of remote coastlines and tiny islands were too rough to pin it down."
+   },
+   {
+    "say": "The name Point Nemo is Latin for nobody, and it honors Captain Nemo, the submarine captain in Jules Verne's 1870 novel, Twenty Thousand Leagues Under the Seas."
+   },
+   {
+    "say": "In Verne's novel, Captain Nemo sails his submarine, the Nautilus, around the world's oceans, far from the people he has turned his back on."
+   },
+   {
+    "say": "That fits. Hardly anyone has ever been there.",
+    "photo": "File:20000 Nautilus engines.jpg",
+    "label": "The Nautilus, from Verne's novel"
+   },
+   {
+    "say": "No ship has a reason to pass that way. It is far from all the main shipping routes, and there is nothing to catch."
+   },
+   {
+    "say": "Since no regular shipping or air routes come within 400 kilometers, the closest human beings are sometimes astronauts aboard the International Space Station. It orbits about 400 kilometers above the Earth, and when it passes overhead, they are much closer than anyone on land.",
+    "photo": "File:STS-134 International Space Station after undocking.jpg",
+    "label": "The International Space Station"
+   },
+   {
+    "say": "The station circles the Earth about every 90 minutes, so it passes over the region often. For a few minutes, its crew are the nearest humans to Point Nemo."
+   },
+   {
+    "say": "The ocean around Point Nemo is also one of the emptiest places on the planet. It lies in the South Pacific Gyre, a huge, slowly rotating system of ocean currents.",
+    "photo": "File:Large Low Swirls Over the South Pacific Ocean (CIRA 2026-05-14).png",
+    "label": "Clouds over the South Pacific"
+   },
+   {
+    "say": "Water in the gyre circles slowly, counterclockwise, around a center that is far from every coast."
+   },
+   {
+    "say": "The currents of the gyre keep nutrients from flowing in. With few nutrients, little plankton can grow, and with little plankton, there is very little other life."
+   },
+   {
+    "say": "The water there is some of the clearest and most lifeless ocean water anywhere on Earth."
+   },
+   {
+    "say": "Scientists who drilled into the sea floor sediments of the gyre found some of the lowest numbers of microbes ever measured in ocean mud."
+   },
+   {
+    "say": "Its emptiness makes it useful. Since 1971, space agencies have used the area around Point Nemo as a cemetery for spacecraft."
+   },
+   {
+    "say": "When a satellite or a space station reaches the end of its life, controllers can steer it back into the atmosphere so that whatever survives the fiery reentry falls far from anyone."
+   },
+   {
+    "say": "Small satellites simply burn up in the atmosphere. But big spacecraft are too large to disappear completely. Pieces of their engines and fuel tanks can survive and reach the surface."
+   },
+   {
+    "say": "Between 1971 and 2016, more than 260 spacecraft were brought down in this region, most of them Russian."
+   },
+   {
+    "say": "The largest was the Russian space station Mir. In March 2001, after 15 years in orbit, it was guided down, and its burning pieces fell into the South Pacific.",
+    "photo": "File:Mir on 12 June 1998edit1.jpg",
+    "label": "The Mir space station, 1998"
+   },
+   {
+    "say": "Mir weighed more than 120 tons. People in Fiji saw its pieces streaking across the sky as glowing trails before they fell into the sea."
+   },
+   {
+    "say": "Cargo ships that supplied the International Space Station, from Russia, Europe and Japan, ended their missions there too."
+   },
+   {
+    "say": "Europe's cargo ships were named after famous people. The first, called Jules Verne, ended its mission in 2008, burning up over the same lonely ocean that bears the name of his captain."
+   },
+   {
+    "say": "And one day the International Space Station itself is planned to come down in the same region, ending its life in the ocean it so often passes over."
+   },
+   {
+    "say": "NASA has ordered a special spacecraft, a deorbit vehicle, to push the station down at the right angle, around the year 2030."
+   },
+   {
+    "say": "Point Nemo has also inspired stories. In 1997, underwater microphones in the South Pacific recorded an extremely loud, mysterious sound. It was nicknamed the Bloop."
+   },
+   {
+    "say": "The Bloop was picked up by sensors thousands of kilometers apart, from a source somewhere in the remote South Pacific."
+   },
+   {
+    "say": "Some people suggested a giant sea creature. Scientists later concluded that it was most likely the sound of a huge iceberg cracking."
+   },
+   {
+    "say": "The horror writer H. P. Lovecraft placed his sunken city of R'lyeh, home of the monster Cthulhu, in the South Pacific, surprisingly close to Point Nemo. He wrote the story in 1926, long before the pole was calculated."
+   },
+   {
+    "say": "In the story, a sailor stumbles upon the risen city in the middle of the ocean. Lovecraft could hardly have chosen a more remote place."
+   },
+   {
+    "say": "Very few people have actually sailed past Point Nemo. Crews in round-the-world yacht races sometimes pass near it, in some of the roughest seas on Earth.",
+    "photo": "File:Fugro Discovery encounters rough conditions in the Southern Indian Ocean as the search for MH370 continues through the winter months (12).jpg",
+    "label": "Rough seas in the Southern Ocean"
+   },
+   {
+    "say": "For them, it is a strange moment. They are as far from help as any human on the surface can be. A rescue ship would need days to reach them."
+   },
+   {
+    "say": "Here, the wind blows almost without interruption, and the waves have thousands of kilometers to build up."
+   },
+   {
+    "say": "Point Nemo also reminds us how much of our planet is ocean. Water covers about 71 percent of the Earth's surface, and most of it is far from any coast."
+   },
+   {
+    "say": "And it reminds us how little of it we have seen. Much of the open ocean has been crossed by few ships, and visited by even fewer people."
+   },
+   {
+    "say": "So, where is Point Nemo? In the South Pacific Ocean, between New Zealand and South America, about 2,688 kilometers from the nearest land.",
+    "photo": "File:Oceanic pole of inaccessibility.png",
+    "label": "Point Nemo, the oceanic pole of inaccessibility"
+   },
+   {
+    "say": "The most remote place on Earth: a place named for no one, where the nearest neighbors are flying through space, and old spacecraft come to rest.",
+    "photo": "File:STS-134 International Space Station after undocking.jpg",
+    "label": "The International Space Station"
+   }
+  ],
+  "platform": {
+   "youtube_title": "Where Is Point Nemo, the Most Remote Place on Earth?",
+   "youtube_description": "Point Nemo, the most remote place on Earth: where it is, how it was found, why the ocean there is so empty, and why old spacecraft are sent to crash there.",
+   "tiktok_caption": "Point Nemo, the most remote place on Earth: where it is, how it was found, why the ocean there is so empty, and why old spacecraft are sent to crash there.",
+   "instagram_caption": "Point Nemo, the most remote place on Earth: where it is, how it was found, why the ocean there is so empty, and why old spacecraft are sent to crash there.",
+   "hashtags": [
+    "#PointNemo",
+    "#Ocean",
+    "#Geography",
+    "#Space",
+    "#5WKnow"
+   ]
+  }
+ }
+}

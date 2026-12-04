@@ -1,0 +1,281 @@
+{
+ "question": "Who built the pyramids of Giza?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Egyptian_pyramid_construction_techniques"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza"
+  },
+  {
+   "id": "P3",
+   "url": "https://en.wikipedia.org/wiki/Giza_pyramid_complex"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/Diary_of_Merer"
+  },
+  {
+   "id": "P5",
+   "url": "https://www.pbs.org/wgbh/nova/pyramid/explore/builders.html",
+   "title": "Who Built the Pyramids?",
+   "publisher": "NOVA, PBS"
+  }
+ ],
+ "short": {
+  "title": "Who Built the Pyramids of Giza?",
+  "answer": "The pyramids of Giza were built by Egyptian workers, skilled craftsmen and rotating teams of laborers who were fed, housed and cared for, for the kings Khufu, Khafre and Menkaure.",
+  "scenes": [
+   {
+    "say": "For centuries people claimed that slaves built the pyramids. The evidence tells a different story.",
+    "photo": "File:Giza-pyramids.JPG",
+    "label": "The pyramids of Giza"
+   },
+   {
+    "say": "The Great Pyramid was built for King Khufu, about 4,500 years ago. It is made of around two million stone blocks.",
+    "photo": "File:Ivory Statuette of Pharaoh Khufu — JE 36143, Egyptian Museum (55579591236) (cropped).jpg",
+    "label": "Ivory statuette of King Khufu",
+    "who": "Khufu"
+   },
+   {
+    "say": "Near the pyramids, archaeologists found the tombs of the builders themselves, buried with honor in the shadow of the kings.",
+    "photo": "File:Pyramid of Menkaure at Giza - panoramio.jpg",
+    "label": "The pyramid of Menkaure, Giza"
+   },
+   {
+    "say": "They also found a town where thousands of workers lived, with bakeries and huge amounts of cattle, sheep and goat bones. The workers ate well."
+   },
+   {
+    "say": "Skeletons show healed broken bones. Injured workers got medical care."
+   },
+   {
+    "say": "Graffiti inside the pyramids even names the work gangs, such as Friends of Khufu.",
+    "photo": "File:Looking upwards, along the Grand Gallery, inside the Great Pyramid 1984 (50535456558).jpg",
+    "label": "The Grand Gallery inside the Great Pyramid"
+   },
+   {
+    "say": "In 2013 the oldest written papyri ever found turned up: the logbook of an inspector named Merer, whose team shipped limestone to the Great Pyramid."
+   },
+   {
+    "say": "They worked in rotating teams, many of them farmers who came for a few months each year.",
+    "photo": "File:Luxor, Egypt, Nile River.jpg",
+    "label": "The Nile"
+   },
+   {
+    "say": "The pyramids of Giza were built by Egyptian workers: skilled craftsmen and rotating teams of laborers who were fed, housed and cared for, for the kings Khufu, Khafre and Menkaure.",
+    "photo": "File:Spelterini Pyramids.jpg",
+    "label": "The pyramids of Giza from the air, 1904"
+   }
+  ],
+  "platform": {
+   "youtube_title": "Who Built the Pyramids of Giza?",
+   "youtube_description": "Not slaves: the pyramids of Giza were built by Egyptian workers who were fed, housed and cared for. The proof is in their tombs, their town and a 4,500-year-old diary.",
+   "tiktok_caption": "Not slaves: the pyramids of Giza were built by Egyptian workers who were fed, housed and cared for. The proof is in their tombs, their town and a 4,500-year-old diary.",
+   "instagram_caption": "Not slaves: the pyramids of Giza were built by Egyptian workers who were fed, housed and cared for. The proof is in their tombs, their town and a 4,500-year-old diary.",
+   "hashtags": [
+    "#AncientEgypt",
+    "#Pyramids",
+    "#Giza",
+    "#History",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "Who Built the Pyramids of Giza?",
+  "answer": "The pyramids of Giza were built by Egyptian workers: skilled craftsmen and rotating teams of laborers who were fed, housed and cared for, for the kings Khufu, Khafre and Menkaure.",
+  "scenes": [
+   {
+    "say": "For about 3,800 years, the Great Pyramid of Giza was the tallest structure built by humans. It is made of around two million stone blocks.",
+    "photo": "File:Giza-pyramids.JPG",
+    "label": "The pyramids of Giza"
+   },
+   {
+    "say": "For centuries, people argued about who could have built it. Slaves, said some. Lost civilizations, said others. Even aliens."
+   },
+   {
+    "say": "Archaeology gives a clear answer. The pyramids of Giza were built by Egyptian workers: skilled craftsmen and rotating teams of laborers who were fed, housed and cared for, for the kings Khufu, Khafre and Menkaure."
+   },
+   {
+    "say": "First, the kings. The Great Pyramid was built for Khufu, a king of the Fourth Dynasty, around 2560 BC. It took roughly 20 years.",
+    "photo": "File:Ivory Statuette of Pharaoh Khufu — JE 36143, Egyptian Museum (55579591236) (cropped).jpg",
+    "label": "Ivory statuette of King Khufu",
+    "who": "Khufu"
+   },
+   {
+    "say": "His son Khafre built the second pyramid, guarded by the Great Sphinx. Menkaure built the third and smallest.",
+    "photo": "File:The Great Sphinx, Pyramids of Gizeh-1839) by David Roberts, RA.jpg",
+    "label": "The Great Sphinx, David Roberts, 1839"
+   },
+   {
+    "say": "Khufu's pyramid was originally about 146 meters tall. It was covered with smooth white limestone that shone in the sun."
+   },
+   {
+    "say": "Its base covers more than five hectares, and its sides line up with north, south, east and west almost perfectly."
+   },
+   {
+    "say": "The Egyptians had practiced first. About a century earlier, the architect Imhotep had stacked stone platforms into the Step Pyramid of Djoser at Saqqara.",
+    "photo": "File:Saqqara, Pyramid of Djoser, Ancient Egypt.jpg",
+    "label": "The Step Pyramid of Djoser"
+   },
+   {
+    "say": "Khufu's father, Sneferu, then built three pyramids at Meidum and Dahshur, learning, sometimes the hard way, how to make smooth sides that did not collapse.",
+    "photo": "File:Bent Pyramid featuring the original polished limestone outer casing that the pyramids used to have (14616487960).jpg",
+    "label": "The Bent Pyramid at Dahshur"
+   },
+   {
+    "say": "So who did the work? The first written answer came from the Greek historian Herodotus, who visited Egypt around 2,000 years after the pyramids were built."
+   },
+   {
+    "say": "He wrote that 100,000 men worked on the Great Pyramid in shifts of three months. Later writers, and much later Hollywood films, turned these workers into slaves."
+   },
+   {
+    "say": "Herodotus also wrote that the workers ate radishes, onions and garlic. Much of what he wrote was hearsay, written down two thousand years after the pyramids were built."
+   },
+   {
+    "say": "The real evidence came out of the sand. In 1990 a horse stumbled over a mud-brick wall south of the pyramids. Behind it lay a cemetery."
+   },
+   {
+    "say": "The tombs were excavated by Egyptian archaeologists. Small tombs were made of mud brick, larger ones of stone left over from the pyramids."
+   },
+   {
+    "say": "These were the tombs of the pyramid builders. Hundreds of graves were found, for workers and for the overseers who led them."
+   },
+   {
+    "say": "The tombs were built in the shadow of the kings' pyramids. Slaves would never have been given that honor."
+   },
+   {
+    "say": "Some tombs carry titles, such as overseer of the side of the pyramid. Others held offerings of bread and beer for the afterlife."
+   },
+   {
+    "say": "The skeletons tell their own story. Many show arthritis and worn backs from years of heavy lifting. But many also show broken bones that had healed."
+   },
+   {
+    "say": "Some workers even survived amputations. Injured workers were being treated by doctors, and looked after while they recovered."
+   },
+   {
+    "say": "Women were buried in the cemetery too, alongside men. Whole families seem to have lived near the work site."
+   },
+   {
+    "say": "Nearby, archaeologists excavated the town where the workers lived. It had streets, houses, large bakeries and breweries, and long buildings that may have been barracks."
+   },
+   {
+    "say": "Archaeologists call it the Lost City of the Pyramid Builders. It lies south of a great stone wall, called the Wall of the Crow, that separated it from the pyramids."
+   },
+   {
+    "say": "Food remains show that they ate well. The town had bread and beer, fish, and enough cattle, sheep and goats to feed thousands of people meat every day."
+   },
+   {
+    "say": "Bread was baked in large clay pots, set into the ground over hot coals. Archaeologists have found the bakeries, and even baked bread the same way."
+   },
+   {
+    "say": "How many people worked there? Modern estimates suggest about 20,000 to 30,000 people at any time, far fewer than Herodotus' number."
+   },
+   {
+    "say": "They were organized like a modern company. Crews were divided into gangs, gangs into teams, and teams into small groups."
+   },
+   {
+    "say": "There seem to have been two groups. A core of skilled, permanent craftsmen, stonecutters, masons and builders, worked all year round."
+   },
+   {
+    "say": "Around them came rotating teams of laborers from villages all over Egypt. They worked for a few months and then went home."
+   },
+   {
+    "say": "Many probably came during the Nile flood, when their fields were under water and farming stopped.",
+    "photo": "File:Luxor, Egypt, Nile River.jpg",
+    "label": "The Nile"
+   },
+   {
+    "say": "This was a kind of labor tax that people owed to the king. It was hard work, but it was not slavery."
+   },
+   {
+    "say": "The teams had names. Graffiti on stones inside the pyramids name work gangs such as Friends of Khufu, and the Drunkards of Menkaure."
+   },
+   {
+    "say": "Building the pyramids was something people were proud to be part of, and the gangs seem to have competed with each other."
+   },
+   {
+    "say": "Then, in 2013, came an amazing discovery. At Wadi al-Jarf, an ancient harbor on the Red Sea, archaeologists found the oldest inscribed papyri ever discovered in Egypt."
+   },
+   {
+    "say": "One of them is a logbook kept by an inspector named Merer, who led a team of about 40 men near the end of Khufu's reign."
+   },
+   {
+    "say": "Merer's diary describes their work, day by day. His team picked up limestone blocks at the quarries of Tura, across the Nile, and shipped them by boat to Giza."
+   },
+   {
+    "say": "The trip from Tura to Giza took a few days. Merer's team made the round trip again and again, two or three times a month."
+   },
+   {
+    "say": "Canals and a harbor brought the boats close to the building site. The diary even names the official in charge, Ankhhaf, Khufu's half-brother."
+   },
+   {
+    "say": "The papyri are now in the Egyptian Museum in Cairo. They are the oldest known written documents from Egypt about everyday work."
+   },
+   {
+    "say": "And how did they move the stones? Most blocks were cut from limestone quarried right at Giza. The finest casing stone came from Tura.",
+    "photo": "File:Giza Great Pyramid of Khufu (9793885174).jpg",
+    "label": "Blocks of the Great Pyramid"
+   },
+   {
+    "say": "Huge granite beams for the King's Chamber, some weighing dozens of tons, came by boat from Aswan, hundreds of kilometers up the Nile.",
+    "photo": "File:Khufu Pyramid - King's Chamber.jpg",
+    "label": "The King's Chamber"
+   },
+   {
+    "say": "Those granite blocks weigh between 25 and 80 tons each. Some sit high inside the pyramid, above the burial chamber."
+   },
+   {
+    "say": "The workers had copper chisels, saws and drills, stone hammers, wooden sledges and ropes. There were no iron tools and no pulleys.",
+    "photo": "File:Model chisel MET 17.9.28 0026.jpg",
+    "label": "Ancient Egyptian model chisel"
+   },
+   {
+    "say": "A painting in a later Egyptian tomb shows a colossal statue being dragged on a sledge, while one man pours water onto the sand in front of it."
+   },
+   {
+    "say": "Physicists have tested this. Wet sand of the right dampness halves the force needed to pull a heavy sledge."
+   },
+   {
+    "say": "To lift the blocks, the builders almost certainly used ramps of mud brick, rubble and stone. Exactly how the ramps were arranged is still debated."
+   },
+   {
+    "say": "Some researchers think a straight ramp was used for the lower part, then ramps that wrapped around the pyramid. Remains of ramps have been found at ancient quarries."
+   },
+   {
+    "say": "So the Great Pyramid was not the work of a mysterious lost people. It was a national project of Egypt, run by a well-organized state.",
+    "photo": "File:Spelterini Pyramids.jpg",
+    "label": "The pyramids of Giza from the air, 1904"
+   },
+   {
+    "say": "It needed architects and accountants, quarrymen and sailors, bakers and doctors, as much as it needed people to haul stone."
+   },
+   {
+    "say": "And the builders were proud of their work. They wrote their team names on the blocks, and chose to be buried next to the monument they had built."
+   },
+   {
+    "say": "So, who built the pyramids of Giza? Egyptian workers: skilled craftsmen and rotating teams of laborers who were fed, housed and cared for, for the kings Khufu, Khafre and Menkaure."
+   },
+   {
+    "say": "Their names are mostly forgotten. But thanks to a few tombs, a town and one inspector's diary, we know they were there.",
+    "photo": "File:Giza-pyramids.JPG",
+    "label": "The pyramids of Giza"
+   }
+  ],
+  "platform": {
+   "youtube_title": "Who Built the Pyramids of Giza?",
+   "youtube_description": "Who really built the pyramids of Giza: the builders' tombs, the workers' town, the Diary of Merer, how the stones were moved, and why the slave story is wrong.",
+   "tiktok_caption": "Who really built the pyramids of Giza: the builders' tombs, the workers' town, the Diary of Merer, how the stones were moved, and why the slave story is wrong.",
+   "instagram_caption": "Who really built the pyramids of Giza: the builders' tombs, the workers' town, the Diary of Merer, how the stones were moved, and why the slave story is wrong.",
+   "hashtags": [
+    "#AncientEgypt",
+    "#Pyramids",
+    "#Giza",
+    "#History",
+    "#5WKnow"
+   ]
+  }
+ }
+}

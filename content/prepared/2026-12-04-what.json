@@ -1,0 +1,265 @@
+{
+ "question": "What is a black hole?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Black_hole"
+  },
+  {
+   "id": "P2",
+   "url": "https://science.nasa.gov/universe/black-holes/",
+   "title": "Black Holes",
+   "publisher": "NASA Science"
+  },
+  {
+   "id": "P3",
+   "url": "https://www.eso.org/public/news/eso1907/",
+   "title": "Astronomers Capture First Image of a Black Hole",
+   "publisher": "ESO"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/Event_Horizon_Telescope"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Cygnus_X-1"
+  }
+ ],
+ "short": {
+  "title": "What Is a Black Hole?",
+  "answer": "A black hole is a place where matter is squeezed so tightly that its gravity lets nothing escape, not even light.",
+  "scenes": [
+   {
+    "say": "This orange ring is the first picture ever taken of a black hole. So what exactly are we looking at?",
+    "photo": "File:Black hole - Messier 87 crop max res.jpg",
+    "label": "The black hole in M87, Event Horizon Telescope"
+   },
+   {
+    "say": "A black hole is a place where matter is squeezed so tightly that its gravity lets nothing escape, not even light."
+   },
+   {
+    "say": "Many form when a very massive star runs out of fuel. Its core collapses under its own weight, and the outer layers explode as a supernova.",
+    "photo": "File:Crab Nebula.jpg",
+    "label": "The Crab Nebula, left by a supernova"
+   },
+   {
+    "say": "If what is left of the core is heavy enough, nothing can stop the collapse. The result is a black hole."
+   },
+   {
+    "say": "The edge of a black hole is called the event horizon. Cross it, and the only way left is inward, toward the center."
+   },
+   {
+    "say": "Squeeze the Earth that tightly, and it would be about the size of a marble."
+   },
+   {
+    "say": "The one in the picture sits in the galaxy M87, 55 million light-years away, and has 6.5 billion times the mass of the Sun.",
+    "photo": "File:Black hole - Messier 87 crop max res.jpg",
+    "label": "The black hole in M87, Event Horizon Telescope"
+   },
+   {
+    "say": "A black hole is a place where matter is squeezed so tightly that its gravity lets nothing escape, not even light."
+   }
+  ],
+  "platform": {
+   "youtube_title": "What Is a Black Hole?",
+   "youtube_description": "The first picture of a black hole, explained. A black hole is a place where matter is squeezed so tightly that nothing escapes, not even light.",
+   "tiktok_caption": "The first picture of a black hole, explained. A black hole is a place where matter is squeezed so tightly that nothing escapes, not even light.",
+   "instagram_caption": "The first picture of a black hole, explained. A black hole is a place where matter is squeezed so tightly that nothing escapes, not even light.",
+   "hashtags": [
+    "#BlackHole",
+    "#Space",
+    "#Astronomy",
+    "#Science",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "What Is a Black Hole?",
+  "answer": "A black hole is a place where matter is squeezed so tightly that its gravity lets nothing escape, not even light.",
+  "scenes": [
+   {
+    "say": "On April 10, 2019, astronomers showed the world a blurry orange ring around a dark center. It was the first picture ever taken of a black hole.",
+    "photo": "File:Black hole - Messier 87 crop max res.jpg",
+    "label": "The black hole in M87, Event Horizon Telescope"
+   },
+   {
+    "say": "So what is a black hole? A black hole is a place where matter is squeezed so tightly that its gravity lets nothing escape, not even light."
+   },
+   {
+    "say": "Gravity depends on two things: how much mass there is, and how close you get to it. Pack a lot of mass into a tiny space, and the pull near it becomes enormous."
+   },
+   {
+    "say": "To leave the Earth, a rocket needs a speed of about 11 kilometers per second. The more tightly a mass is packed, the higher that escape speed becomes.",
+    "photo": "File:Apollo 11 Launch - GPN-2000-000630.jpg",
+    "label": "A Saturn V rocket launch"
+   },
+   {
+    "say": "Inside a black hole, the escape speed would have to be faster than light. And nothing travels faster than light. So nothing gets out."
+   },
+   {
+    "say": "For the Sun, the escape speed at its surface is about 618 kilometers per second. To make the Sun a black hole, you would need to squeeze it until that number reached the speed of light."
+   },
+   {
+    "say": "The idea is older than you might think. In 1783 an English clergyman and scientist, John Michell, suggested that a star could be so massive that its light could not escape. He called such objects dark stars."
+   },
+   {
+    "say": "A few years later, the French mathematician Pierre-Simon Laplace suggested the same idea in a famous book."
+   },
+   {
+    "say": "The real theory came with Albert Einstein. In 1915 his general relativity described gravity as the bending of space and time by mass.",
+    "photo": "File:Einstein 1921 by F Schmutzer - restoration.jpg",
+    "label": "Albert Einstein, 1921",
+    "who": "Albert Einstein"
+   },
+   {
+    "say": "Only months later, in 1916, the German astronomer Karl Schwarzschild found the first exact solution of Einstein's equations. He did it while serving in the army during the First World War.",
+    "photo": "File:Karl Schwarzschild.png",
+    "label": "Karl Schwarzschild",
+    "who": "Karl Schwarzschild"
+   },
+   {
+    "say": "His solution described a boundary around a point mass. Today we call it the event horizon: the point of no return."
+   },
+   {
+    "say": "The size of that boundary depends only on the mass. It is now called the Schwarzschild radius."
+   },
+   {
+    "say": "Anything that crosses the event horizon, gas, stars or light, cannot come back out. From outside, the region looks completely black."
+   },
+   {
+    "say": "For decades most physicists thought such objects were a mathematical curiosity. The name black hole only became popular in 1967, when the physicist John Wheeler used it in a lecture."
+   },
+   {
+    "say": "So how does a black hole form? Many begin with a very massive star. A star shines because nuclear fusion in its core pushes outward against its own gravity."
+   },
+   {
+    "say": "When a very massive star runs out of fuel, that push stops. The core collapses under its own weight, and the outer layers are blasted away in a supernova explosion.",
+    "photo": "File:Crab Nebula.jpg",
+    "label": "The Crab Nebula, left by a supernova"
+   },
+   {
+    "say": "If the collapsing core is heavy enough, nothing can stop it. It becomes a stellar black hole, usually several to tens of times the mass of the Sun.",
+    "photo": "File:Supernova Remnant SN 1006.jpg",
+    "label": "Supernova remnant SN 1006"
+   },
+   {
+    "say": "How small is that? If the Sun were squeezed into a black hole, it would be only about six kilometers across. The Earth would be about the size of a marble."
+   },
+   {
+    "say": "Do not worry about the Sun, though. It does not have enough mass to become a black hole. In billions of years it will become a white dwarf."
+   },
+   {
+    "say": "And black holes only capture what comes very close. If the Sun were replaced by a black hole of the same mass, the Earth would keep orbiting exactly as it does now. It would just be very cold."
+   },
+   {
+    "say": "If light cannot escape, how do we find them? We watch what they do to their surroundings."
+   },
+   {
+    "say": "In 1964 astronomers detected a strong source of X-rays in the constellation Cygnus. They named it Cygnus X-1.",
+    "photo": "File:Cygnus X-1- NASA's Chandra Adds to Black Hole Birth Announcement (2011-cygx1 - cygx1 lg).jpg",
+    "label": "Cygnus X-1 in X-rays, NASA Chandra"
+   },
+   {
+    "say": "It is a giant blue star orbiting an invisible companion. Gas pulled from the star spirals around the companion and heats up to millions of degrees, glowing in X-rays.",
+    "photo": "File:Black Hole Cygnus X-1 (Illustration) (4187-Image).png",
+    "label": "Illustration of Cygnus X-1"
+   },
+   {
+    "say": "The companion was too heavy to be anything else. In the 1970s Cygnus X-1 became the first object widely accepted as a black hole."
+   },
+   {
+    "say": "Then there are the giants. At the center of almost every large galaxy sits a supermassive black hole, with millions or even billions of times the mass of the Sun.",
+    "photo": "File:Center of the Milky Way Galaxy IV – Composite.jpg",
+    "label": "The center of the Milky Way"
+   },
+   {
+    "say": "How they grew so big is still one of the open questions in astronomy. Some already existed when the universe was less than a billion years old."
+   },
+   {
+    "say": "Our own galaxy has one too. It is called Sagittarius A star, about 27,000 light-years away, with about four million times the mass of the Sun."
+   },
+   {
+    "say": "Astronomers found it by following stars near the center of the galaxy for decades. They race around something invisible at enormous speed. That work won the Nobel Prize in Physics in 2020."
+   },
+   {
+    "say": "In 2015 came another kind of proof. On September 14 the LIGO detectors in the United States picked up gravitational waves, tiny ripples in space itself.",
+    "photo": "File:LIGO Hanford aerial 05.jpg",
+    "label": "LIGO Hanford detector"
+   },
+   {
+    "say": "The waves came from two black holes that spiraled into each other and merged, about 1.3 billion light-years away. It was the first time anyone had detected such a collision."
+   },
+   {
+    "say": "The signal was so faint that it stretched the four-kilometer arms of the detectors by far less than the width of a proton. The discovery won the Nobel Prize in Physics in 2017."
+   },
+   {
+    "say": "And then, the picture. The Event Horizon Telescope linked eight radio telescopes around the world into one virtual telescope as large as the Earth.",
+    "photo": "File:The Atacama Large Millimeter Array (ALMA) by night, under the Magellanic Clouds.jpg",
+    "label": "ALMA, part of the Event Horizon Telescope"
+   },
+   {
+    "say": "They pointed it at the galaxy M87. Its central black hole is 55 million light-years away and has 6.5 billion times the mass of the Sun.",
+    "photo": "File:Black hole - Messier 87 crop max res.jpg",
+    "label": "The black hole in M87, Event Horizon Telescope"
+   },
+   {
+    "say": "The observations took place in April 2017. The telescopes recorded so much data that the hard drives were flown to central supercomputers to be combined."
+   },
+   {
+    "say": "What we see is the shadow of the black hole, surrounded by a ring of hot gas whose light bends around it."
+   },
+   {
+    "say": "In 2022 the same team released a picture of Sagittarius A star, the black hole at the center of our own galaxy.",
+    "photo": "File:Sag A*.jpg",
+    "label": "Sagittarius A*, Event Horizon Telescope"
+   },
+   {
+    "say": "Near a black hole, strange things happen. Time itself runs slower close to the event horizon than far away from it."
+   },
+   {
+    "say": "If you watched a friend fall in, you would see them slow down near the edge and fade away, as if frozen in place. Your friend would simply keep falling."
+   },
+   {
+    "say": "Fall toward a small black hole, and gravity would pull much harder on your feet than on your head. Physicists call that stretching spaghettification."
+   },
+   {
+    "say": "Near a supermassive black hole, the stretching at the edge is much gentler. You could cross its event horizon without feeling anything unusual, at least at first."
+   },
+   {
+    "say": "Even black holes may slowly fade away. In 1974 Stephen Hawking showed that they should slowly lose energy as radiation, and evaporate over unimaginably long times."
+   },
+   {
+    "say": "What happens at the very center is still unknown. Our theories predict a point of infinite density, called a singularity, and most physicists think that means the theories break down there."
+   },
+   {
+    "say": "Solving that puzzle probably needs a theory that joins gravity with quantum physics, which physicists are still searching for."
+   },
+   {
+    "say": "We now know of thousands of black holes. Some weigh a few Suns and some weigh billions. All of them share one rule: past the edge, there is no way out."
+   },
+   {
+    "say": "So, what is a black hole? A place where matter is squeezed so tightly that its gravity lets nothing escape, not even light."
+   },
+   {
+    "say": "And for most of history it was just an idea. Today we can take its picture.",
+    "photo": "File:Black hole - Messier 87 crop max res.jpg",
+    "label": "The black hole in M87, Event Horizon Telescope"
+   }
+  ],
+  "platform": {
+   "youtube_title": "What Is a Black Hole?",
+   "youtube_description": "What a black hole is, how it forms, how we find something invisible, and how astronomers took its picture: from dark stars and Einstein to LIGO and the Event Horizon Telescope.",
+   "tiktok_caption": "What a black hole is, how it forms, how we find something invisible, and how astronomers took its picture: from dark stars and Einstein to LIGO and the Event Horizon Telescope.",
+   "instagram_caption": "What a black hole is, how it forms, how we find something invisible, and how astronomers took its picture: from dark stars and Einstein to LIGO and the Event Horizon Telescope.",
+   "hashtags": [
+    "#BlackHole",
+    "#Space",
+    "#Astronomy",
+    "#Science",
+    "#5WKnow"
+   ]
+  }
+ }
+}

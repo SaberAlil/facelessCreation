@@ -1,0 +1,271 @@
+{
+ "question": "What happened at Chernobyl?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Chernobyl_disaster"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/Chernobyl_Exclusion_Zone"
+  },
+  {
+   "id": "P3",
+   "url": "https://www.nrc.gov/reading-rm/doc-collections/fact-sheets/chernobyl-bg.html",
+   "title": "Backgrounder on Chernobyl Nuclear Power Plant Accident",
+   "publisher": "U.S. Nuclear Regulatory Commission"
+  },
+  {
+   "id": "P4",
+   "url": "https://world-nuclear.org/information-library/safety-and-security/safety-of-plants/chernobyl-accident",
+   "title": "Chernobyl Accident 1986",
+   "publisher": "World Nuclear Association"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Pripyat"
+  }
+ ],
+ "short": {
+  "title": "What Happened at Chernobyl?",
+  "answer": "On April 26, 1986, a safety test went wrong at reactor number 4 of the Chernobyl nuclear power plant. A power surge caused explosions and a fire that spread radioactive material across Europe.",
+  "scenes": [
+   {
+    "say": "At 1:23 in the morning on April 26, 1986, reactor number 4 of the Chernobyl nuclear power plant exploded. The plant was in the north of Ukraine, then part of the Soviet Union.",
+    "photo": "File:View of Chernobyl taken from Pripyat.JPG",
+    "label": "The Chernobyl plant seen from Pripyat"
+   },
+   {
+    "say": "The crew had been running a safety test. Rules were broken, and the reactor had a dangerous design flaw. The power surged out of control."
+   },
+   {
+    "say": "Steam explosions blew the reactor open. A fire burned for about ten days, carrying radioactive material across Europe. The world found out two days later, when a nuclear plant in Sweden detected the radiation."
+   },
+   {
+    "say": "The town of Pripyat, where the workers lived, was evacuated the next day. Its people never came back. About 350,000 people eventually had to leave their homes.",
+    "photo": "File:Chernobyl nuclear disaster aftermath abandoned town of Pripyat 01.jpg",
+    "label": "Pripyat today"
+   },
+   {
+    "say": "Two workers died that night, and 28 more died of radiation sickness within months."
+   },
+   {
+    "say": "Today a giant arch covers the ruined reactor, and wild animals roam the empty zone around it.",
+    "photo": "File:New Safe Confinement Structure.jpg",
+    "label": "The New Safe Confinement"
+   },
+   {
+    "say": "That is what happened at Chernobyl: the worst nuclear accident in history."
+   }
+  ],
+  "platform": {
+   "youtube_title": "What Happened at Chernobyl?",
+   "youtube_description": "April 26, 1986, 1:23 a.m.: a safety test went wrong at reactor 4 of the Chernobyl nuclear power plant, and radioactive material spread across Europe.",
+   "tiktok_caption": "April 26, 1986, 1:23 a.m.: a safety test went wrong at reactor 4 of the Chernobyl nuclear power plant, and radioactive material spread across Europe.",
+   "instagram_caption": "April 26, 1986, 1:23 a.m.: a safety test went wrong at reactor 4 of the Chernobyl nuclear power plant, and radioactive material spread across Europe.",
+   "hashtags": [
+    "#Chernobyl",
+    "#History",
+    "#Pripyat",
+    "#Nuclear",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "What Happened at Chernobyl?",
+  "answer": "On April 26, 1986, a safety test went wrong at reactor number 4 of the Chernobyl nuclear power plant. A power surge caused explosions and a fire that spread radioactive material across Europe.",
+  "scenes": [
+   {
+    "say": "On the morning of April 28, 1986, at a nuclear power plant in Sweden, an alarm went off. A worker's shoes were radioactive. But the radiation was not coming from the Swedish plant.",
+    "photo": "File:Forsmark Kraftwerk.JPG",
+    "label": "Forsmark nuclear plant, Sweden"
+   },
+   {
+    "say": "It had traveled more than a thousand kilometers, from a place most of the world had never heard of: Chernobyl."
+   },
+   {
+    "say": "So what happened at Chernobyl? On April 26, 1986, a safety test went wrong at reactor number 4 of the Chernobyl nuclear power plant. A power surge caused explosions and a fire that spread radioactive material across Europe."
+   },
+   {
+    "say": "The plant stood in the north of Ukraine, then part of the Soviet Union, close to the border with Belarus. It had four working reactors.",
+    "photo": "File:View of Chernobyl taken from Pripyat.JPG",
+    "label": "The Chernobyl plant seen from Pripyat"
+   },
+   {
+    "say": "It was named after the old town of Chernobyl, about 15 kilometers away. In 1986 it was one of the newest and largest nuclear plants in the Soviet Union."
+   },
+   {
+    "say": "Next to it was a new town built for the workers and their families, called Pripyat. About 49,000 people lived there.",
+    "photo": "File:Chernobyl nuclear disaster aftermath abandoned town of Pripyat 01.jpg",
+    "label": "Pripyat today"
+   },
+   {
+    "say": "Pripyat had been founded in 1970. It had schools, a hospital, a swimming pool and a cinema, and the average age of its people was about 26."
+   },
+   {
+    "say": "The reactors were of a Soviet type called RBMK. They used graphite to keep the nuclear reaction going and water to cool it."
+   },
+   {
+    "say": "This design had a dangerous weakness. If the cooling water turned to steam, the reaction could speed up instead of slowing down."
+   },
+   {
+    "say": "Most other reactors in the world are designed the opposite way, so that they slow down by themselves when they overheat."
+   },
+   {
+    "say": "On the night of April 25 to 26, the crew of reactor 4 was running a test. They wanted to know if the spinning turbines could power the cooling pumps during a blackout."
+   },
+   {
+    "say": "The test had been delayed by many hours. The night shift, which had not prepared for it, had to carry it out."
+   },
+   {
+    "say": "The electricity grid in Kyiv needed power during the evening, so the test was postponed until after midnight."
+   },
+   {
+    "say": "The reactor's power dropped far too low. To raise it, the operators pulled out most of the control rods, which are meant to slow the reaction. That broke the safety rules."
+   },
+   {
+    "say": "At 1:23 in the morning the test began. Within seconds, the power began to rise."
+   },
+   {
+    "say": "An operator pressed the emergency button to push all control rods back in. But because of another design flaw, the tips of the rods briefly made the reaction even stronger."
+   },
+   {
+    "say": "The power surged to many times its normal level. Steam pressure exploded, and a second explosion followed seconds later."
+   },
+   {
+    "say": "The blasts blew the heavy lid off the reactor and destroyed the building. Burning pieces of graphite and fuel were thrown across the site."
+   },
+   {
+    "say": "The lid, called the upper biological shield, weighed about 1,000 tons. It was lifted and flipped on its side."
+   },
+   {
+    "say": "Firefighters rushed in, wearing no special protection. Many of them did not know they were standing in deadly radiation."
+   },
+   {
+    "say": "They put out the fires on the roof of the turbine hall by dawn, and stopped them from spreading to reactor 3 next door."
+   },
+   {
+    "say": "Two plant workers died that night. In the weeks that followed, 28 firefighters and plant staff died of acute radiation sickness."
+   },
+   {
+    "say": "Over 130 people were taken to hospital with acute radiation sickness. Many were flown to a special hospital in Moscow."
+   },
+   {
+    "say": "The graphite in the reactor caught fire and burned for about ten days, sending radioactive smoke high into the sky."
+   },
+   {
+    "say": "Helicopters dropped thousands of tons of sand, lead, clay and boron onto the burning reactor to smother it."
+   },
+   {
+    "say": "Engineers feared that the melting core would reach water pooled beneath the reactor. Three workers waded into the flooded basement to open valves and drain it."
+   },
+   {
+    "say": "Pripyat woke up on a normal Saturday. Children went to school, people went shopping. Few were told what had happened.",
+    "photo": "File:Pripyat School (38365894532).jpg",
+    "label": "A school in Pripyat"
+   },
+   {
+    "say": "On the afternoon of April 27, about 36 hours after the explosion, the whole town was evacuated in more than a thousand buses."
+   },
+   {
+    "say": "People were told they would be away for three days. Most could take only documents and a few belongings. They never came back to live there."
+   },
+   {
+    "say": "At first, the Soviet authorities kept silent. Only after Sweden detected the radiation and asked questions did they announce, on April 28, that an accident had happened."
+   },
+   {
+    "say": "By then, the radioactive cloud was spreading. Winds carried it over Belarus, Ukraine and Russia, and then across much of Europe."
+   },
+   {
+    "say": "Belarus received a large share of the fallout. Rain brought radioactive particles down in places as far away as Scandinavia, the Alps and the United Kingdom."
+   },
+   {
+    "say": "Later, an exclusion zone of about 30 kilometers around the plant was closed off. In total, around 350,000 people had to leave their homes.",
+    "photo": "File:Chernobyl Exclusion Zone (46662585115).jpg",
+    "label": "The Chernobyl Exclusion Zone"
+   },
+   {
+    "say": "Hundreds of thousands of workers, called liquidators, came to clean up. They removed contaminated soil, buried villages and built a shelter over the reactor.",
+    "photo": "File:Chernobyl liquidators memorial in Zheleznogorsk 01.jpg",
+    "label": "Memorial to the Chernobyl liquidators"
+   },
+   {
+    "say": "Some of the most dangerous work was clearing radioactive debris from the roof. Robots failed in the radiation, so soldiers did it by hand, in shifts of a minute or two."
+   },
+   {
+    "say": "A pine forest near the plant took so much radiation that its trees turned reddish-brown and died. It became known as the Red Forest.",
+    "photo": "File:Red Forest (38564687026).jpg",
+    "label": "The Red Forest"
+   },
+   {
+    "say": "By November 1986, the ruined reactor was sealed inside a huge concrete and steel shelter, known as the sarcophagus.",
+    "photo": "File:Construction of the new sarcophagus in Chernobyl.jpg",
+    "label": "Building the new shelter, 2013"
+   },
+   {
+    "say": "Remarkably, the other three reactors kept producing electricity for years. The last one was shut down in December 2000."
+   },
+   {
+    "say": "A fire damaged reactor 2 in 1991, and reactor 1 closed in 1996. Reactor 3, right next to the ruined unit 4, was the last to stop."
+   },
+   {
+    "say": "What did it cost in lives? Many children drank milk contaminated with radioactive iodine, and thousands later developed thyroid cancer. The total number of deaths caused is still debated."
+   },
+   {
+    "say": "Chernobyl is one of only two nuclear accidents rated at level 7, the highest level on the international scale. The other is Fukushima, in Japan, in 2011."
+   },
+   {
+    "say": "The accident changed how reactors are built and run around the world. The RBMK reactors that remained were modified to fix their flaws."
+   },
+   {
+    "say": "The old sarcophagus was built in a hurry, and began to crumble. So engineers built a giant arch next to the reactor, and in November 2016 slid it over the old shelter.",
+    "photo": "File:New Safe Confinement Structure.jpg",
+    "label": "The New Safe Confinement"
+   },
+   {
+    "say": "It was built a few hundred meters away, so the workers would be safer, and then moved into place on rails."
+   },
+   {
+    "say": "This New Safe Confinement is one of the largest movable structures ever built. It is designed to last 100 years."
+   },
+   {
+    "say": "Pripyat is still a ghost town. Its amusement park was due to open on May 1, 1986, just days after the accident. Its yellow Ferris wheel still stands there, rusting.",
+    "photo": "File:Pripyat - Ferris wheel.jpg",
+    "label": "The Ferris wheel in Pripyat"
+   },
+   {
+    "say": "Inside its empty buildings, schoolbooks, gas masks and toys still lie where people left them."
+   },
+   {
+    "say": "But nature has moved in. With almost no people, the zone has filled with wolves, elk, wild boar and lynx. Przewalski's horses, released there in 1998, now roam the empty fields.",
+    "photo": "File:Przewalski’s horse in Chernobyl.jpg",
+    "label": "Przewalski's horse in the Chernobyl zone"
+   },
+   {
+    "say": "Parts of the zone will stay radioactive for a very long time. Yet some older residents insisted on returning to their villages, and lived out their lives there."
+   },
+   {
+    "say": "So, what happened at Chernobyl? On April 26, 1986, a safety test went wrong at reactor number 4. A power surge caused explosions and a fire that spread radioactive material across Europe."
+   },
+   {
+    "say": "A flawed design, broken rules and secrecy turned one night shift into the worst nuclear accident in history.",
+    "photo": "File:Pripyat - Ferris wheel.jpg",
+    "label": "The Ferris wheel in Pripyat"
+   }
+  ],
+  "platform": {
+   "youtube_title": "What Happened at Chernobyl?",
+   "youtube_description": "The full story of Chernobyl: the flawed reactor, the failed test, the explosions, the evacuation of Pripyat, the cleanup, and the empty zone that wildlife took over.",
+   "tiktok_caption": "The full story of Chernobyl: the flawed reactor, the failed test, the explosions, the evacuation of Pripyat, the cleanup, and the empty zone that wildlife took over.",
+   "instagram_caption": "The full story of Chernobyl: the flawed reactor, the failed test, the explosions, the evacuation of Pripyat, the cleanup, and the empty zone that wildlife took over.",
+   "hashtags": [
+    "#Chernobyl",
+    "#History",
+    "#Pripyat",
+    "#Nuclear",
+    "#5WKnow"
+   ]
+  }
+ }
+}

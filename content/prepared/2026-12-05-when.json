@@ -1,0 +1,273 @@
+{
+ "question": "When was the first photo ever taken?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/View_from_the_Window_at_Le_Gras"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/Nic%C3%A9phore_Ni%C3%A9pce"
+  },
+  {
+   "id": "P3",
+   "url": "https://www.hrc.utexas.edu/niepce-heliograph/",
+   "title": "The Niépce Heliograph",
+   "publisher": "Harry Ransom Center, University of Texas at Austin"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/History_of_photography"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Daguerreotype"
+  }
+ ],
+ "short": {
+  "title": "When Was the First Photo Ever Taken?",
+  "answer": "The oldest surviving photograph taken with a camera was made in 1826 or 1827 by Nicéphore Niépce, from an upstairs window of his house in France.",
+  "scenes": [
+   {
+    "say": "This blurry image is the oldest surviving photograph taken with a camera.",
+    "photo": "File:View from the Window at Le Gras, Joseph Nicéphore Niépce.jpg",
+    "label": "View from the Window at Le Gras, Niépce"
+   },
+   {
+    "say": "It was made in 1826 or 1827 by the French inventor Nicéphore Niépce, from an upstairs window of his estate in Burgundy.",
+    "photo": "File:Nicéphore Niépce - Musée Nicéphore Niépce - DSC06019.JPG",
+    "label": "Nicéphore Niépce",
+    "who": "Nicéphore Niépce"
+   },
+   {
+    "say": "He coated a pewter plate with bitumen, a kind of natural asphalt that hardens in light, and put it in a camera. Where light fell, the bitumen hardened, and the rest was washed away.",
+    "photo": "File:Camera obscura unrestored.jpg",
+    "label": "A camera obscura"
+   },
+   {
+    "say": "His earlier pictures on paper had faded to black. This one was permanent."
+   },
+   {
+    "say": "The exposure took hours, maybe days. That is why the sun seems to light the buildings from both sides."
+   },
+   {
+    "say": "Twelve years later, Louis Daguerre's process made photography fast enough to catch the first person: a man having his boots polished in Paris. Photography had begun.",
+    "photo": "File:Boulevard du Temple by Daguerre.jpg",
+    "label": "Boulevard du Temple, Daguerre, 1838"
+   },
+   {
+    "say": "The first photo from a camera that still exists was taken in 1826 or 1827, by Nicéphore Niépce. It is now kept at the Harry Ransom Center in Texas.",
+    "photo": "File:View from the Window at Le Gras, Joseph Nicéphore Niépce.jpg",
+    "label": "View from the Window at Le Gras, Niépce"
+   }
+  ],
+  "platform": {
+   "youtube_title": "When Was the First Photo Ever Taken?",
+   "youtube_description": "The oldest surviving photograph from a camera was taken in 1826 or 1827 by Nicéphore Niépce, from his window in France. The exposure took hours, maybe days.",
+   "tiktok_caption": "The oldest surviving photograph from a camera was taken in 1826 or 1827 by Nicéphore Niépce, from his window in France. The exposure took hours, maybe days.",
+   "instagram_caption": "The oldest surviving photograph from a camera was taken in 1826 or 1827 by Nicéphore Niépce, from his window in France. The exposure took hours, maybe days.",
+   "hashtags": [
+    "#Photography",
+    "#History",
+    "#Inventions",
+    "#Niepce",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "When Was the First Photo Ever Taken?",
+  "answer": "The oldest surviving photograph taken with a camera was made in 1826 or 1827 by Nicéphore Niépce, from an upstairs window of his house in France.",
+  "scenes": [
+   {
+    "say": "Today people take billions of photos every day. But the oldest surviving one took hours, maybe days, to make, and it shows little more than a few rooftops.",
+    "photo": "File:View from the Window at Le Gras, Joseph Nicéphore Niépce.jpg",
+    "label": "View from the Window at Le Gras, Niépce"
+   },
+   {
+    "say": "So when was the first photo ever taken? The oldest surviving photograph taken with a camera was made in 1826 or 1827 by Nicéphore Niépce, from an upstairs window of his house in France."
+   },
+   {
+    "say": "It is called View from the Window at Le Gras. It shows the courtyard, a pear tree and the roofs of the farm buildings outside his workroom."
+   },
+   {
+    "say": "To understand how remarkable that is, start with the camera itself. For centuries, artists had used a device called the camera obscura, which means dark room.",
+    "photo": "File:1646 Athanasius Kircher - Camera obscura.jpg",
+    "label": "Camera obscura, 1646 illustration"
+   },
+   {
+    "say": "Light coming through a small hole or a lens into a dark box throws an upside-down image of the outside world onto the opposite wall."
+   },
+   {
+    "say": "The idea is ancient. Chinese and Greek thinkers described it more than 2,000 years ago, and by the 1500s artists were using boxes with lenses."
+   },
+   {
+    "say": "Painters traced these images to get perspective right. But the image vanished as soon as the light changed. Nobody knew how to keep it."
+   },
+   {
+    "say": "Scientists also knew that some chemicals, especially silver salts, darken in light. In 1802 Thomas Wedgwood made images with them, but they darkened completely when looked at in daylight."
+   },
+   {
+    "say": "Nicéphore Niépce wanted to change that. He was born in 1765 in Chalon-sur-Saône, in Burgundy, and with his brother Claude he spent years on inventions.",
+    "photo": "File:Nicéphore Niépce - Musée Nicéphore Niépce - DSC06019.JPG",
+    "label": "Nicéphore Niépce",
+    "who": "Nicéphore Niépce"
+   },
+   {
+    "say": "He served as an officer in the French army before returning home to devote himself to research."
+   },
+   {
+    "say": "They even built one of the first internal combustion engines, the Pyréolophore, which powered a boat on a river."
+   },
+   {
+    "say": "Niépce became interested in lithography, a new way of printing pictures. He wanted a way to copy images using light alone."
+   },
+   {
+    "say": "By 1816 his camera could record faint pictures on light-sensitive paper. But in daylight those pictures slowly blackened and disappeared."
+   },
+   {
+    "say": "Then he tried something different: bitumen of Judea, a kind of natural asphalt. Where light falls on it, it hardens. Where it stays dark, it can be washed away."
+   },
+   {
+    "say": "In 1822 he used it to copy an engraving of Pope Pius the Seventh onto glass. It may have been the first permanent image made by light, but it was later destroyed."
+   },
+   {
+    "say": "He called his process heliography, from the Greek for sun writing."
+   },
+   {
+    "say": "In 1825 he also copied a Dutch engraving of a boy leading a horse. A print from it survives, but it is a copy of a picture, made without a camera."
+   },
+   {
+    "say": "In 1826 or 1827 he coated a polished pewter plate with bitumen, put it in a camera, and pointed it out of the window of his workroom at Le Gras, his family estate in Saint-Loup-de-Varennes."
+   },
+   {
+    "say": "The plate is small, only about 16 by 20 centimeters, about the size of a sheet of writing paper folded in half."
+   },
+   {
+    "say": "Then he waited. The exposure was long. It used to be said that it took about eight hours. Later experiments suggest it may have taken several days."
+   },
+   {
+    "say": "That is why the picture looks so strange. As the sun moved across the sky, it lit the buildings on both sides, so both seem to be in sunlight at once."
+   },
+   {
+    "say": "Afterwards he washed the plate with a mixture of oil of lavender and white petroleum. The unhardened bitumen dissolved, and the image remained.",
+    "photo": "File:Camera obscura unrestored.jpg",
+    "label": "A camera obscura"
+   },
+   {
+    "say": "The result is faint and hard to read. But it was permanent. For the first time, a camera had made a picture that lasted."
+   },
+   {
+    "say": "To see the image clearly, you have to look at the plate at just the right angle, like a reflection in a mirror."
+   },
+   {
+    "say": "In 1827 Niépce traveled to England. He showed his heliographs to scientists there, and left this plate behind."
+   },
+   {
+    "say": "He hoped to present it to the Royal Society in London. But he refused to reveal his method, and the Society turned him down."
+   },
+   {
+    "say": "Then it disappeared. For more than a century, nobody knew where it was."
+   },
+   {
+    "say": "In 1952 the photo historians Helmut and Alison Gernsheim tracked it down in a trunk in England. Since 1963 it has been kept at the Harry Ransom Center, at the University of Texas at Austin.",
+    "photo": "File:Harry Ransom Center - University of Texas at Austin - DSC08415.jpg",
+    "label": "Harry Ransom Center, Austin"
+   },
+   {
+    "say": "When it was found, it was so faint that it was very hard to reproduce. The famous version we usually see was retouched by hand to make it clearer."
+   },
+   {
+    "say": "There it lies in a sealed case filled with inert gas, protected from light and air."
+   },
+   {
+    "say": "Niépce himself never got rich. In 1829 he formed a partnership with a Paris showman and painter, Louis Daguerre, to improve the process.",
+    "photo": "File:Louis Daguerre 2.jpg",
+    "label": "Louis Daguerre",
+    "who": "Louis Daguerre"
+   },
+   {
+    "say": "Niépce died in 1833. Daguerre continued alone, and found a much faster method using silver-plated copper and mercury vapor."
+   },
+   {
+    "say": "He called it the daguerreotype. In 1839 it was announced to the French Academy of Sciences, and the French state bought the rights and gave the process to the world."
+   },
+   {
+    "say": "A daguerreotype was sharp and detailed, and the exposure took minutes instead of hours. Photography was suddenly possible for anyone with the equipment.",
+    "photo": "File:Susse Frères Daguerreotype camera 1839.jpg",
+    "label": "A daguerreotype camera, 1839"
+   },
+   {
+    "say": "Portrait studios opened in cities around the world. Within a few years, thousands of people had their portraits made, holding perfectly still with their heads in metal braces."
+   },
+   {
+    "say": "In 1838, Daguerre photographed a busy Paris street, the Boulevard du Temple. Because the exposure was long, moving carriages and people left no trace.",
+    "photo": "File:Boulevard du Temple by Daguerre.jpg",
+    "label": "Boulevard du Temple, Daguerre, 1838"
+   },
+   {
+    "say": "Except for one man, standing still while his boots were polished. He is probably the first person ever photographed."
+   },
+   {
+    "say": "In England, William Henry Fox Talbot had invented another method. In 1835 he made a small negative of a window at his home, Lacock Abbey. It is the oldest surviving camera negative.",
+    "photo": "File:Talbot, latticed window.png",
+    "label": "Talbot's latticed window, 1835"
+   },
+   {
+    "say": "From a negative, many positive prints could be made. That idea shaped photography for the next 150 years."
+   },
+   {
+    "say": "In 1839 a young American, Robert Cornelius, pointed a camera at himself. It is one of the first self-portraits in photography.",
+    "photo": "File:RobertCornelius.jpg",
+    "label": "Robert Cornelius, 1839",
+    "who": "Robert Cornelius"
+   },
+   {
+    "say": "The word photography itself, meaning drawing with light, came into wide use that same year, popularized by the English scientist John Herschel."
+   },
+   {
+    "say": "The first lasting color photograph was made in 1861, following a method proposed by the physicist James Clerk Maxwell. It showed a tartan ribbon.",
+    "photo": "File:Tartan Ribbon.jpg",
+    "label": "The tartan ribbon, 1861"
+   },
+   {
+    "say": "In 1888 the Kodak camera arrived, with a famous promise: you press the button, we do the rest. Photography became something everyone could do.",
+    "photo": "File:2014-365-233 The Basic Brownie Camera (14809795240).jpg",
+    "label": "A Kodak Brownie camera"
+   },
+   {
+    "say": "The first Kodak camera came loaded with enough film for 100 pictures. When it was full, you sent the whole camera back to the factory, and it came back with your prints, reloaded."
+   },
+   {
+    "say": "And in 1975 an engineer at Kodak built the first digital camera. It took 23 seconds to record a single black and white image."
+   },
+   {
+    "say": "Today the camera in a phone records a far sharper image in a fraction of a second."
+   },
+   {
+    "say": "From hours of sunlight on a pewter plate to billions of photos a day, it took less than two centuries."
+   },
+   {
+    "say": "So, when was the first photo ever taken? The oldest surviving photograph taken with a camera was made in 1826 or 1827, by Nicéphore Niépce, from a window of his house in France."
+   },
+   {
+    "say": "A few gray rooftops, a pear tree, and the sun shining from both sides. The very first view of the world that a camera kept.",
+    "photo": "File:View from the Window at Le Gras, Joseph Nicéphore Niépce.jpg",
+    "label": "View from the Window at Le Gras, Niépce"
+   }
+  ],
+  "platform": {
+   "youtube_title": "When Was the First Photo Ever Taken?",
+   "youtube_description": "The story of the first photograph: Niépce's View from the Window at Le Gras, the daguerreotype, the first person ever photographed, the first color photo and the first digital camera.",
+   "tiktok_caption": "The story of the first photograph: Niépce's View from the Window at Le Gras, the daguerreotype, the first person ever photographed, the first color photo and the first digital camera.",
+   "instagram_caption": "The story of the first photograph: Niépce's View from the Window at Le Gras, the daguerreotype, the first person ever photographed, the first color photo and the first digital camera.",
+   "hashtags": [
+    "#Photography",
+    "#History",
+    "#Inventions",
+    "#Niepce",
+    "#5WKnow"
+   ]
+  }
+ }
+}

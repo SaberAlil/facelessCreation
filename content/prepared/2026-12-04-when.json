@@ -1,0 +1,306 @@
+{
+ "question": "When did humans first land on the Moon?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Apollo_11"
+  },
+  {
+   "id": "P2",
+   "url": "https://www.nasa.gov/mission/apollo-11/",
+   "title": "Apollo 11",
+   "publisher": "NASA"
+  },
+  {
+   "id": "P3",
+   "url": "https://airandspace.si.edu/explore/stories/apollo-11-moon-landing",
+   "title": "Apollo 11: The Moon Landing",
+   "publisher": "Smithsonian National Air and Space Museum"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/Apollo_program"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Space_Race"
+  }
+ ],
+ "short": {
+  "title": "When Did Humans First Land on the Moon?",
+  "answer": "Humans first landed on the Moon on July 20, 1969, when Apollo 11's lunar module Eagle touched down in the Sea of Tranquility.",
+  "scenes": [
+   {
+    "say": "Four days after leaving Florida, two men were about to do something nobody had ever done.",
+    "photo": "File:Apollo 11 Launch2.jpg",
+    "label": "Apollo 11 launch, July 16, 1969"
+   },
+   {
+    "say": "It was the goal set in 1961: land on the Moon and come home safely before the decade ended."
+   },
+   {
+    "say": "On July 20, 1969, Apollo 11's lunar module Eagle landed on the Moon, in the Sea of Tranquility. During the descent, computer alarms went off and the fuel ran low. Armstrong steered past a field of boulders by hand.",
+    "photo": "File:Apollo 11 lunar module.jpg",
+    "label": "Lunar module Eagle, Apollo 11"
+   },
+   {
+    "say": "Neil Armstrong and Buzz Aldrin were aboard. Michael Collins stayed in orbit in the command module Columbia.",
+    "photo": "File:Apollo 11 Command module Columbia.jpg",
+    "label": "Command module Columbia"
+   },
+   {
+    "say": "Hours later Armstrong stepped onto the surface and said: That's one small step for man, one giant leap for mankind. Millions of people around the world watched it live on television.",
+    "photo": "File:Apollo 11 bootprint.jpg",
+    "label": "A bootprint on the Moon, Apollo 11"
+   },
+   {
+    "say": "The two men spent about two and a half hours outside, collected rocks and left a plaque: We came in peace for all mankind.",
+    "photo": "File:A11.plaque.jpg",
+    "label": "The Apollo 11 plaque"
+   },
+   {
+    "say": "On July 24 they splashed down safely in the Pacific Ocean.",
+    "photo": "File:Apollo 11 space capsule alongside USS Hornet (CVS-12) 1969.jpg",
+    "label": "Columbia beside USS Hornet, 1969"
+   },
+   {
+    "say": "Humans first landed on the Moon on July 20, 1969, with Apollo 11.",
+    "photo": "File:Apollo 11 bootprint.jpg",
+    "label": "A bootprint on the Moon, Apollo 11"
+   }
+  ],
+  "platform": {
+   "youtube_title": "When Did Humans First Land on the Moon?",
+   "youtube_description": "July 20, 1969: Apollo 11's lunar module Eagle landed in the Sea of Tranquility, and Neil Armstrong took one small step.",
+   "tiktok_caption": "July 20, 1969: Apollo 11's lunar module Eagle landed in the Sea of Tranquility, and Neil Armstrong took one small step.",
+   "instagram_caption": "July 20, 1969: Apollo 11's lunar module Eagle landed in the Sea of Tranquility, and Neil Armstrong took one small step.",
+   "hashtags": [
+    "#Apollo11",
+    "#MoonLanding",
+    "#Space",
+    "#History",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "When Did Humans First Land on the Moon?",
+  "answer": "Humans first landed on the Moon on July 20, 1969, when Apollo 11's lunar module Eagle touched down in the Sea of Tranquility.",
+  "scenes": [
+   {
+    "say": "During the final descent, an alarm went off. Code 1202. The computer guiding the spacecraft was overloaded, and the Moon was coming up fast.",
+    "photo": "File:Apollo 11 lunar module.jpg",
+    "label": "Lunar module Eagle, Apollo 11"
+   },
+   {
+    "say": "Mission Control had seconds to decide. They said: go. And a few minutes later, a voice came from the Moon."
+   },
+   {
+    "say": "Humans first landed on the Moon on July 20, 1969, when Apollo 11's lunar module Eagle touched down in the Sea of Tranquility."
+   },
+   {
+    "say": "To understand why, go back to October 4, 1957. The Soviet Union launched Sputnik 1, the first artificial satellite, and the Space Race began.",
+    "photo": "File:Sputnik asm.jpg",
+    "label": "A model of Sputnik 1"
+   },
+   {
+    "say": "On April 12, 1961, the Soviet cosmonaut Yuri Gagarin became the first human in space, orbiting the Earth once.",
+    "photo": "File:Yuri Gagarin (1961) - Restoration.jpg",
+    "label": "Yuri Gagarin, 1961",
+    "who": "Yuri Gagarin"
+   },
+   {
+    "say": "Weeks later, Alan Shepard became the first American in space, on a short flight of about 15 minutes."
+   },
+   {
+    "say": "The United States answered with a goal. On May 25, 1961, John F. Kennedy announced that America would land a man on the Moon and return him safely to Earth before the end of the decade."
+   },
+   {
+    "say": "At that moment, the United States had a total of about 15 minutes of human spaceflight experience."
+   },
+   {
+    "say": "In September 1962, at Rice University in Texas, Kennedy explained why: We choose to go to the Moon in this decade and do the other things, not because they are easy, but because they are hard.",
+    "photo": "File:JFK at Rice University.jpg",
+    "label": "John F. Kennedy at Rice University, 1962",
+    "who": "John F. Kennedy"
+   },
+   {
+    "say": "It was an enormous task. The Apollo program employed hundreds of thousands of people across the country, and built the most powerful rocket ever flown at the time, the Saturn V.",
+    "photo": "File:Apollo 11 rollout (KSC-69PC-0234).jpg",
+    "label": "Apollo 11 Saturn V rollout"
+   },
+   {
+    "say": "The Saturn V stood about 110 meters tall, taller than a 30-story building."
+   },
+   {
+    "say": "There were tragedies too. In January 1967 a fire in the Apollo 1 spacecraft killed three astronauts during a test on the launch pad."
+   },
+   {
+    "say": "Before that, the Gemini program had taught astronauts how to meet and dock with another spacecraft in orbit, and how to work outside it. Both skills were needed for the Moon.",
+    "photo": "File:Gemini 10 - Agena Target Docking Vehicle.jpg",
+    "label": "Agena target vehicle, Gemini 10"
+   },
+   {
+    "say": "In December 1968 Apollo 8 became the first crewed spacecraft to orbit the Moon. Its crew took a famous photo of the Earth rising over the lunar horizon.",
+    "photo": "File:NASA-Apollo8-Dec24-Earthrise.jpg",
+    "label": "Earthrise, Apollo 8"
+   },
+   {
+    "say": "In May 1969 Apollo 10 performed a full dress rehearsal, flying a lunar module to within about 15 kilometers of the surface, but without landing.",
+    "photo": "File:Apollo 10 Lunar Module Rendezvous.jpg",
+    "label": "Apollo 10 lunar module, 1969"
+   },
+   {
+    "say": "Then came Apollo 11. Its crew: Neil Armstrong, the commander, Buzz Aldrin, the lunar module pilot, and Michael Collins, the command module pilot."
+   },
+   {
+    "say": "All three had flown in space before, on Gemini missions. Armstrong and Collins had been test pilots, and Aldrin had a doctorate in astronautics from MIT."
+   },
+   {
+    "say": "On July 16, 1969, a Saturn V lifted off from Kennedy Space Center in Florida, with about a million people watching from nearby roads and beaches.",
+    "photo": "File:Apollo 11 Launch2.jpg",
+    "label": "Apollo 11 launch, July 16, 1969"
+   },
+   {
+    "say": "The launch was broadcast live around the world. The rocket's third stage then pushed the spacecraft out of Earth orbit and on toward the Moon."
+   },
+   {
+    "say": "Three days later they entered orbit around the Moon. On July 20, Armstrong and Aldrin climbed into the lunar module, Eagle, and separated from Collins in the command module, Columbia.",
+    "photo": "File:Apollo 11 Command module Columbia.jpg",
+    "label": "Command module Columbia"
+   },
+   {
+    "say": "Collins stayed behind to keep Columbia ready. His spacecraft was the crew's only ride home."
+   },
+   {
+    "say": "The descent was full of surprises. The computer alarms kept coming, and the landing area was full of boulders."
+   },
+   {
+    "say": "In Mission Control, a young guidance officer, Steve Bales, with help from Jack Garman, knew the alarms meant the computer was overloaded but still doing its most important work. The call was: go."
+   },
+   {
+    "say": "Armstrong took manual control and flew Eagle over the rocks, looking for a safe place, while the fuel ran low."
+   },
+   {
+    "say": "When Eagle finally touched down, it had less than a minute of fuel left for landing."
+   },
+   {
+    "say": "At 20:17 UTC, Eagle touched down. Armstrong reported: Houston, Tranquility Base here. The Eagle has landed.",
+    "photo": "File:AS11-40-5950 - Apollo 11 - Apollo 11 Mission image - Deployed experiments and Lunar Module - NARA - 16685286.jpg",
+    "label": "Tranquility Base"
+   },
+   {
+    "say": "Back home in the United States, it was the afternoon of July 20. Eagle had landed several kilometers beyond its planned target."
+   },
+   {
+    "say": "In Mission Control, a voice answered that a bunch of guys were about to turn blue, and now they were breathing again."
+   },
+   {
+    "say": "About six and a half hours later, Armstrong climbed down the ladder. Millions of people watched the grainy black and white television pictures."
+   },
+   {
+    "say": "On July 21 at 02:56 UTC, he stepped onto the surface and said: That's one small step for man, one giant leap for mankind.",
+    "photo": "File:Apollo 11 bootprint.jpg",
+    "label": "A bootprint on the Moon, Apollo 11"
+   },
+   {
+    "say": "In the United States it was still the evening of July 20, just before 11 p.m. on the East Coast."
+   },
+   {
+    "say": "Aldrin joined him about 20 minutes later. He described the view as magnificent desolation."
+   },
+   {
+    "say": "They found they could move by hopping like kangaroos. In the Moon's weak gravity, they weighed only about a sixth of what they weighed on Earth."
+   },
+   {
+    "say": "They spent about two and a half hours outside. They planted the American flag and set up experiments, including a seismometer and a laser reflector."
+   },
+   {
+    "say": "They also took a phone call from the White House, the longest-distance telephone call ever made at the time."
+   },
+   {
+    "say": "That reflector is still used today. Scientists fire lasers at it from Earth to measure the distance to the Moon very precisely."
+   },
+   {
+    "say": "They also collected 21.5 kilograms of rock and soil to bring home for scientists to study."
+   },
+   {
+    "say": "On one leg of Eagle they left a plaque. It reads: Here men from the planet Earth first set foot upon the Moon, July 1969 A.D. We came in peace for all mankind.",
+    "photo": "File:A11.plaque.jpg",
+    "label": "The Apollo 11 plaque"
+   },
+   {
+    "say": "They also left a silicon disc with goodwill messages from leaders of 73 countries, and a small gold olive branch as a symbol of peace."
+   },
+   {
+    "say": "After about 21 and a half hours on the Moon, the upper part of Eagle lifted off and rejoined Columbia."
+   },
+   {
+    "say": "Meanwhile Collins had been circling alone. Each time Columbia passed behind the Moon, he lost all radio contact with the Earth."
+   },
+   {
+    "say": "On July 24, 1969, Columbia splashed down in the Pacific Ocean. The aircraft carrier USS Hornet picked up the crew.",
+    "photo": "File:Apollo 11 space capsule alongside USS Hornet (CVS-12) 1969.jpg",
+    "label": "Columbia beside USS Hornet, 1969"
+   },
+   {
+    "say": "Nobody knew yet whether the Moon carried germs, so the astronauts went straight into quarantine, which lasted 21 days.",
+    "photo": "File:Apollo 11 Mobile Quarantine Facility unloaded from C-141.jpg",
+    "label": "Apollo 11 Mobile Quarantine Facility"
+   },
+   {
+    "say": "Hundreds of millions of people had watched the landing on television, perhaps the largest audience in history at that time."
+   },
+   {
+    "say": "Apollo 11 was only the beginning. Five more crews landed on the Moon. In total, twelve men walked on its surface."
+   },
+   {
+    "say": "Apollo 13, in April 1970, was meant to be the third landing. An oxygen tank exploded on the way, and the crew had to loop around the Moon and return home. All three survived."
+   },
+   {
+    "say": "The last ones were the crew of Apollo 17, in December 1972. Since then, every crewed flight has stayed much closer to Earth.",
+    "photo": "File:The Blue Marble, AS17-148-22727.jpg",
+    "label": "The Blue Marble, Apollo 17, 1972"
+   },
+   {
+    "say": "Their footprints are probably still there. With no wind and no rain, they could last for a very long time.",
+    "photo": "File:Apollo 11 bootprint.jpg",
+    "label": "A bootprint on the Moon, Apollo 11"
+   },
+   {
+    "say": "Apollo 11 also brought back the first rocks from another world. Scientists still study them today, with tools invented long after 1969.",
+    "photo": "File:Apollo 11 moon rock 10072 in the International Space Station.jpg",
+    "label": "Apollo 11 Moon rock"
+   },
+   {
+    "say": "Orbiting spacecraft have since photographed the Apollo 11 landing site, where the base of Eagle still stands.",
+    "photo": "File:LRO Gets Additional View of Apollo 11 Landing Site (4092985062).jpg",
+    "label": "Apollo 11 landing site from orbit"
+   },
+   {
+    "say": "Today new missions plan to send astronauts back, this time to stay longer, and to go near the Moon's south pole."
+   },
+   {
+    "say": "So, when did humans first land on the Moon? On July 20, 1969, when Apollo 11's lunar module Eagle touched down in the Sea of Tranquility.",
+    "photo": "File:Apollo 11 lunar module.jpg",
+    "label": "Lunar module Eagle, Apollo 11"
+   },
+   {
+    "say": "One alarm, a field of boulders, very little fuel to spare, and one small step."
+   }
+  ],
+  "platform": {
+   "youtube_title": "When Did Humans First Land on the Moon?",
+   "youtube_description": "The full story of the first Moon landing: the Space Race, the Saturn V, the 1202 alarm, the landing in the Sea of Tranquility, the first steps and the safe return.",
+   "tiktok_caption": "The full story of the first Moon landing: the Space Race, the Saturn V, the 1202 alarm, the landing in the Sea of Tranquility, the first steps and the safe return.",
+   "instagram_caption": "The full story of the first Moon landing: the Space Race, the Saturn V, the 1202 alarm, the landing in the Sea of Tranquility, the first steps and the safe return.",
+   "hashtags": [
+    "#Apollo11",
+    "#MoonLanding",
+    "#Space",
+    "#History",
+    "#5WKnow"
+   ]
+  }
+ }
+}

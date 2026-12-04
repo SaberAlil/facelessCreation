@@ -1,0 +1,293 @@
+{
+ "question": "Why is the sky blue?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Rayleigh_scattering"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/Diffuse_sky_radiation"
+  },
+  {
+   "id": "P3",
+   "url": "https://spaceplace.nasa.gov/blue-sky/en/",
+   "title": "Why Is the Sky Blue?",
+   "publisher": "NASA Space Place"
+  },
+  {
+   "id": "P4",
+   "url": "https://www.metoffice.gov.uk/weather/learn-about/weather/optical-effects/why-is-the-sky-blue",
+   "title": "Why is the sky blue?",
+   "publisher": "Met Office"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Sunset"
+  }
+ ],
+ "short": {
+  "title": "Why Is the Sky Blue?",
+  "answer": "The sky is blue because the air scatters blue sunlight much more than red, so blue light reaches our eyes from every direction.",
+  "scenes": [
+   {
+    "say": "Sunlight looks white, but it is a mix of every color of the rainbow.",
+    "photo": "File:Dispersion of White Light Through a Prism.jpg",
+    "label": "White light through a prism"
+   },
+   {
+    "say": "On its way through the atmosphere, that light hits tiny gas molecules, mostly nitrogen and oxygen. Those molecules are far smaller than the waves of light."
+   },
+   {
+    "say": "Blue light travels as shorter, smaller waves, so those molecules scatter it much more than red light. Scientists call this Rayleigh scattering.",
+    "photo": "File:Prism flat rainbow (cropped).jpg",
+    "label": "The colors of sunlight"
+   },
+   {
+    "say": "The scattered blue light bounces all over the sky, and reaches our eyes from every direction. So the whole sky looks blue. Violet waves are even shorter, but sunlight has less violet, and our eyes are more sensitive to blue.",
+    "photo": "File:Towering white cumulus cloud against a vibrant blue sky framed by trees - 2026.jpg",
+    "label": "Blue sky"
+   },
+   {
+    "say": "At sunset, the light crosses much more air. Most of the blue is scattered away, and the reds and oranges are left. Clouds look white because their droplets are larger and scatter all colors equally.",
+    "photo": "File:Sunset, Ehrenbach, red sky.jpg",
+    "label": "Red sky at sunset"
+   },
+   {
+    "say": "On the Moon, with no air at all, the sky is black even in daylight.",
+    "photo": "File:Apollo 11 lunar module.jpg",
+    "label": "Black sky on the Moon, Apollo 11"
+   },
+   {
+    "say": "The sky is blue because the air scatters blue sunlight much more than red, so blue light reaches us from every direction."
+   }
+  ],
+  "platform": {
+   "youtube_title": "Why Is the Sky Blue?",
+   "youtube_description": "Sunlight is every color at once. The air scatters the blue part much more than the red, so blue reaches us from every direction.",
+   "tiktok_caption": "Sunlight is every color at once. The air scatters the blue part much more than the red, so blue reaches us from every direction.",
+   "instagram_caption": "Sunlight is every color at once. The air scatters the blue part much more than the red, so blue reaches us from every direction.",
+   "hashtags": [
+    "#Science",
+    "#Physics",
+    "#Sky",
+    "#Light",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "Why Is the Sky Blue?",
+  "answer": "The sky is blue because the air scatters blue sunlight much more than red, so blue light reaches our eyes from every direction.",
+  "scenes": [
+   {
+    "say": "Stand on the Moon at noon, with the Sun blazing overhead, and the sky above you is pitch black. On Earth, the same Sun gives us a bright blue sky.",
+    "photo": "File:Apollo 11 lunar module.jpg",
+    "label": "Black sky on the Moon, Apollo 11"
+   },
+   {
+    "say": "And at sunset, the same blue sky can turn orange, red or pink within minutes. All of these colors have the same cause."
+   },
+   {
+    "say": "So why is our sky blue? The sky is blue because the air scatters blue sunlight much more than red, so blue light reaches our eyes from every direction."
+   },
+   {
+    "say": "To understand that, start with sunlight itself. It looks white, but white light is a mix of all the colors of the rainbow.",
+    "photo": "File:Dispersion of White Light Through a Prism.jpg",
+    "label": "White light through a prism"
+   },
+   {
+    "say": "In 1666 Isaac Newton showed this with a glass prism. The prism spread sunlight into a band of colors, from red to violet.",
+    "photo": "File:Portrait of Sir Isaac Newton, 1689.jpg",
+    "label": "Isaac Newton",
+    "who": "Isaac Newton"
+   },
+   {
+    "say": "He also showed that a second prism could combine the colors back into white light."
+   },
+   {
+    "say": "Light travels as waves. Each color has its own wavelength. Red light has the longest waves, and blue and violet light the shortest.",
+    "photo": "File:Prism flat rainbow (cropped).jpg",
+    "label": "The colors of sunlight"
+   },
+   {
+    "say": "Red light has a wavelength of about 700 nanometers, a nanometer being a millionth of a millimeter. Blue light is around 450 nanometers."
+   },
+   {
+    "say": "Now add the air. Our atmosphere is made mostly of nitrogen and oxygen molecules, which are far smaller than the wavelength of visible light."
+   },
+   {
+    "say": "Each molecule is about a thousand times smaller than a wavelength of light. To a light wave, the air is a fine mist of tiny obstacles."
+   },
+   {
+    "say": "When sunlight meets these tiny molecules, part of the light is knocked off its straight path and sent off in a new direction. This is called scattering."
+   },
+   {
+    "say": "The molecules take in a tiny bit of the light's energy and immediately send it back out in a different direction, with the same color."
+   },
+   {
+    "say": "And here is the key: tiny particles scatter short wavelengths much more strongly than long ones. Blue light is scattered more than the other colors because it travels as shorter, smaller waves."
+   },
+   {
+    "say": "The effect is strong. The amount of scattering grows with the inverse fourth power of the wavelength, so blue light is scattered several times more than red."
+   },
+   {
+    "say": "Halve the wavelength, and the scattering becomes sixteen times stronger. Blue light, with its shorter waves, is scattered roughly five times more than red."
+   },
+   {
+    "say": "This is called Rayleigh scattering, after the British physicist Lord Rayleigh, who explained it mathematically in 1871.",
+    "photo": "File:John William Strutt.jpg",
+    "label": "Lord Rayleigh",
+    "who": "John William Strutt"
+   },
+   {
+    "say": "Rayleigh, whose real name was John William Strutt, later won the Nobel Prize in Physics in 1904 for discovering the gas argon."
+   },
+   {
+    "say": "A few years earlier, the Irish physicist John Tyndall had studied how light scatters in a tube filled with fine particles, and he saw a blue glow.",
+    "photo": "File:John Tyndall (ca. 1885).jpg",
+    "label": "John Tyndall",
+    "who": "John Tyndall"
+   },
+   {
+    "say": "Tyndall thought the sky was blue because of tiny particles of dust and water floating in the air. Rayleigh showed that air made of gas molecules alone would do it."
+   },
+   {
+    "say": "Later, in 1910, Albert Einstein worked out how the gas molecules themselves scatter light, which completed the explanation."
+   },
+   {
+    "say": "So as sunlight crosses the atmosphere, the blue part is scattered across the sky, again and again, in all directions.",
+    "photo": "File:Towering white cumulus cloud against a vibrant blue sky framed by trees - 2026.jpg",
+    "label": "Blue sky"
+   },
+   {
+    "say": "Wherever you look, away from the Sun, some of that scattered blue light comes toward your eyes. The whole sky glows blue."
+   },
+   {
+    "say": "This is also why shadows outdoors look slightly blue. They are lit by the blue sky instead of the Sun."
+   },
+   {
+    "say": "The red, orange and yellow light mostly passes straight through. That is why the Sun itself looks yellow-white, a little warmer than it really is."
+   },
+   {
+    "say": "Seen from space, above the atmosphere, the Sun looks white. Our yellow Sun is partly an effect of the air."
+   },
+   {
+    "say": "But wait. Violet light has even shorter waves than blue. So why isn't the sky violet?"
+   },
+   {
+    "say": "There are three reasons. First, sunlight contains less violet than blue to begin with."
+   },
+   {
+    "say": "Second, some violet light is absorbed high in the atmosphere. Third, our eyes are much more sensitive to blue than to violet."
+   },
+   {
+    "say": "Our eyes have three kinds of color receptors. The mix of light from the sky stimulates them in a way our brain reads as sky blue."
+   },
+   {
+    "say": "So the sky is really a mixture of colors: violet, blue, green and some of the rest. The result our brain sees is the familiar sky blue."
+   },
+   {
+    "say": "Look closely and the sky is not one color. It is deepest blue overhead and paler near the horizon.",
+    "photo": "File:'Atmospheric Canvas'- Rayleigh Scattering at Low Solar Angles.jpg",
+    "label": "Twilight colors near the horizon"
+   },
+   {
+    "say": "Near the horizon, light reaches you through much more air. It is scattered many times, and the colors mix back toward white."
+   },
+   {
+    "say": "That is why the sky right above the horizon is often almost white, especially on hazy days."
+   },
+   {
+    "say": "The same effect makes distant mountains look bluish and hazy. Painters have used that trick for centuries to show distance."
+   },
+   {
+    "say": "Leonardo da Vinci noticed this more than 500 years ago and wrote about it in his notes on painting."
+   },
+   {
+    "say": "Now the sunset. When the Sun is low, its light has to travel through much more of the atmosphere to reach you.",
+    "photo": "File:Sunset, Ehrenbach, red sky.jpg",
+    "label": "Red sky at sunset"
+   },
+   {
+    "say": "At noon, sunlight crosses only the thickness of the atmosphere straight above you. At sunset it travels through roughly 40 times more air."
+   },
+   {
+    "say": "By the time it arrives, most of the blue has been scattered away. What is left are the reds and oranges."
+   },
+   {
+    "say": "Dust, smoke and tiny droplets in the air can make sunsets even more colorful, sometimes deep red.",
+    "photo": "File:Red sunset crimea lake nature clouds colorful sky-656240.jpg",
+    "label": "Sunset"
+   },
+   {
+    "say": "After large volcanic eruptions, fine particles high in the atmosphere can make sunsets around the world unusually vivid for months."
+   },
+   {
+    "say": "After the eruption of Krakatoa in 1883, the sunsets were so red that in New York, people called the fire brigade, thinking there was a fire.",
+    "photo": "File:Diagramm of Sunset Colours.jpg",
+    "label": "Sunset colours after Krakatoa, 1888 report"
+   },
+   {
+    "say": "What about clouds? Cloud droplets are much larger than gas molecules. They scatter all colors about equally, so clouds look white.",
+    "photo": "File:Fluffy white clouds (125699325).jpg",
+    "label": "White clouds"
+   },
+   {
+    "say": "This is why fog and mist look white too, and why the sky turns whitish on a humid, hazy day."
+   },
+   {
+    "say": "When clouds get thick enough, little light makes it through, and their bases turn gray."
+   },
+   {
+    "say": "Other worlds have other skies. On the Moon there is no air, so there is nothing to scatter sunlight, and the sky stays black."
+   },
+   {
+    "say": "On Mars, fine dust fills the thin air. The daytime sky looks butterscotch, and the sunsets are blue.",
+    "photo": "File:MarsSunset.jpg",
+    "label": "Sunset on Mars, Spirit rover, 2005"
+   },
+   {
+    "say": "Martian dust gives the sky its reddish color, but near the Sun the fine dust lets blue light through more easily, so a blue glow appears around the setting Sun."
+   },
+   {
+    "say": "Astronauts see the effect from orbit. The atmosphere appears as a thin blue layer hugging the curve of the Earth.",
+    "photo": "File:ISS-51 Moon, Earth's limb and the thin blue atmosphere.jpg",
+    "label": "Earth's thin blue atmosphere"
+   },
+   {
+    "say": "The blue layer is surprisingly thin. Most of the air lies within about 10 kilometers of the ground."
+   },
+   {
+    "say": "Without that thin layer of air, our sky would look like the Moon's, black and full of stars, even in the day."
+   },
+   {
+    "say": "And the blue sky has a hidden pattern. The scattered light is partly polarized, and some animals, such as bees, can sense that pattern and use it to navigate."
+   },
+   {
+    "say": "You can see it yourself with polarized sunglasses. Tilt your head while looking at the sky, at right angles to the Sun, and the blue gets darker and lighter."
+   },
+   {
+    "say": "So, why is the sky blue? Because the air scatters blue sunlight much more than red, so blue light reaches our eyes from every direction."
+   },
+   {
+    "say": "The same physics that makes the day blue paints every sunset red.",
+    "photo": "File:Sunset, Ehrenbach, red sky.jpg",
+    "label": "Red sky at sunset"
+   }
+  ],
+  "platform": {
+   "youtube_title": "Why Is the Sky Blue?",
+   "youtube_description": "Why the sky is blue, why it is not violet, why sunsets are red, why clouds are white, and what the sky looks like on the Moon and on Mars.",
+   "tiktok_caption": "Why the sky is blue, why it is not violet, why sunsets are red, why clouds are white, and what the sky looks like on the Moon and on Mars.",
+   "instagram_caption": "Why the sky is blue, why it is not violet, why sunsets are red, why clouds are white, and what the sky looks like on the Moon and on Mars.",
+   "hashtags": [
+    "#Science",
+    "#Physics",
+    "#Sky",
+    "#Light",
+    "#5WKnow"
+   ]
+  }
+ }
+}

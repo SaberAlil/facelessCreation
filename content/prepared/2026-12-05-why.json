@@ -1,0 +1,290 @@
+{
+ "question": "Why is the ocean salty?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://www.usgs.gov/faqs/why-ocean-salty",
+   "title": "Why is the ocean salty?",
+   "publisher": "U.S. Geological Survey"
+  },
+  {
+   "id": "P2",
+   "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
+   "title": "Why is the ocean salty?",
+   "publisher": "NOAA National Ocean Service"
+  },
+  {
+   "id": "P3",
+   "url": "https://en.wikipedia.org/wiki/Seawater"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/Salinity"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Hydrothermal_vent"
+  }
+ ],
+ "short": {
+  "title": "Why Is the Ocean Salty?",
+  "answer": "The ocean is salty because rain and rivers wash dissolved minerals out of rocks on land and carry them to the sea. When seawater evaporates, the salt stays behind.",
+  "scenes": [
+   {
+    "say": "Where does all the salt in the ocean come from?",
+    "photo": "File:Marakkanam Salt Pans.JPG",
+    "label": "Salt pans"
+   },
+   {
+    "say": "The salt in the ocean starts with rain.",
+    "photo": "File:Rain over the ocean (51760228395).jpg",
+    "label": "Rain over the ocean"
+   },
+   {
+    "say": "x"
+   },
+   {
+    "say": "Rainwater is slightly acidic, because it picks up carbon dioxide from the air. When it falls on land, it slowly breaks down rocks.",
+    "photo": "File:Mountain landscape, Weathering and erosion in glacial valley, Ergaki, Sayan Mountains, Siberia.jpg",
+    "label": "Weathered rock"
+   },
+   {
+    "say": "That releases tiny charged particles called ions, which streams and rivers carry to the ocean.",
+    "photo": "File:Building Up the Yellow River Delta.jpeg",
+    "label": "The Yellow River delta"
+   },
+   {
+    "say": "In the ocean, the sun evaporates the water, but the salt stays behind. Over millions of years, it built up.",
+    "photo": "File:Breaking waves, Sète cf03.jpg",
+    "label": "Ocean waves"
+   },
+   {
+    "say": "Undersea volcanoes and hot vents on the sea floor add more minerals from below. Some, called black smokers, pour out clouds of dark minerals.",
+    "photo": "File:MARUM Schwarzer Raucher.jpg",
+    "label": "A black smoker on the sea floor"
+   },
+   {
+    "say": "Two ions, chloride and sodium, make up most of the salt. Together, they form the same salt you put on your food.",
+    "photo": "File:Clear Halite Crystals on matrix.jpg",
+    "label": "Salt crystals (halite)"
+   },
+   {
+    "say": "The ocean is salty because rain and rivers carry minerals from rocks to the sea, and when the water evaporates, the salt stays."
+   }
+  ],
+  "platform": {
+   "youtube_title": "Why Is the Ocean Salty?",
+   "youtube_description": "The salt in the ocean starts with rain. Rivers carry minerals from rocks to the sea, the sun evaporates the water, and the salt stays behind.",
+   "tiktok_caption": "The salt in the ocean starts with rain. Rivers carry minerals from rocks to the sea, the sun evaporates the water, and the salt stays behind.",
+   "instagram_caption": "The salt in the ocean starts with rain. Rivers carry minerals from rocks to the sea, the sun evaporates the water, and the salt stays behind.",
+   "hashtags": [
+    "#Ocean",
+    "#Science",
+    "#Earth",
+    "#Geology",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "Why Is the Ocean Salty?",
+  "answer": "The ocean is salty because rain and rivers wash dissolved minerals out of rocks on land and carry them to the sea. When seawater evaporates, the salt stays behind.",
+  "scenes": [
+   {
+    "say": "If you could take all the salt out of the ocean and spread it over the land, it would form a layer more than 150 meters thick. That is about as tall as a 40-story building.",
+    "photo": "File:Marakkanam Salt Pans.JPG",
+    "label": "Salt pans"
+   },
+   {
+    "say": "So where does all that salt come from? The ocean is salty because rain and rivers wash dissolved minerals out of rocks on land and carry them to the sea. When seawater evaporates, the salt stays behind."
+   },
+   {
+    "say": "The story starts with rain. When rain forms, it picks up some carbon dioxide from the air. That makes rainwater slightly acidic, a very weak carbonic acid.",
+    "photo": "File:Rain over the ocean (51760228395).jpg",
+    "label": "Rain over the ocean"
+   },
+   {
+    "say": "When this rain falls on land, it slowly attacks the rocks. Over a long time, it breaks them down. Geologists call this weathering.",
+    "photo": "File:Mountain landscape, Weathering and erosion in glacial valley, Ergaki, Sayan Mountains, Siberia.jpg",
+    "label": "Weathered rock"
+   },
+   {
+    "say": "It works very slowly. A grain of rock may take thousands of years to give up its minerals. But the Earth has had billions of years."
+   },
+   {
+    "say": "As the rocks break down, they release minerals in the form of ions, tiny electrically charged particles that dissolve in water."
+   },
+   {
+    "say": "Streams and rivers carry these ions away, and eventually most of them reach the ocean.",
+    "photo": "File:Building Up the Yellow River Delta.jpeg",
+    "label": "The Yellow River delta"
+   },
+   {
+    "say": "Every year, the world's rivers carry billions of tons of dissolved minerals into the ocean."
+   },
+   {
+    "say": "But wait. If rivers carry salt, why is river water fresh? Because the amount of salt in river water is tiny. You cannot taste it."
+   },
+   {
+    "say": "Rivers flow quickly and are constantly refilled by rain, so their salt never builds up. The ocean is where the journey ends."
+   },
+   {
+    "say": "In the ocean, the sun heats the surface, and water evaporates into the air. Evaporation takes only the water. The ions stay behind.",
+    "photo": "File:Breaking waves, Sète cf03.jpg",
+    "label": "Ocean waves"
+   },
+   {
+    "say": "You can see this in a puddle of seawater on a hot day. When it dries, a white crust of salt is left behind."
+   },
+   {
+    "say": "The water vapor forms clouds, falls as rain, and flows back to the sea again, bringing a little more salt each time."
+   },
+   {
+    "say": "Repeat that cycle for hundreds of millions of years, and the ocean becomes salty."
+   },
+   {
+    "say": "The ocean's water is also very old. A drop of water can stay in the deep ocean for more than a thousand years before it rises and evaporates again."
+   },
+   {
+    "say": "There is a second source, deep under the sea. On the sea floor there are hydrothermal vents, hot springs where seawater seeps into the crust and is heated by magma.",
+    "photo": "File:MARUM Schwarzer Raucher.jpg",
+    "label": "A black smoker on the sea floor"
+   },
+   {
+    "say": "Scientists discovered these vents in 1977, near the Galápagos Islands. They were stunned to find whole communities of animals living around them, in total darkness."
+   },
+   {
+    "say": "The hot water dissolves minerals from the rocks around it and pours them back into the ocean. Some vents, called black smokers, shoot out clouds of dark minerals."
+   },
+   {
+    "say": "At the same time, the vents also take some minerals out of seawater, such as magnesium, and lock them into the rocks."
+   },
+   {
+    "say": "Undersea volcanoes add minerals too. And much of the chloride in the sea probably came from volcanic gases released over Earth's long history."
+   },
+   {
+    "say": "So what is in seawater? Two ions are by far the most common: chloride and sodium. Together they make up the great majority of all the dissolved ions in seawater."
+   },
+   {
+    "say": "Chloride and sodium together form sodium chloride, the same salt you put on your food.",
+    "photo": "File:Clear Halite Crystals on matrix.jpg",
+    "label": "Salt crystals (halite)"
+   },
+   {
+    "say": "Sodium comes mainly from rocks worn down on land and carried by rivers."
+   },
+   {
+    "say": "The rest includes magnesium, sulfate, calcium and potassium, and tiny amounts of almost every other element."
+   },
+   {
+    "say": "How salty is it? On average, seawater contains about 35 grams of salt in every liter. That is about 3.5 percent."
+   },
+   {
+    "say": "Scientists measure salinity in a unit that works out to about grams of salt per kilogram of seawater. The average is about 35."
+   },
+   {
+    "say": "That is why you should never drink seawater. Your body would need more water to get rid of the salt than you just drank."
+   },
+   {
+    "say": "Sailors lost at sea have always feared this. Surrounded by water, they could still die of thirst."
+   },
+   {
+    "say": "Not all seas are equally salty. Where it is hot and dry and evaporation is strong, like in the Red Sea, the water is saltier.",
+    "photo": "File:Red Sea 37.95521E 21.41271N.jpg",
+    "label": "The Red Sea"
+   },
+   {
+    "say": "The Mediterranean is saltier than the Atlantic for the same reason. At the Strait of Gibraltar, heavy salty water flows out along the bottom, while lighter Atlantic water flows in at the surface."
+   },
+   {
+    "say": "Where big rivers pour in fresh water, or where rain is heavy, the sea is less salty. The Baltic Sea is so diluted that some freshwater fish can live in it."
+   },
+   {
+    "say": "At the mouth of the Amazon, the largest river on Earth, fresh water pours so far out to sea that early explorers named it the Freshwater Sea."
+   },
+   {
+    "say": "Melting ice makes seawater fresher too. And when seawater freezes, the ice pushes most of its salt out, leaving very salty water beneath it.",
+    "photo": "File:Finger rafting Weddell Sea.jpeg",
+    "label": "Sea ice, Weddell Sea"
+   },
+   {
+    "say": "Even saltier are lakes with no outlet, like the Dead Sea or the Great Salt Lake. Water flows in, evaporates, and leaves the salt behind, just like the ocean, only faster.",
+    "photo": "File:Dead Sea Halite Terraces and Salt Crust Formations 02.jpg",
+    "label": "Salt formations at the Dead Sea"
+   },
+   {
+    "say": "The Dead Sea is almost ten times saltier than the ocean. People float in it without even trying."
+   },
+   {
+    "say": "The Great Salt Lake in Utah is a leftover of a much larger ancient lake. As it dried, its salt was concentrated in what remained."
+   },
+   {
+    "say": "These differences in salt matter. Salty water is heavier than fresh water, and cold water is heavier than warm water."
+   },
+   {
+    "say": "Together, salt and temperature drive huge currents that slowly move water around the whole planet, carrying heat from the tropics toward the poles."
+   },
+   {
+    "say": "This is sometimes called the global conveyor belt. A single drop of water may take about a thousand years to complete the trip."
+   },
+   {
+    "say": "Since 2009, satellites have been measuring the salt at the surface of the ocean from space, using sensors that detect tiny changes in the microwaves the sea gives off.",
+    "photo": "File:Aquarius Sea Surface Salinity.jpg",
+    "label": "Ocean saltiness from space, NASA Aquarius"
+   },
+   {
+    "say": "The European satellite SMOS and NASA's Aquarius mission produced the first global maps of ocean saltiness from space."
+   },
+   {
+    "say": "If rivers keep adding salt, why doesn't the ocean get saltier and saltier? Because salt is also taken out."
+   },
+   {
+    "say": "Some of it settles into sediments on the sea floor. Some is used by living things. And over time, salt gets locked into new rocks and salt deposits."
+   },
+   {
+    "say": "These processes have balanced out. As far as scientists can tell, the saltiness of the ocean has stayed about the same for a very long time."
+   },
+   {
+    "say": "Salt also gets buried when shallow seas dry up. Huge underground salt layers, hundreds of meters thick, formed this way, and some are mined today."
+   },
+   {
+    "say": "In 1715 the English astronomer Edmond Halley, the man the comet is named after, suggested that rivers make the sea salty. He even tried to use the salt to estimate the age of the Earth.",
+    "photo": "File:Edmond Halley 072.jpg",
+    "label": "Edmond Halley",
+    "who": "Edmond Halley"
+   },
+   {
+    "say": "He reasoned that if you measured how much salt rivers add each year, you could work out how long the oceans had been collecting it."
+   },
+   {
+    "say": "His method did not work in the end, because salt is constantly added and removed. But his basic idea was right."
+   },
+   {
+    "say": "Humans have harvested sea salt for thousands of years, letting seawater evaporate in shallow ponds under the sun.",
+    "photo": "File:Marakkanam Salt Pans.JPG",
+    "label": "Salt pans"
+   },
+   {
+    "say": "So, why is the ocean salty? Because rain and rivers wash dissolved minerals out of rocks on land and carry them to the sea, and when seawater evaporates, the salt stays behind."
+   },
+   {
+    "say": "Every pinch of sea salt began as part of a rock, somewhere on land, millions of years ago.",
+    "photo": "File:Breaking waves, Sète cf03.jpg",
+    "label": "Ocean waves"
+   }
+  ],
+  "platform": {
+   "youtube_title": "Why Is the Ocean Salty?",
+   "youtube_description": "Why the ocean is salty: rain, rocks and rivers, hydrothermal vents, why rivers taste fresh, why some seas are saltier, and why the ocean doesn't keep getting saltier.",
+   "tiktok_caption": "Why the ocean is salty: rain, rocks and rivers, hydrothermal vents, why rivers taste fresh, why some seas are saltier, and why the ocean doesn't keep getting saltier.",
+   "instagram_caption": "Why the ocean is salty: rain, rocks and rivers, hydrothermal vents, why rivers taste fresh, why some seas are saltier, and why the ocean doesn't keep getting saltier.",
+   "hashtags": [
+    "#Ocean",
+    "#Science",
+    "#Earth",
+    "#Geology",
+    "#5WKnow"
+   ]
+  }
+ }
+}

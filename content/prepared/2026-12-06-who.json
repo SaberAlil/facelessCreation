@@ -1,0 +1,260 @@
+{
+ "question": "Who is Satoshi Nakamoto?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/Satoshi_Nakamoto"
+  },
+  {
+   "id": "P2",
+   "url": "https://en.wikipedia.org/wiki/History_of_bitcoin"
+  },
+  {
+   "id": "P3",
+   "url": "https://en.wikipedia.org/wiki/Bitcoin"
+  },
+  {
+   "id": "P4",
+   "url": "https://en.wikipedia.org/wiki/Hal_Finney_(computer_scientist)"
+  },
+  {
+   "id": "P5",
+   "url": "https://en.wikipedia.org/wiki/Bitcoin_Pizza_Day"
+  }
+ ],
+ "short": {
+  "title": "Who Is Satoshi Nakamoto?",
+  "answer": "Satoshi Nakamoto is the name used by the unknown person or group who created Bitcoin in 2008. Their real identity has never been confirmed.",
+  "scenes": [
+   {
+    "say": "In 2008 someone calling themselves Satoshi Nakamoto published a nine-page paper that started a new kind of money, Bitcoin. It described digital money sent directly from person to person."
+   },
+   {
+    "say": "On January 3, 2009, Satoshi created the first block of the Bitcoin network, and hid a newspaper headline inside it about banks being bailed out.",
+    "photo": "File:Bitcoin-Genesis-block.jpg",
+    "label": "Data of the Bitcoin genesis block"
+   },
+   {
+    "say": "For two years Satoshi worked with other programmers, but only by email and forum posts. Nobody ever heard a voice or saw a face. Satoshi claimed to be a man in Japan, but wrote English with British spellings."
+   },
+   {
+    "say": "Then, in April 2011, Satoshi wrote that they had moved on to other things, and disappeared."
+   },
+   {
+    "say": "The roughly one million bitcoins Satoshi is believed to have mined have never moved. Today they are worth tens of billions of dollars.",
+    "photo": "File:Physical bitcoin simplexe.png",
+    "label": "A physical bitcoin token"
+   },
+   {
+    "say": "Many people have been suspected. Some denied it, and one man who claimed it lost in court. In 2024 a court in London ruled that he is not Satoshi."
+   },
+   {
+    "say": "Satoshi Nakamoto is the name used by the unknown creator of Bitcoin. Who it really is, is still a mystery."
+   }
+  ],
+  "platform": {
+   "youtube_title": "Who Is Satoshi Nakamoto?",
+   "youtube_description": "Someone created Bitcoin in 2008, left about a million coins untouched, and vanished in 2011. Satoshi Nakamoto's real identity is still unknown. General information only, not financial advice.",
+   "tiktok_caption": "Someone created Bitcoin in 2008, left about a million coins untouched, and vanished in 2011. Satoshi Nakamoto's real identity is still unknown. Not financial advice.",
+   "instagram_caption": "Someone created Bitcoin in 2008, left about a million coins untouched, and vanished in 2011. Satoshi Nakamoto's real identity is still unknown. Not financial advice.",
+   "hashtags": [
+    "#Bitcoin",
+    "#Mystery",
+    "#TechHistory",
+    "#SatoshiNakamoto",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "Who Is Satoshi Nakamoto?",
+  "answer": "Satoshi Nakamoto is the name used by the unknown person or group who created Bitcoin in 2008. Their real identity has never been confirmed.",
+  "scenes": [
+   {
+    "say": "In a park in Budapest stands a bronze statue of a person in a hooded jacket. Where the face should be, there is a polished surface. When you look at it, you see yourself."
+   },
+   {
+    "say": "The statue honors someone whose face nobody has ever seen: Satoshi Nakamoto. So who is Satoshi Nakamoto?"
+   },
+   {
+    "say": "Satoshi Nakamoto is the name used by the unknown person or group who created Bitcoin in 2008. Their real identity has never been confirmed."
+   },
+   {
+    "say": "The story begins in the autumn of 2008, in the middle of a global financial crisis. Big banks were failing, and many were being rescued with public money."
+   },
+   {
+    "say": "On October 31, 2008, a message appeared on an online mailing list about cryptography. It was signed Satoshi Nakamoto, and it linked to a short paper."
+   },
+   {
+    "say": "The list was read by cryptographers and privacy activists, people who had dreamed for years of digital cash that would be free from the control of banks."
+   },
+   {
+    "say": "The paper was titled Bitcoin: A Peer-to-Peer Electronic Cash System. In nine pages, it described a way to send money online directly from one person to another, without a bank in the middle."
+   },
+   {
+    "say": "The main problem with digital money is that a file can be copied. Without a bank keeping the books, what stops someone from spending the same coin twice?"
+   },
+   {
+    "say": "Earlier attempts at digital cash had all depended on a central company or server. When those companies failed or were shut down, the money disappeared with them."
+   },
+   {
+    "say": "Satoshi's answer was a public record of every transaction, shared by thousands of computers. New pages are added to it in blocks, each linked to the one before. Today we call it a blockchain."
+   },
+   {
+    "say": "Because every computer holds a copy, changing an old record would mean redoing the work of the whole network. That makes cheating extremely expensive."
+   },
+   {
+    "say": "Computers compete to add each new block by solving a difficult puzzle. The winner receives new bitcoins as a reward. This is called mining.",
+    "photo": "File:Bitcoin mining farm.jpg",
+    "label": "Bitcoin mining computers"
+   },
+   {
+    "say": "The design caps the total supply at 21 million bitcoins."
+   },
+   {
+    "say": "On January 3, 2009, Satoshi mined the very first block, known as the genesis block."
+   },
+   {
+    "say": "The 50 bitcoins created in that first block are locked forever, because of a quirk in the original code."
+   },
+   {
+    "say": "Inside it, Satoshi left a message: the front-page headline of The Times of London from that day. Chancellor on brink of second bailout for banks.",
+    "photo": "File:Bitcoin-Genesis-block.jpg",
+    "label": "Data of the Bitcoin genesis block"
+   },
+   {
+    "say": "Many people read it as a comment on the banking system that Bitcoin was meant to offer an alternative to."
+   },
+   {
+    "say": "One of the first people to run the software was Hal Finney, an experienced cryptographer. On January 12, 2009, Satoshi sent him ten bitcoins, the first Bitcoin transaction."
+   },
+   {
+    "say": "Finney later wrote that he had been excited to see the idea working, and that he had exchanged emails with Satoshi about bugs in the early software."
+   },
+   {
+    "say": "For about two years, Satoshi led the project. Satoshi wrote much of the original code, answered questions on forums, and exchanged emails with other developers."
+   },
+   {
+    "say": "Satoshi wrote hundreds of forum posts and much of the code, and the conversation was always about the technology, rarely about anything personal."
+   },
+   {
+    "say": "But Satoshi never revealed any personal details beyond a profile that claimed to be a man in his thirties living in Japan."
+   },
+   {
+    "say": "Some clues did not fit. Satoshi wrote in fluent English, sometimes with British spellings such as colour and optimise."
+   },
+   {
+    "say": "Some researchers studied the times when Satoshi posted messages. Very few came between about 5 and 11 in the morning, Greenwich time, which would fit someone sleeping in America."
+   },
+   {
+    "say": "Satoshi also took great care to stay hidden, using anonymous email services and never sharing anything that could be traced."
+   },
+   {
+    "say": "At first, bitcoins were worth almost nothing. On May 22, 2010, a programmer in Florida paid 10,000 bitcoins for two pizzas. It is still celebrated as Bitcoin Pizza Day.",
+    "photo": "File:Bitcoin Pizza Day Papa John’s Atlantic Ave Jacksonville FL.jpg",
+    "label": "Bitcoin Pizza Day"
+   },
+   {
+    "say": "At today's prices, those 10,000 bitcoins would be worth hundreds of millions of dollars."
+   },
+   {
+    "say": "In mid-2010, Satoshi handed control of the project to another developer, Gavin Andresen. Satoshi's last forum post came in December 2010."
+   },
+   {
+    "say": "Then, in April 2011, Satoshi sent a final email to a developer, saying they had moved on to other things. After that, silence."
+   },
+   {
+    "say": "Satoshi added that the project was in good hands with Gavin and everyone."
+   },
+   {
+    "say": "Satoshi left something behind. In the first year, Satoshi is believed to have mined around one million bitcoins.",
+    "photo": "File:Physical bitcoin simplexe.png",
+    "label": "A physical bitcoin token"
+   },
+   {
+    "say": "Those coins have never been spent. As Bitcoin's price rose, they became worth tens of billions of dollars, enough to place their owner among the richest people on Earth."
+   },
+   {
+    "say": "Researchers have found patterns in the early blocks that suggest a single miner was running a special setup in 2009. Most think that was Satoshi."
+   },
+   {
+    "say": "The smallest unit of a bitcoin, one hundred millionth of a coin, is called a satoshi in their honor."
+   },
+   {
+    "say": "So who could it be? Journalists, researchers and fans have spent years trying to find out."
+   },
+   {
+    "say": "They compared writing styles, studied the code, and looked for anyone with the right skills who was online at the right times."
+   },
+   {
+    "say": "Hal Finney was an early suspect. He was a skilled cryptographer and he received the first transaction. But he denied it, and his emails with Satoshi read like a conversation between two different people. He died in 2014."
+   },
+   {
+    "say": "Another suspect was Nick Szabo, a computer scientist who designed a digital currency idea called bit gold years before Bitcoin. He has also denied being Satoshi."
+   },
+   {
+    "say": "Researchers compared his writing with the Bitcoin paper and found some similarities, which many saw as weak evidence."
+   },
+   {
+    "say": "In 2014 a magazine named a Californian engineer, Dorian Nakamoto, as the creator. He denied it. Soon after, an old account linked to Satoshi posted a short message: I am not Dorian Nakamoto."
+   },
+   {
+    "say": "Reporters followed him through Los Angeles. He said he had first heard of Bitcoin only weeks earlier, from his son."
+   },
+   {
+    "say": "In 2016 an Australian computer scientist, Craig Wright, publicly claimed to be Satoshi. Many experts doubted his evidence."
+   },
+   {
+    "say": "He later sued several people who doubted him, which led to years of court cases."
+   },
+   {
+    "say": "In March 2024, the High Court in London ruled that Craig Wright is not Satoshi Nakamoto and did not write the Bitcoin paper."
+   },
+   {
+    "say": "The judge said the evidence against his claim was overwhelming, and that documents he had presented were forged."
+   },
+   {
+    "say": "Other names have been suggested, in articles and documentaries. Each time, the people named have denied it, and no proof has been found."
+   },
+   {
+    "say": "Some researchers believe Satoshi may not be one person at all, but a small group that shared one name."
+   },
+   {
+    "say": "The Bitcoin code was very well written in places and rough in others, which some read as the work of one gifted programmer, and others as a team."
+   },
+   {
+    "say": "There is one way Satoshi could prove it: by moving coins from those early blocks, or signing a message with their keys. That has never happened."
+   },
+   {
+    "say": "Why stay hidden? We can only guess. Perhaps for safety, perhaps to avoid legal trouble, or perhaps so that Bitcoin would belong to no single leader."
+   },
+   {
+    "say": "And in a way it worked. With its creator gone, Bitcoin could not be shut down by arresting one person, or changed by one person's decision."
+   },
+   {
+    "say": "Today Bitcoin is used around the world, and thousands of other cryptocurrencies have followed. All of it began with a paper from a name nobody can place.",
+    "photo": "File:Physical bitcoin simplexe.png",
+    "label": "A physical bitcoin token"
+   },
+   {
+    "say": "So, who is Satoshi Nakamoto? The name used by the unknown person or group who created Bitcoin in 2008. Their real identity has never been confirmed."
+   },
+   {
+    "say": "Look at the statue in Budapest one more time. Its message is simple: Satoshi could be anyone. Even you."
+   }
+  ],
+  "platform": {
+   "youtube_title": "Who Is Satoshi Nakamoto?",
+   "youtube_description": "The mystery of Satoshi Nakamoto: the Bitcoin paper, the genesis block, the first transaction, the vanishing in 2011, the untouched coins, and the people suspected of being Satoshi. General information only, not financial advice.",
+   "tiktok_caption": "The mystery of Satoshi Nakamoto: the Bitcoin paper, the genesis block, the first transaction, the vanishing in 2011, the untouched coins, and the people suspected of being Satoshi. Not financial advice.",
+   "instagram_caption": "The mystery of Satoshi Nakamoto: the Bitcoin paper, the genesis block, the first transaction, the vanishing in 2011, the untouched coins, and the people suspected of being Satoshi. Not financial advice.",
+   "hashtags": [
+    "#Bitcoin",
+    "#Mystery",
+    "#TechHistory",
+    "#SatoshiNakamoto",
+    "#5WKnow"
+   ]
+  }
+ }
+}
