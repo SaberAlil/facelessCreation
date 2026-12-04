@@ -1266,10 +1266,19 @@ class Pipeline:
                                lambda: self.assets_output_hash(job_id))
 
     def _hook(self, job_id: str) -> str:
-        """The opening text of a video in the current style: its title."""
+        """The opening text of a video in the current style: the first sentence the voice
+        says, so screen and voice tell one hook (the title when that sentence is too long)."""
+        import re
+
         from . import titles
+        if not self._stored_options(job_id).get("style"):
+            return ""
+        scenes = self.require_script(job_id).scenes
+        said = re.split(r"(?<=[.!?])\s+", scenes[0].narration.strip())[0] if scenes else ""
+        if len(said.split()) >= 3 and len(said) <= 100:
+            return said
         t = titles.load(self.paths(job_id).root)
-        return str(t["selected"]) if t and self._stored_options(job_id).get("style") else ""
+        return str(t["selected"]) if t else ""
 
     def _plain_types(self, job_id: str) -> dict[str, str]:
         """Scene types of the plan without photos (which scenes a photo may replace)."""

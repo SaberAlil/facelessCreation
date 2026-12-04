@@ -29,19 +29,19 @@
   "answer": "Point Nemo is in the South Pacific Ocean, between New Zealand and South America, about 2,688 kilometers from the nearest land.",
   "scenes": [
    {
-    "say": "There is a spot in the ocean so remote that the nearest humans are often astronauts, passing overhead.",
+    "say": "In one spot of the ocean, the nearest humans are often astronauts, flying overhead.",
     "photo": "File:STS-134 International Space Station after undocking.jpg",
     "label": "The International Space Station"
-   },
-   {
-    "say": "It is called Point Nemo, the oceanic pole of inaccessibility. It lies in the South Pacific, between New Zealand and South America. If you sailed there from Chile, you would travel for days and see only water.",
-    "photo": "File:Oceanic pole of inaccessibility.png",
-    "label": "Point Nemo, the oceanic pole of inaccessibility"
    },
    {
     "say": "The nearest land is 2,688 kilometers away, in three directions: Ducie Island, Motu Nui near Easter Island, and Maher Island in Antarctica. The circle of ocean around it is larger than Russia.",
     "photo": "File:Ducie Island from Space (ISS002-E-10044).jpg",
     "label": "Ducie Island from space"
+   },
+   {
+    "say": "It is called Point Nemo, the oceanic pole of inaccessibility. It lies in the South Pacific, between New Zealand and South America. If you sailed there from Chile, you would travel for days and see only water.",
+    "photo": "File:Oceanic pole of inaccessibility.png",
+    "label": "Point Nemo, the oceanic pole of inaccessibility"
    },
    {
     "say": "Nemo is Latin for nobody, a nod to Captain Nemo from Jules Verne's novel."

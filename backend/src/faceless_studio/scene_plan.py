@@ -40,6 +40,9 @@ class QuestionRevealProps(_Props):
     category: CATEGORY
     hook: str = Field(default="", max_length=100)  # the video's title, big, first
     icons: list[Icon] = Field(default_factory=list, max_length=3)  # drawn around the hook
+    # the video's first photo behind the hook, so the first frame is a real picture
+    photo: str = Field(default="", max_length=200)
+    credit: str = Field(default="", max_length=140)
 
 
 class FactCardProps(_Props):
@@ -724,7 +727,14 @@ def plan_scenes(script: Script, fmt: str, category: str, question: str,
                 cards += 1
         plan.append(PlanScene(scene_id=sc.id, type=kind, props=props,
                               claim_ids=claim_ids, planned_s=planned))
-    chapters = _chapters(script, fmt) if fmt == "long" else []
+    # a plain text card loses viewers in the first second: show the first photo behind it
+    own = data.get(scenes[0].id, {}) if scenes else {}
+    first = own["props"] if own.get("type") == "ImageReveal" and own["props"].get("src") else \
+        next((p.props for p in plan if p.type == "ImageReveal" and p.props.get("src")), None)
+    if plan and plan[0].type == "QuestionReveal" and first:
+        plan[0].props |= {"photo": str(first["src"])[:200],
+                          "credit": str(first.get("credit", ""))[:140]}
+    chapters =_chapters(script, fmt) if fmt == "long" else []
     return validate_plan({
         "topic_id": topic_id, "date": date, "category": category, "title": script.title,
         "format": fmt, "claim_ids": [c.id for c in script.claims],

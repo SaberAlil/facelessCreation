@@ -27,7 +27,7 @@
   "answer": "The Voynich manuscript is an illustrated book from the early 1400s, written in an unknown script that nobody has ever been able to read.",
   "scenes": [
    {
-    "say": "This book is about 600 years old. Nobody on Earth can read a single word of it.",
+    "say": "Nobody on Earth can read a single word of this 600-year-old book.",
     "photo": "File:Voynich Manuscript (32).jpg",
     "label": "A plant page, Voynich manuscript"
    },

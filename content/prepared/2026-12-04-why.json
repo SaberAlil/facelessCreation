@@ -31,6 +31,11 @@
   "answer": "The sky is blue because the air scatters blue sunlight much more than red, so blue light reaches our eyes from every direction.",
   "scenes": [
    {
+    "say": "On the Moon, the sky is black even at noon. So why is ours blue?",
+    "photo": "File:Apollo 11 lunar module.jpg",
+    "label": "Black sky on the Moon, Apollo 11"
+   },
+   {
     "say": "Sunlight looks white, but it is a mix of every color of the rainbow.",
     "photo": "File:Dispersion of White Light Through a Prism.jpg",
     "label": "White light through a prism"
@@ -52,11 +57,6 @@
     "say": "At sunset, the light crosses much more air. Most of the blue is scattered away, and the reds and oranges are left. Clouds look white because their droplets are larger and scatter all colors equally.",
     "photo": "File:Sunset, Ehrenbach, red sky.jpg",
     "label": "Red sky at sunset"
-   },
-   {
-    "say": "On the Moon, with no air at all, the sky is black even in daylight.",
-    "photo": "File:Apollo 11 lunar module.jpg",
-    "label": "Black sky on the Moon, Apollo 11"
    },
    {
     "say": "The sky is blue because the air scatters blue sunlight much more than red, so blue light reaches us from every direction."

@@ -102,7 +102,24 @@ export const Words: React.FC<{ text: string; t: number; size: number; color?: st
 
 /** Opening: the title fills the frame from the first frame and lands with a push; what the
  * topic looks like pops in around it; then the question takes its place underneath. */
-const HookReveal: React.FC<{ p: { question: string; category: Category; hook: string; icons?: string[] }; t: number }> = ({ p, t }) => {
+/** The video's first photo behind the opening text: a real picture from the first frame,
+ * slowly zooming out, darkened so the words stay readable, with its credit. */
+const HookPhoto: React.FC<{ src: string; credit?: string; t: number }> = ({ src, credit, t }) => {
+  const b = useBox();
+  const z = 1.12 - 0.12 * Easing.out(Easing.quad)(clamp01(t / 150));
+  return (
+    <AbsoluteFill>
+      <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${z})` }} />
+      <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(10,8,40,.55) 0%, rgba(10,8,40,.35) 40%, rgba(10,8,40,.8) 100%)' }} />
+      {credit ? <div style={{ position: 'absolute', left: b.x, right: b.x, bottom: 40 * b.unit, fontFamily: BRAND.font,
+        fontWeight: 600, fontSize: 22 * b.unit, color: BRAND.white, opacity: 0.7 }}>{credit}</div> : null}
+    </AbsoluteFill>
+  );
+};
+
+type HookProps = { question: string; category: Category; hook: string; icons?: string[]; photo?: string; credit?: string };
+
+const HookReveal: React.FC<{ p: HookProps; t: number }> = ({ p, t }) => {
   const b = useBox();
   const { fps } = useVideoConfig();
   const accent = ACCENT[p.category];
@@ -114,8 +131,10 @@ const HookReveal: React.FC<{ p: { question: string; category: Category; hook: st
   const key = words.map((w) => { const x = w.replace(/’/g, "'").replace(/[^A-Za-z']/g, '');
     return /\d/.test(w) ? 99 : strong.test(x) ? 50 : x.length - (asked.includes(x.toLowerCase()) ? 8 : 0); })
     .reduce((best, n, i, a) => (n > a[best] ? i : best), 0);
-  const q = clamp01((t - 34) / 14);
-  const icons = (p.icons ?? []).filter((n) => ICON[n]).slice(0, 3);
+  // the question label waits 3 s: one line to read while people decide to stay
+  const q = clamp01((t - 3 * fps) / 14);
+  // over a photo the picture is the illustration: no drawings
+  const icons = p.photo ? [] : (p.icons ?? []).filter((n) => ICON[n]).slice(0, 3);
   const side = (b.portrait ? 170 : 150) * b.unit;
   // the largest size whose lines fit between the drawings and the question
   const room = b.h - (icons.length ? side + 40 * b.unit : 0) - 150 * b.unit;
@@ -129,6 +148,7 @@ const HookReveal: React.FC<{ p: { question: string; category: Category; hook: st
   }
   return (
     <AbsoluteFill>
+      {p.photo ? <HookPhoto src={p.photo} credit={p.credit} t={t} /> : null}
       <div style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, display: 'flex',
         flexDirection: 'column', justifyContent: 'center', gap: 40 * b.unit }}>
         {icons.length ? (
@@ -160,13 +180,14 @@ const HookReveal: React.FC<{ p: { question: string; category: Category; hook: st
   );
 };
 
-const QuestionReveal: React.FC<{ p: { question: string; category: Category; hook?: string; icons?: string[] }; t: number }> = ({ p, t }) => {
+const QuestionReveal: React.FC<{ p: Omit<HookProps, 'hook'> & { hook?: string }; t: number }> = ({ p, t }) => {
   const b = useBox();
   const accent = ACCENT[p.category];
   if (p.hook) return <HookReveal p={{ ...p, hook: p.hook }} t={t} />;
   const size = fit(p.question, b.w, b.portrait ? 5 : 3, b.portrait ? 96 : 92);
   return (
     <AbsoluteFill>
+      {p.photo ? <HookPhoto src={p.photo} credit={p.credit} t={t} /> : null}
       <div style={{ position: 'absolute', right: b.portrait ? -60 * b.unit : 80 * b.unit,
         top: b.portrait ? b.y + b.h * 0.35 : b.y, fontFamily: BRAND.font, fontWeight: 800,
         fontSize: (b.portrait ? 640 : 720) * b.unit, color: accent, opacity: 0.12,

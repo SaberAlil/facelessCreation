@@ -64,7 +64,9 @@ def animated_manifest(s: Settings, paths: JobPaths, script, plan,
     ImageReveal scenes (photos.py), reviewed by the owner like any picture."""
     out = []
     for i, (sc, ps) in enumerate(zip(script.scenes, plan.scenes, strict=True)):
-        if photos and ps.type == "ImageReveal" and sc.id in photos:
+        own_hook = ps.type == "QuestionReveal" and str(ps.props.get("photo", "")).startswith(
+            f"media/{sc.id}-")  # the opening scene's own photo behind its hook
+        if photos and (ps.type == "ImageReveal" or own_hook) and sc.id in photos:
             a = photos[sc.id]
             a.graphic = {"type": ps.type, "props": ps.props}
             a.narration_sha = narration_sha(sc)

@@ -396,7 +396,9 @@ def pick(s: Any, db: Any, paths: JobPaths, script: Script, types: dict[str, str]
     scene id."""
     old = load(paths)
     by_id = {sc.id: sc for sc in script.scenes}
-    keep = {k: v for k, v in old.items() if k in by_id and types.get(k) not in FIXED
+    # a photo chosen for the opening scene goes behind the hook (scene_plan), so it stays
+    keep = {k: v for k, v in old.items() if k in by_id and (
+        types.get(k) not in FIXED or (types.get(k) == "QuestionReveal" and v.get("manual")))
             and v.get("narration_sha") == narration_sha(by_id[k])}
     used = {t for v in keep.values() for t in v.get("tried", [])}
     ids = [sc.id for sc in script.scenes]

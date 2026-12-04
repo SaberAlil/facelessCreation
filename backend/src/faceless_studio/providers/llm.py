@@ -171,9 +171,10 @@ value. Do not reproduce long source passages.
 The first sentence decides whether people stay: at most 14 words, the most surprising fact, \
 consequence or contradiction in the research, stated as a fact. Never open with a definition, \
 a greeting, "Imagine", "Did you know", "Have you ever" or "You've probably". The second \
-sentence makes the viewer need the answer. Short sentences, active verbs, concrete things one \
-can see; each paragraph adds something new. The last paragraph answers the opening with a \
-fact; no summary, no moral, no advice to the viewer."""
+sentence makes the viewer need the answer. Neither of the first two sentences gives the \
+answer, repeats the question or says that there is no simple answer. Short sentences, \
+active verbs, concrete things one can see; each paragraph adds something new. The last \
+paragraph answers the opening with a fact; no summary, no moral, no advice to the viewer."""
 
 PROSE_RULES = """
 Output only the spoken narration as plain text: {wmin}-{wmax} words in {paragraphs} short \
@@ -634,7 +635,8 @@ class OllamaScriptProvider:
                     "is not in the fact.")
             messages[1]["content"] += (
                 f"\n\nWrite only part {k + 1} of {len(parts)}: {role}." + (
-                    " Open with something surprising and give the answer to the question at once."
+                    " Open with something surprising, make the viewer need the answer in the next "
+                    "sentence, and only then give the answer."
                     if k == 0 else
                     " Go straight on with the story: do not introduce the subject again, do not "
                     "repeat the answer, no summary.") +

@@ -317,6 +317,12 @@ still makes mistakes (it called Peter Parler French). After a restart both conta
   1196-1268 words, no contradicted facts in the lexical check; photos checked by the licence
   and people rules (two Aldrin photos refused and removed). 06 sources are mostly Wikipedia
   (other sites block the reader), so most facts show as single-source. Not rendered.
+- Openings (TikTok views fell to 0-2): the hook card shows a photo from the first frame (the
+  opening scene's own chosen photo, else the video's first photo, with credit); the hook text
+  is the first spoken sentence (title only if that sentence is over 100 characters); the
+  question label waits 3 s; no captions under the hook. Prompt: the first two sentences may
+  not give the answer. Prepared Shorts 04-WHY … 06-WHERE got new tension-first openings.
+  72 related tests pass, video code compiles; not rendered.
 
 ## Next step (start here)
 

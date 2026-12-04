@@ -385,7 +385,8 @@ def _render_remotion(s: Settings, paths: JobPaths, script: Script, timing: Voice
         src = asset_file(paths, asset)
         if asset.graphic:  # animated scene: drawn by Remotion from its props
             if asset.kind == "image":  # photo scene: its picture goes next to the props
-                name = Path(asset.graphic["props"]["src"]).name
+                props = asset.graphic["props"]
+                name = Path(props.get("src") or props["photo"]).name  # photo or hook photo
                 remotion.prepare_picture(src, prep_dir / name, r.width, r.height,
                                          log_file=paths.render_log)
                 keep.add(name)

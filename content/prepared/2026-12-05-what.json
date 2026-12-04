@@ -31,7 +31,12 @@
   "answer": "On April 26, 1986, a safety test went wrong at reactor number 4 of the Chernobyl nuclear power plant. A power surge caused explosions and a fire that spread radioactive material across Europe.",
   "scenes": [
    {
-    "say": "At 1:23 in the morning on April 26, 1986, reactor number 4 of the Chernobyl nuclear power plant exploded. The plant was in the north of Ukraine, then part of the Soviet Union.",
+    "say": "In 1986, a nuclear plant in Sweden found radiation on its own workers. It had come from more than a thousand kilometers away.",
+    "photo": "File:Forsmark Kraftwerk.JPG",
+    "label": "Forsmark nuclear plant, Sweden"
+   },
+   {
+    "say": "At 1:23 in the morning on April 26, reactor number 4 of the Chernobyl power plant, in Ukraine, had exploded.",
     "photo": "File:View of Chernobyl taken from Pripyat.JPG",
     "label": "The Chernobyl plant seen from Pripyat"
    },
@@ -39,7 +44,7 @@
     "say": "The crew had been running a safety test. Rules were broken, and the reactor had a dangerous design flaw. The power surged out of control."
    },
    {
-    "say": "Steam explosions blew the reactor open. A fire burned for about ten days, carrying radioactive material across Europe. The world found out two days later, when a nuclear plant in Sweden detected the radiation."
+    "say": "Steam explosions blew the reactor open. A fire burned for about ten days, carrying radioactive material across Europe."
    },
    {
     "say": "The town of Pripyat, where the workers lived, was evacuated the next day. Its people never came back. About 350,000 people eventually had to leave their homes.",

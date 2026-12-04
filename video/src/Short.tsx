@@ -196,6 +196,9 @@ export const Short: React.FC<ShortProps> = (props) => {
   const frame = useCurrentFrame();
   const fadeOut = interpolate(frame, [durationInFrames - 10, durationInFrames - 1], [1, 0],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  // the opening hook shows the spoken words already: no captions under it
+  const g0 = scenes[0]?.graphic;
+  const hookEnd = g0?.type === 'QuestionReveal' && g0.props.hook && scenes[1] ? scenes[1].from : 0;
   return (
     <AbsoluteFill style={{ backgroundColor: 'black', textRendering: 'geometricPrecision' }}>
       <AbsoluteFill style={{ opacity: fadeOut }}>
@@ -221,7 +224,7 @@ export const Short: React.FC<ShortProps> = (props) => {
           <BadgeView b={b} st={captionStyle} />
         </Sequence>
       ))}
-      {captions.map((c, i) => (
+      {captions.map((c, i) => c.from < hookEnd ? null : (
         <Sequence key={i} from={c.from} durationInFrames={Math.max(1, c.to - c.from)} layout="none">
           <CaptionView c={c} st={captionStyle} />
         </Sequence>

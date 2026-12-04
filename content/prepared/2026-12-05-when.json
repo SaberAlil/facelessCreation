@@ -29,12 +29,12 @@
   "answer": "The oldest surviving photograph taken with a camera was made in 1826 or 1827 by Nicéphore Niépce, from an upstairs window of his house in France.",
   "scenes": [
    {
-    "say": "This blurry image is the oldest surviving photograph taken with a camera.",
+    "say": "This blurry picture took hours, maybe days, to make. It is the oldest surviving photo taken with a camera.",
     "photo": "File:View from the Window at Le Gras, Joseph Nicéphore Niépce.jpg",
     "label": "View from the Window at Le Gras, Niépce"
    },
    {
-    "say": "It was made in 1826 or 1827 by the French inventor Nicéphore Niépce, from an upstairs window of his estate in Burgundy.",
+    "say": "A French inventor, Nicéphore Niépce, pointed his camera out of an upstairs window of his house in Burgundy.",
     "photo": "File:Nicéphore Niépce - Musée Nicéphore Niépce - DSC06019.JPG",
     "label": "Nicéphore Niépce",
     "who": "Nicéphore Niépce"
@@ -48,7 +48,7 @@
     "say": "His earlier pictures on paper had faded to black. This one was permanent."
    },
    {
-    "say": "The exposure took hours, maybe days. That is why the sun seems to light the buildings from both sides."
+    "say": "The exposure was so long that the sun seems to light the buildings from both sides. He made it in 1826 or 1827."
    },
    {
     "say": "Twelve years later, Louis Daguerre's process made photography fast enough to catch the first person: a man having his boots polished in Paris. Photography had begun.",

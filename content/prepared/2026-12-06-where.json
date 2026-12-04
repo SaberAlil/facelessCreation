@@ -29,10 +29,13 @@
   "answer": "Amelia Earhart disappeared on July 2, 1937, over the central Pacific Ocean, near Howland Island, while flying there from Lae, New Guinea.",
   "scenes": [
    {
-    "say": "On July 2, 1937, Amelia Earhart was close to finishing the first flight around the world at the equator. She had already flown about 35,000 kilometers.",
+    "say": "Amelia Earhart's last messages said: We must be on you, but cannot see you, but gas is running low.",
     "photo": "File:Amelia Earhart LOC hec.40747.jpg",
     "label": "Amelia Earhart, 1936",
     "who": "Amelia Earhart"
+   },
+   {
+    "say": "It was July 2, 1937. She was close to finishing the first flight around the world at the equator, after about 35,000 kilometers."
    },
    {
     "say": "With her navigator, Fred Noonan, she left Lae, in New Guinea, for Howland Island: a speck of land in the middle of the Pacific, barely two kilometers long. It was a flight of about 4,100 kilometers.",
@@ -40,7 +43,7 @@
     "label": "Howland Island"
    },
    {
-    "say": "A ship waited at the island to guide her in by radio. Her voice grew louder. She said: We must be on you, but cannot see you, but gas is running low."
+    "say": "A ship waited at the island to guide her in by radio. Her voice grew louder and louder, until her calls stopped."
    },
    {
     "say": "Her last message gave a line of position, and said she was flying north and south. Then nothing."

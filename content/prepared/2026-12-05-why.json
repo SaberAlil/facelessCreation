@@ -31,17 +31,14 @@
   "answer": "The ocean is salty because rain and rivers wash dissolved minerals out of rocks on land and carry them to the sea. When seawater evaporates, the salt stays behind.",
   "scenes": [
    {
-    "say": "Where does all the salt in the ocean come from?",
+    "say": "Every pinch of sea salt was once part of a rock on land.",
     "photo": "File:Marakkanam Salt Pans.JPG",
     "label": "Salt pans"
    },
    {
-    "say": "The salt in the ocean starts with rain.",
+    "say": "So how did it get into the sea? It starts with rain.",
     "photo": "File:Rain over the ocean (51760228395).jpg",
     "label": "Rain over the ocean"
-   },
-   {
-    "say": "x"
    },
    {
     "say": "Rainwater is slightly acidic, because it picks up carbon dioxide from the air. When it falls on land, it slowly breaks down rocks.",

@@ -27,7 +27,12 @@
   "answer": "Satoshi Nakamoto is the name used by the unknown person or group who created Bitcoin in 2008. Their real identity has never been confirmed.",
   "scenes": [
    {
-    "say": "In 2008 someone calling themselves Satoshi Nakamoto published a nine-page paper that started a new kind of money, Bitcoin. It described digital money sent directly from person to person."
+    "say": "Bitcoin's creator left about a million coins untouched, and then disappeared.",
+    "photo": "File:Physical bitcoin simplexe.png",
+    "label": "A physical bitcoin token"
+   },
+   {
+    "say": "The name they used was Satoshi Nakamoto. In 2008, Satoshi published a nine-page paper that started a new kind of money, Bitcoin."
    },
    {
     "say": "On January 3, 2009, Satoshi created the first block of the Bitcoin network, and hid a newspaper headline inside it about banks being bailed out.",
@@ -39,11 +44,6 @@
    },
    {
     "say": "Then, in April 2011, Satoshi wrote that they had moved on to other things, and disappeared."
-   },
-   {
-    "say": "The roughly one million bitcoins Satoshi is believed to have mined have never moved. Today they are worth tens of billions of dollars.",
-    "photo": "File:Physical bitcoin simplexe.png",
-    "label": "A physical bitcoin token"
    },
    {
     "say": "Many people have been suspected. Some denied it, and one man who claimed it lost in court. In 2024 a court in London ruled that he is not Satoshi."
