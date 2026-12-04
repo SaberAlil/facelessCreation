@@ -150,6 +150,21 @@ def _parse(p: dict, allowed: list[str], min_width: int, max_upscale: float = 0
         year=taken.group(1) if taken else "")
 
 
+def file_photo(title: str, allowed: list[str], min_width: int = 900) -> CommonsPhoto | None:
+    """One file by its name ("File:…"), under the same rules as a search. Its image is the
+    largest standard thumbnail up to 1920 px, which Wikimedia prefers to the original."""
+    def ask(width: int) -> CommonsPhoto | None:
+        data = _get({"action": "query", "format": "json", "prop": "imageinfo", "titles": title,
+                     "iiprop": "url|size|mime|extmetadata", "iiurlwidth": width})
+        return _parse(next(iter(data.get("query", {}).get("pages", {}).values()), {}),
+                      allowed, min_width)
+    p = ask(1920)
+    if p and p.width <= 1920:
+        small = next((w for w in (1280, 960, 500) if w < p.width), 0)
+        p = ask(small) if small else p
+    return p
+
+
 def article_photos(url: str, allowed: list[str], min_width: int = 900,
                    max_upscale: float = 0) -> list[CommonsPhoto]:
     """Free photos shown in a Wikipedia article (lead image first).

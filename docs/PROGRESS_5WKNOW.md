@@ -291,6 +291,27 @@ still makes mistakes (it called Peter Parler French). After a restart both conta
   rendered (stopped at the owner's request). Full backend suite not run after the last change
   (related files: 112 + 52 tests passed).
 
+## Checkpoint 15 — 3 Dec 2026 (no repeats, scripts about the W, still text)
+
+- Text: no bounce in long subtitles, gentler in Shorts; settled text has no transform;
+  `textRendering: geometricPrecision`; the title stops after landing (type-checked, not rendered).
+- Scripts: `answers.facts` (sentences of the full sources chosen for the W, each once),
+  `answers.plan` (roles per W, disjoint facts), long videos one paragraph per fact;
+  `drop_repeats` compares meaning without the topic's words, `grounded` removes sentences not
+  in the facts; the answer card is the scene that tells the answer. Live (GPU, copy): hard-disk
+  long 971 words in 46 s, spacing effect long 922 words in 50 s. Related tests pass (69);
+  full suite not run.
+
+### Checkpoint 16 (2026-12-03): prepared scripts, 8-10 minute long videos
+
+- `prepared.py` + `content/prepared/<topic id>.json` (sources, Short and long script, one
+  Commons photo per scene): used instead of the local model when the question is the same;
+  fact check, licence and people rules unchanged; Rewrite with AI still uses the model.
+- New long videos: option `min_s` 480 (config `long.new_min_s`), 1200-1320 words; finished
+  videos keep 360-600 s.
+- Written by Claude for the owner's test: 2026-12-03 WHERE, WHEN, WHY. Scratch run up to the
+  narration: long 8.0 / 9.5 / 8.0 min at natural speed, no contradicted facts, not rendered.
+
 ## Next step (start here)
 
 1. Figures still lack readable second sources: add a small allowlisted set of open

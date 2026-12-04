@@ -138,7 +138,16 @@ def test_sentences_the_sources_do_not_back_are_left_out():
     assert not script_quality.meta_sentences("He led the research center in San Jose.")
     assert script_quality.drop_repeats(
         "The drive was built by IBM in San Jose. It weighed a ton.",
-        "The drive was built by IBM in San Jose.") == "It weighed a ton."
+        "The drive was built by IBM in San Jose.") == ""  # "It" hangs without it
+    assert script_quality.drop_repeats("The drive was built by IBM in San Jose. Trucks moved one "
+                                       "ton.", "The drive was built by IBM in San Jose.") == \
+        "Trucks moved one ton."
+    facts = ["IBM built the drive in San Jose with fifty spinning disks and moving arms",
+             "Reynold Johnson led engineers who tested drums, wires and magnetic tape loops",
+             "Customers rented the cabinet monthly because buying cost thousands of dollars"]
+    assert script_quality.grounded("Johnson led engineers testing drums. Aliens landed near "
+                                   "Chicago during summer holidays.", facts, "Who built it?") == \
+        "Johnson led engineers testing drums."
 
 
 def test_animated_scripts_need_two_short_answers(tmp_path, monkeypatch):
@@ -333,3 +342,23 @@ def test_a_script_that_does_not_answer_is_written_again_with_new_sources(pipelin
     n = len(calls)
     pl.refresh_research(j)
     assert len(calls) == n and pl.searched(j)
+
+
+def test_the_owners_source_is_read_first(pipeline, monkeypatch, tmp_path):
+    from faceless_studio import research as R
+    from faceless_studio.util import write_json
+    pl = pipeline
+    monkeypatch.setattr(type(pl._base_s), "content_dir", property(lambda s: tmp_path))
+    ref = {"topic_id": "2026-12-04-why", "extra": {"W": "WHY", "Subject": "sky"}}
+    q = "Why is the sky blue?"
+    j = pl.studio.create_job(q, None, "2026-12-04", ref).id
+    write_json(tmp_path / "topic_sources.json", {"2026-12-04-why": {
+        "question": q, "url": "https://spaceplace.nasa.gov/blue-sky/en/"}})
+    monkeypatch.setattr(R, "fetch_any", lambda url, sid, **k: Source(
+        id=sid, url=url, title="Blue sky", excerpt="blue light"))
+    monkeypatch.setattr(R, "subject_sources", lambda *a, **k: [
+        Source(id="W1", url="https://en.wikipedia.org/wiki/Sky", title="Sky", excerpt="x")])
+    pl.s.research.auto_wikipedia = True
+    pl.prepare_research(j, force=True)
+    assert [s.id for s in pl.research(j).sources] == ["E9", "W1"]
+    assert pl._given_source(j, "Another question?", 100) == []

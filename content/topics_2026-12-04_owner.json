@@ -1,0 +1,558 @@
+{
+ "timezone": "Europe/Rome",
+ "note": "The owner's 50 questions (3 Dec 2026), one per W and day.",
+ "start_date": "2026-12-04",
+ "end_date": "2026-12-13",
+ "days": [
+  {
+   "date": "2026-12-04",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-04-who",
+     "domain": "Computing",
+     "subject": "Internet",
+     "question": "Who invented the internet?",
+     "source": "https://en.wikipedia.org/wiki/History_of_the_Internet",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-04-what",
+     "domain": "Space",
+     "subject": "black hole",
+     "question": "What is a black hole?",
+     "source": "https://en.wikipedia.org/wiki/Black_hole",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-04-where",
+     "domain": "Geography",
+     "subject": "Challenger Deep",
+     "question": "Where is the deepest point on Earth?",
+     "source": "https://en.wikipedia.org/wiki/Challenger_Deep",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-04-when",
+     "domain": "Space",
+     "subject": "Apollo 11",
+     "question": "When did humans first land on the Moon?",
+     "source": "https://en.wikipedia.org/wiki/Apollo_11",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-04-why",
+     "domain": "Science",
+     "subject": "sky",
+     "question": "Why is the sky blue?",
+     "source": "https://spaceplace.nasa.gov/blue-sky/en/",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-05-who",
+     "domain": "Ancient history",
+     "subject": "Great Pyramid of Giza",
+     "question": "Who built the pyramids of Giza?",
+     "source": "https://en.wikipedia.org/wiki/Giza_pyramid_complex",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-05-what",
+     "domain": "History",
+     "subject": "Chernobyl disaster",
+     "question": "What happened at Chernobyl?",
+     "source": "https://en.wikipedia.org/wiki/Chernobyl_disaster",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-05-where",
+     "domain": "Geography",
+     "subject": "Point Nemo",
+     "question": "Where is Point Nemo, the most remote place on Earth?",
+     "source": "https://en.wikipedia.org/wiki/Pole_of_inaccessibility",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-05-when",
+     "domain": "Inventions",
+     "subject": "View from the Window at Le Gras",
+     "question": "When was the first photo ever taken?",
+     "source": "https://en.wikipedia.org/wiki/View_from_the_Window_at_Le_Gras",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-05-why",
+     "domain": "Science",
+     "subject": "seawater",
+     "question": "Why is the ocean salty?",
+     "source": "https://oceanservice.noaa.gov/facts/whysalty.html",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-06-who",
+     "domain": "Technology",
+     "subject": "Satoshi Nakamoto",
+     "question": "Who is Satoshi Nakamoto?",
+     "source": "https://en.wikipedia.org/wiki/Satoshi_Nakamoto",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-06-what",
+     "domain": "History",
+     "subject": "Voynich manuscript",
+     "question": "What is the Voynich Manuscript?",
+     "source": "https://en.wikipedia.org/wiki/Voynich_manuscript",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-06-where",
+     "domain": "History",
+     "subject": "Amelia Earhart",
+     "question": "Where did Amelia Earhart disappear?",
+     "source": "https://en.wikipedia.org/wiki/Amelia_Earhart",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-06-when",
+     "domain": "History",
+     "subject": "Titanic",
+     "question": "When did the Titanic sink?",
+     "source": "https://en.wikipedia.org/wiki/Sinking_of_the_Titanic",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-06-why",
+     "domain": "Architecture",
+     "subject": "Leaning Tower of Pisa",
+     "question": "Why does the Leaning Tower of Pisa lean?",
+     "source": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-07-who",
+     "domain": "Inventions",
+     "subject": "incandescent light bulb",
+     "question": "Who really invented the light bulb?",
+     "source": "https://en.wikipedia.org/wiki/Incandescent_light_bulb",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-07-what",
+     "domain": "Geography",
+     "subject": "Bermuda Triangle",
+     "question": "What is the Bermuda Triangle?",
+     "source": "https://en.wikipedia.org/wiki/Bermuda_Triangle",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-07-where",
+     "domain": "Ancient history",
+     "subject": "Library of Alexandria",
+     "question": "Where was the Library of Alexandria?",
+     "source": "https://en.wikipedia.org/wiki/Library_of_Alexandria",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-07-when",
+     "domain": "Economics",
+     "subject": "money",
+     "question": "When was money invented?",
+     "source": "https://en.wikipedia.org/wiki/History_of_money",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-07-why",
+     "domain": "Culture",
+     "subject": "week",
+     "question": "Why does a week have 7 days?",
+     "source": "https://en.wikipedia.org/wiki/Week",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-08-who",
+     "domain": "Space",
+     "subject": "Yuri Gagarin",
+     "question": "Who was the first person in space?",
+     "source": "https://en.wikipedia.org/wiki/Yuri_Gagarin",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-08-what",
+     "domain": "Language",
+     "subject": "OK",
+     "question": "What does \"OK\" actually mean?",
+     "source": "https://en.wikipedia.org/wiki/OK",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-08-where",
+     "domain": "Legends",
+     "subject": "Atlantis",
+     "question": "Where is Atlantis supposed to be?",
+     "source": "https://en.wikipedia.org/wiki/Atlantis",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-08-when",
+     "domain": "History",
+     "subject": "Berlin Wall",
+     "question": "When did the Berlin Wall fall?",
+     "source": "https://en.wikipedia.org/wiki/Fall_of_the_Berlin_Wall",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-08-why",
+     "domain": "Culture",
+     "subject": "New Year's Day",
+     "question": "Why does the year start on January 1?",
+     "source": "https://en.wikipedia.org/wiki/New_Year's_Day",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-09-who",
+     "domain": "Medicine",
+     "subject": "penicillin",
+     "question": "Who discovered penicillin?",
+     "source": "https://en.wikipedia.org/wiki/Alexander_Fleming",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-09-what",
+     "domain": "Psychology",
+     "subject": "déjà vu",
+     "question": "What is déjà vu?",
+     "source": "https://en.wikipedia.org/wiki/Déjà_vu",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-09-where",
+     "domain": "Technology",
+     "subject": "submarine cables",
+     "question": "Where does the internet physically live?",
+     "source": "https://en.wikipedia.org/wiki/Submarine_cable",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-09-when",
+     "domain": "Technology",
+     "subject": "email",
+     "question": "When was the first email sent?",
+     "source": "https://en.wikipedia.org/wiki/History_of_email",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-09-why",
+     "domain": "Science",
+     "subject": "leap year",
+     "question": "Why do we have leap years?",
+     "source": "https://en.wikipedia.org/wiki/Leap_year",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-10-who",
+     "domain": "Food",
+     "subject": "Pizza Margherita",
+     "question": "Who invented the Pizza Margherita?",
+     "source": "https://en.wikipedia.org/wiki/Pizza_Margherita",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-10-what",
+     "domain": "Science",
+     "subject": "Tunguska event",
+     "question": "What was the Tunguska event?",
+     "source": "https://en.wikipedia.org/wiki/Tunguska_event",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-10-where",
+     "domain": "Geography",
+     "subject": "Vostok Station",
+     "question": "Where is the coldest place on Earth?",
+     "source": "https://en.wikipedia.org/wiki/Vostok_Station",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-10-when",
+     "domain": "Ancient history",
+     "subject": "Pompeii",
+     "question": "When was Pompeii buried?",
+     "source": "https://en.wikipedia.org/wiki/Eruption_of_Mount_Vesuvius_in_79_AD",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-10-why",
+     "domain": "Biology",
+     "subject": "yawn",
+     "question": "Why do we yawn?",
+     "source": "https://en.wikipedia.org/wiki/Yawn",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-11-who",
+     "domain": "Technology",
+     "subject": "QWERTY",
+     "question": "Who designed the QWERTY keyboard?",
+     "source": "https://en.wikipedia.org/wiki/QWERTY",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-11-what",
+     "domain": "Science",
+     "subject": "dinosaurs",
+     "question": "What killed the dinosaurs?",
+     "source": "https://en.wikipedia.org/wiki/Cretaceous–Paleogene_extinction_event",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-11-where",
+     "domain": "Food",
+     "subject": "coffee",
+     "question": "Where did coffee come from?",
+     "source": "https://en.wikipedia.org/wiki/History_of_coffee",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-11-when",
+     "domain": "Technology",
+     "subject": "video games",
+     "question": "When was the first video game made?",
+     "source": "https://en.wikipedia.org/wiki/Early_history_of_video_games",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-11-why",
+     "domain": "Biology",
+     "subject": "purr",
+     "question": "Why do cats purr?",
+     "source": "https://en.wikipedia.org/wiki/Purr",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-12-who",
+     "domain": "History",
+     "subject": "Jack the Ripper",
+     "question": "Who was Jack the Ripper?",
+     "source": "https://en.wikipedia.org/wiki/Jack_the_Ripper",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-12-what",
+     "domain": "Space",
+     "subject": "dark matter",
+     "question": "What is dark matter?",
+     "source": "https://en.wikipedia.org/wiki/Dark_matter",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-12-where",
+     "domain": "Sport",
+     "subject": "ancient Olympic Games",
+     "question": "Where did the Olympic Games start?",
+     "source": "https://en.wikipedia.org/wiki/Ancient_Olympic_Games",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-12-when",
+     "domain": "Science",
+     "subject": "dinosaurs",
+     "question": "When did the dinosaurs live?",
+     "source": "https://en.wikipedia.org/wiki/Dinosaur",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-12-why",
+     "domain": "Food",
+     "subject": "onion",
+     "question": "Why do onions make you cry?",
+     "source": "https://en.wikipedia.org/wiki/Syn-Propanethial-S-oxide",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "topics": [
+    {
+     "category": "WHO",
+     "topic_id": "2026-12-13-who",
+     "domain": "Art",
+     "subject": "Mona Lisa",
+     "question": "Who painted the Mona Lisa?",
+     "source": "https://en.wikipedia.org/wiki/Mona_Lisa",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHAT",
+     "topic_id": "2026-12-13-what",
+     "domain": "Culture",
+     "subject": "Palio di Siena",
+     "question": "What is the Palio di Siena?",
+     "source": "https://en.wikipedia.org/wiki/Palio_di_Siena",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHERE",
+     "topic_id": "2026-12-13-where",
+     "domain": "History",
+     "subject": "Silk Road",
+     "question": "Where did the Silk Road go?",
+     "source": "https://en.wikipedia.org/wiki/Silk_Road",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHEN",
+     "topic_id": "2026-12-13-when",
+     "domain": "Space",
+     "subject": "Sun",
+     "question": "When will the Sun die?",
+     "source": "https://en.wikipedia.org/wiki/Sun",
+     "status": "planned",
+     "research_status": "unverified"
+    },
+    {
+     "category": "WHY",
+     "topic_id": "2026-12-13-why",
+     "domain": "Culture",
+     "subject": "handshake",
+     "question": "Why do we shake hands?",
+     "source": "https://en.wikipedia.org/wiki/Handshake",
+     "status": "planned",
+     "research_status": "unverified"
+    }
+   ]
+  }
+ ]
+}

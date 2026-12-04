@@ -98,17 +98,67 @@ def repair(prose: str, texts: list[str], wmin: int) -> str:
     return "\n\n".join(paras)
 
 
-def drop_repeats(prose: str, said: str) -> str:
-    """Leave out sentences that mostly repeat an earlier one (four-word groups)."""
-    seen = {tuple(g) for x in re.split(r"(?<=[.!?])\s+", said) for g in _grams(x, 4)}
+# grand phrases that say nothing; each may appear once in a video
+_EMPTY = [re.compile(x, re.I) for x in (
+    r"chang(?:ed|ing) .{0,40}forever|changed the (?:world|way)|revolutioni[sz]ed",
+    r"(?:foundation|blueprint|cornerstone|groundwork) (?:of|for)|"
+    r"laid the (?:foundation|groundwork)|paved the way",
+    r"would(?:n't| not) (?:exist|be possible)|as we know (?:it|them)",
+    r"still (?:felt|shapes?|power|used) today|remains? (?:essential|vital|crucial)|lives on|legacy",
+    r"this (?:question )?matters because|the question of|shows (?:us )?(?:how|that)|"
+    r"proves? that|reminds us")]
+
+
+def _meaning(sentence: str) -> set[str]:
+    from .research import _stem
+    return {_stem(w) for w in re.findall(r"[a-z0-9]+", sentence.lower().replace("’", "'"))
+            if len(w) > 3}
+
+
+_HANGING = re.compile(r"^(?:this|these|those|it|they|their|he|she|his|her|its|such|that)\b", re.I)
+
+
+def grounded(prose: str, facts: list[str], topic: str, share: float = 0.5) -> str:
+    """Leave out sentences most of whose words are in none of the facts (made up by the model)."""
+    known = _meaning(" ".join([topic, *facts]))
+    if len(known) < 25:
+        return prose  # too little to judge by
     paras = []
     for p in prose.split("\n\n"):
+        kept = [x for x in re.split(r"(?<=[.!?])\s+", p)
+                if len(m := _meaning(x)) < 4 or len(m & known) / len(m) >= share]
+        if kept:
+            paras.append(" ".join(kept))
+    return "\n\n".join(paras)
+
+
+def drop_repeats(prose: str, said: str, topic: str = "") -> str:
+    """Leave out sentences that say what was said before (most of their words, without those
+    of the topic, were in one earlier sentence, or in four-word groups), grand phrases used
+    already, and sentences left hanging ("This proves it") when the one before is gone."""
+    about = _meaning(topic)
+    before = [x for x in re.split(r"(?<=[.!?])\s+", said) if x]
+    seen = {tuple(g) for x in before for g in _grams(x, 4)}
+    earlier = [_meaning(x) - about for x in before]
+    used = [any(rx.search(x) for x in before) for rx in _EMPTY]
+    paras_in = prose.split("\n\n")
+    paras = []
+    gone = not before  # nothing before it: "This proves …" cannot open
+    for p in paras_in:
         kept = []
         for x in re.split(r"(?<=[.!?])\s+", p):
-            g = {tuple(w) for w in _grams(x, 4)}
-            if g and len(g & seen) / len(g) > 0.34:
+            g, m = {tuple(w) for w in _grams(x, 4)}, _meaning(x) - about
+            again = bool(g) and len(g & seen) / len(g) > 0.34 or len(m) > 2 and any(
+                len(m & e) / min(len(m), len(e)) >= 0.6 for e in earlier if len(e) > 2)
+            empty = [i for i, rx in enumerate(_EMPTY) if rx.search(x)]
+            if again or any(used[i] for i in empty) or gone and _HANGING.match(x):
+                gone = True
                 continue
+            gone = False
+            for i in empty:
+                used[i] = True
             seen |= g
+            earlier.append(m)
             kept.append(x)
         if kept:
             paras.append(" ".join(kept))

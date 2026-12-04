@@ -55,7 +55,7 @@ def test_long_script_prompt_and_chunked_storyboard(tmp_path, monkeypatch):
     monkeypatch.setattr(providers.llm, "query_gpu", lambda: None)
     monkeypatch.setattr(providers.llm, "MAX_POLISH", 0)  # the same paragraph 20 times
     # 20 different paragraphs of ~25 words (one beat each with the long beat size), written in
-    # six sections; the outline answer is unusable, so the default sections are used
+    # six parts (the default ones: these sources hold no facts)
     def para(i):
         return " ".join(f"w{chr(97 + i)}{chr(97 + k)}" for k in range(25)).capitalize() + "."
     parts = [range(0, 4), range(4, 8), range(8, 11), range(11, 14), range(14, 17), range(17, 20)]
@@ -63,18 +63,18 @@ def test_long_script_prompt_and_chunked_storyboard(tmp_path, monkeypatch):
     # storyboard in parts of 10 paragraphs. Part 1: 4 scenes, asked again, then all 10.
     # Part 2 stays short (3, 2, 1 scenes): the best answer is kept and blank scenes keep
     # every visual matched to its paragraph.
-    fake = FakeOllama(["no outline", *prose, _storyboard(4), _storyboard(10), _storyboard(3),
+    fake = FakeOllama([*prose, _storyboard(4), _storyboard(10), _storyboard(3),
                        _storyboard(2),
                        _storyboard(1)])
     prov = OllamaScriptProvider(LLMConfig(host="http://ollama.test"), ResourceConfig(),
                                 tmp_path / "locks", transport=httpx.MockTransport(fake))
     sc = prov.generate("topic", _research(), "Chan", 400, 600, long_form=LongConfig())
-    system = fake.chats[1]["messages"][0]["content"]
-    assert "section 1 of 6" in fake.chats[1]["messages"][1]["content"]
-    assert "Already said" in fake.chats[2]["messages"][1]["content"]
-    assert "6-10 minute YouTube video" in system and "10 to 14 short" in system
-    assert len(fake.chats) == 12
-    assert "return exactly 10 scenes" in fake.chats[8]["messages"][-1]["content"]
+    system = fake.chats[0]["messages"][0]["content"]
+    assert "part 1 of 6" in fake.chats[0]["messages"][1]["content"]
+    assert "do not introduce the subject again" in fake.chats[1]["messages"][1]["content"]
+    assert "8-10 minute YouTube video" in system and "10 to 14 short" in system
+    assert len(fake.chats) == 11
+    assert "return exactly 10 scenes" in fake.chats[7]["messages"][-1]["content"]
     assert len(sc.scenes) == 20 and sc.scenes[0].narration == para(0)
     assert sc.scenes[9].visual == "shot 9"
     assert sc.scenes[12].visual == "shot 2" and sc.scenes[13].visual == ""

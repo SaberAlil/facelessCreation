@@ -73,7 +73,7 @@ const Ranking: React.FC<P<{ metric: string; scope?: string; items: { rank: numbe
         return (
           <div key={it.rank} style={{ position: 'absolute', top: i * row, left: 0, right: 0, height: row * 0.84,
             display: 'flex', alignItems: 'center', gap: 24 * b.unit, opacity: u,
-            transform: `translateX(${(1 - u) * 80 * b.unit}px)` }}>
+            transform: u > 0.995 ? 'none' : `translateX(${Math.round((1 - u) * 80 * b.unit)}px)` }}>
             <div style={{ ...font(), width: row * 0.84, height: row * 0.84, borderRadius: 18 * b.unit, flex: 'none',
               background: it.rank === 1 ? accent : 'rgba(255,255,255,.16)', color: it.rank === 1 ? BRAND.navy : BRAND.white,
               display: 'grid', placeItems: 'center', fontSize: row * 0.42 }}>#{it.rank}</div>
@@ -315,7 +315,7 @@ const MythVsFact: React.FC<P<{ myth: string; fact: string }>> = ({ p, t, accent 
   const card = (label: string, text: string, color: string, delay: number, crossed: boolean) => (
     <div style={{ background: crossed ? 'rgba(255,255,255,.08)' : BRAND.white, borderRadius: BRAND.radius * b.unit,
       padding: `${36 * b.unit}px ${44 * b.unit}px`, position: 'relative', opacity: clamp01((t - delay) / 8),
-      transform: `translateY(${(1 - clamp01((t - delay) / 10)) * 50 * b.unit}px)` }}>
+      transform: t - delay >= 10 ? 'none' : `translateY(${Math.round((1 - clamp01((t - delay) / 10)) * 50 * b.unit)}px)` }}>
       <Pill text={label} color={color} t={t - delay} size={30 * b.unit} />
       <div style={{ ...font(), marginTop: 18 * b.unit, color: crossed ? BRAND.white : BRAND.navy,
         fontSize: fit(text, b.w - 100 * b.unit, 3, 52) * b.unit, lineHeight: 1.15 }}>{text}</div>
@@ -347,7 +347,7 @@ const ProcessFlow: React.FC<P<{ steps: string[] }>> = ({ p, t, accent }) => {
               {i ? <div style={{ ...font(), color: accent, fontSize: 56 * b.unit, opacity: u,
                 transform: b.portrait ? 'rotate(90deg)' : undefined }}>→</div> : null}
               <div style={{ flex: b.portrait ? 'none' : 1, width: b.portrait ? '100%' : undefined, opacity: u,
-                transform: `scale(${0.85 + 0.15 * u})`, background: 'rgba(255,255,255,.1)', borderRadius: 28 * b.unit,
+                transform: u > 0.995 ? 'none' : `scale(${0.85 + 0.15 * u})`, background: 'rgba(255,255,255,.1)', borderRadius: 28 * b.unit,
                 border: `${4 * b.unit}px solid ${accent}`, padding: 26 * b.unit, display: 'flex', gap: 18 * b.unit, alignItems: 'center' }}>
                 <div style={{ ...font(), color: BRAND.navy, background: accent, borderRadius: '50%', flex: 'none',
                   width: 60 * b.unit, height: 60 * b.unit, display: 'grid', placeItems: 'center', fontSize: 34 * b.unit }}>{i + 1}</div>
@@ -413,7 +413,7 @@ const CrossSection: React.FC<P<{ title: string; layers: { label: string; thickne
           const share = p.to_scale ? x.thickness / total : 1 / p.layers.length;
           return (
             <div key={i} style={{ flex: share, minHeight: 50 * b.unit, background: colors[i % colors.length], opacity: 0.25 + 0.75 * u,
-              display: 'flex', alignItems: 'center', paddingLeft: 30 * b.unit, transform: `translateX(${(1 - u) * -60 * b.unit}px)` }}>
+              display: 'flex', alignItems: 'center', paddingLeft: 30 * b.unit, transform: u > 0.995 ? 'none' : `translateX(${Math.round((1 - u) * -60 * b.unit)}px)` }}>
               <span style={{ ...font(), color: BRAND.navy, fontSize: 38 * b.unit }}>{x.label}</span>
             </div>);
         })}
@@ -458,7 +458,7 @@ const ObjectRow: React.FC<P<{ items: { icon: string; label: string }[]; caption:
             return (
               <div key={x.icon} style={{ width: S, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 * b.unit }}>
                 <svg width={S} height={S} viewBox="0 0 100 100" style={{ overflow: 'visible',
-                  transform: `translateY(${(1 - s) * 60 * b.unit}px) scale(${s})`, filter: `drop-shadow(0 ${10 * b.unit}px ${16 * b.unit}px rgba(0,0,0,.35))` }}>
+                  transform: Math.abs(1 - s) < 0.005 ? 'none' : `translateY(${(1 - s) * 60 * b.unit}px) scale(${s})`, filter: `drop-shadow(0 ${10 * b.unit}px ${16 * b.unit}px rgba(0,0,0,.35))` }}>
                   {(ICON[x.icon] ?? ICON.lightbulb)(accent, t)}</svg>
                 <div style={{ ...font(), color: BRAND.navy, background: accent, borderRadius: 999, whiteSpace: 'nowrap',
                   padding: `${8 * b.unit}px ${22 * b.unit}px`, fontSize: fit(x.label, S * 0.9, 1, 34) * b.unit,
@@ -571,7 +571,7 @@ const PhotoScene: React.FC<P<Photo>> = ({ p, t, accent }) => {
   const R = (0.12 * Math.min(full ? b.W : w, full ? b.H : h));
   const len = 2 * Math.PI * R;
   const tag = (
-    <div style={{ opacity: text, transform: `translateX(${(1 - text) * -30 * b.unit}px)`, maxWidth: full ? b.w * 0.8 : undefined }}>
+    <div style={{ opacity: text, transform: text > 0.995 ? 'none' : `translateX(${Math.round((1 - text) * -30 * b.unit)}px)`, maxWidth: full ? b.w * 0.8 : undefined }}>
       {p.caption ? <div style={{ ...font(), display: 'inline-block', color: BRAND.white, background: 'rgba(29,22,61,.82)',
         borderLeft: `${8 * b.unit}px solid ${accent}`, padding: `${10 * b.unit}px ${22 * b.unit}px`,
         fontSize: fit(p.caption, full ? b.w * 0.7 : b.portrait ? b.w * 0.9 : labelW * 0.86, full ? 1 : b.portrait ? 2 : 5, 42) * b.unit,

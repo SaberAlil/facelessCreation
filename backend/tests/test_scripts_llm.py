@@ -250,7 +250,7 @@ def _prose(n: int) -> str:
 
 def test_ollama_length_feedback_then_accept(tmp_path):
     fake = FakeOllama([_prose(12), _prose(30), GOOD])
-    sc = _provider(fake, tmp_path).generate("t", _research(), "C", 25, 35)
+    sc = _provider(fake, tmp_path).generate("t", _research(), "C", 25, 35, fmt="facts")
     assert sc.provider_meta["length_ok"] is True and sc.provider_meta["prose_attempts"] == 2
     # the next try is asked for longer paragraphs
     def asked(i):
@@ -260,7 +260,7 @@ def test_ollama_length_feedback_then_accept(tmp_path):
 
 def test_ollama_keeps_closest_prose_after_bounded_attempts(tmp_path):
     fake = FakeOllama([_prose(9), _prose(21), _prose(12), _prose(9), _prose(9), GOOD])
-    sc = _provider(fake, tmp_path).generate("t", _research(), "C", 25, 35)
+    sc = _provider(fake, tmp_path).generate("t", _research(), "C", 25, 35, fmt="facts")
     assert len(fake.chats) == 6
     assert sc.provider_meta["length_ok"] is False and sc.provider_meta["words"] == 21
 

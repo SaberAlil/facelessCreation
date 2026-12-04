@@ -162,7 +162,7 @@ export const SceneryAnimation: React.FC<{ p: { setting: string; caption: string;
         <Place W={b.W} H={b.H} t={t} u={b.unit} rain={p.rain} /></AbsoluteFill>
       <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(18,12,46,.35) 0%, transparent 30%, transparent 60%, rgba(18,12,46,.55) 100%)' }} />
       <div style={{ position: 'absolute', left: b.x, width: b.portrait ? b.w : b.w - 200 * b.unit, top: b.y, height: b.h, display: 'flex', alignItems: b.portrait ? 'center' : 'flex-start' }}>
-        <div style={{ opacity: show, transform: `translateY(${(1 - show) * 40 * b.unit}px)`, background: 'rgba(29,22,61,.82)', borderRadius: BRAND.radius * b.unit,
+        <div style={{ opacity: show, transform: show > 0.995 ? 'none' : `translateY(${Math.round((1 - show) * 40 * b.unit)}px)`, background: 'rgba(29,22,61,.82)', borderRadius: BRAND.radius * b.unit,
           borderLeft: `${16 * b.unit}px solid ${accent}`, padding: `${34 * b.unit}px ${46 * b.unit}px`, maxWidth: b.w }}>
           <Words text={p.caption} t={t} delay={12} step={2} size={size} /></div>
       </div>

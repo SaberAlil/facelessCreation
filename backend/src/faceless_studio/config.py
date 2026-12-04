@@ -256,6 +256,11 @@ class LongConfig(_Section):
     hard_words_max: int = 1350
     min_estimated_s: float = 360.0
     max_estimated_s: float = 590.0
+    # Long videos made for a topic from now on (0 = the limits above); stored with each
+    # video, so finished ones keep the limits they were made with
+    new_min_s: float = 0.0
+    new_words_min: int = 1200
+    new_words_max: int = 1320
     min_scenes: int = 25
     max_scenes: int = 70
     paragraphs: str = "10 to 14"  # asked of the script writer

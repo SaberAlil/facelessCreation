@@ -112,8 +112,12 @@ const SceneLayer: React.FC<{ scene: Scene; next?: Scene; T: number; start: numbe
 /** Shorts captions: 1–3 words, the spoken word highlighted, quick pop-in. */
 const CaptionView: React.FC<{ c: Caption; st: CaptionStyle }> = ({ c, st }) => {
   const frame = useCurrentFrame() + c.from;
-  const { fps } = useVideoConfig();
-  const pop = spring({ frame: frame - c.from, fps, config: { damping: 13, stiffness: 260, mass: 0.6 } });
+  const { fps, width, height } = useVideoConfig();
+  // long videos: the line only fades in and the spoken word only changes colour; Shorts pop in
+  // once, without overshoot. A settled line has no transform, so it stands perfectly still.
+  const calm = width > height;
+  const pop = calm ? clamp01((frame - c.from + 1) / 5)
+    : spring({ frame: frame - c.from, fps, config: { damping: 18, stiffness: 260, mass: 0.6, overshootClamping: true } });
   const all = c.lines.flat();
   let active = 0;
   all.forEach((w, i) => { if (w.from <= frame) active = i; });
@@ -122,7 +126,8 @@ const CaptionView: React.FC<{ c: Caption; st: CaptionStyle }> = ({ c, st }) => {
     <AbsoluteFill style={{ justifyContent: 'flex-end', alignItems: 'center' }}>
       <div style={{
         marginBottom: st.bottom, maxWidth: st.maxWidth, textAlign: 'center',
-        transform: `scale(${interpolate(pop, [0, 1], [0.78, 1])})`, opacity: clamp01(pop * 3),
+        transform: calm || pop > 0.995 ? 'none' : `scale(${interpolate(pop, [0, 1], [0.86, 1])})`,
+        opacity: calm ? pop : clamp01(pop * 3),
         fontFamily: 'Montserrat, DejaVu Sans, sans-serif', fontWeight: 800,
         fontSize: st.fontSize, lineHeight: 1.12, color: st.color, letterSpacing: '-0.01em',
         WebkitTextStroke: `${st.outlineWidth * 2}px ${st.outline}`, paintOrder: 'stroke fill',
@@ -134,12 +139,13 @@ const CaptionView: React.FC<{ c: Caption; st: CaptionStyle }> = ({ c, st }) => {
             {line.map((w, wi) => {
               k += 1;
               const on = k === active;
-              const grow = on ? spring({ frame: frame - w.from, fps, config: { damping: 12, stiffness: 300, mass: 0.5 } }) : 0;
+              const grow = on && !calm ? spring({ frame: frame - w.from, fps,
+                config: { damping: 18, stiffness: 300, mass: 0.5, overshootClamping: true } }) : 0;
               return (
                 <span key={wi} style={{
                   display: 'inline-block',
                   color: on ? st.accent : st.color,
-                  transform: `scale(${1 + 0.1 * grow})`,
+                  transform: grow > 0 ? `scale(${1 + 0.05 * grow})` : 'none',
                 }}>{w.text}</span>
               );
             })}
@@ -191,7 +197,7 @@ export const Short: React.FC<ShortProps> = (props) => {
   const fadeOut = interpolate(frame, [durationInFrames - 10, durationInFrames - 1], [1, 0],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
-    <AbsoluteFill style={{ backgroundColor: 'black' }}>
+    <AbsoluteFill style={{ backgroundColor: 'black', textRendering: 'geometricPrecision' }}>
       <AbsoluteFill style={{ opacity: fadeOut }}>
         {scenes.map((sc, i) => {
           const next = scenes[i + 1];

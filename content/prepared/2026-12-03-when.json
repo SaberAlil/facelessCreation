@@ -1,0 +1,301 @@
+{
+ "question": "When did important advances in glass occur?",
+ "sources": [
+  {
+   "id": "P1",
+   "url": "https://en.wikipedia.org/wiki/History_of_glass"
+  },
+  {
+   "id": "P2",
+   "url": "https://www.nobelprize.org/prizes/physics/2009/popular-information/",
+   "title": "The Nobel Prize in Physics 2009: popular information",
+   "publisher": "Nobel Prize"
+  },
+  {
+   "id": "P3",
+   "url": "https://www.nobelprize.org/prizes/physics/2009/press-release/",
+   "title": "The Nobel Prize in Physics 2009: press release",
+   "publisher": "Nobel Prize"
+  },
+  {
+   "id": "P4",
+   "url": "https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/development-glassmaking-ancient-world",
+   "title": "The Development of Glassmaking in the Ancient World",
+   "publisher": "Encyclopedia.com"
+  },
+  {
+   "id": "P5",
+   "url": "https://www.newworldencyclopedia.org/entry/Glass",
+   "title": "Glass, New World Encyclopedia",
+   "publisher": "New World Encyclopedia"
+  },
+  {
+   "id": "P6",
+   "url": "https://en.wikipedia.org/wiki/Float_glass"
+  },
+  {
+   "id": "P7",
+   "url": "https://www.pilkington.com/en/global/about/education/the-float-process",
+   "title": "The Float Process",
+   "publisher": "Pilkington"
+  },
+  {
+   "id": "P8",
+   "url": "https://mymodernmet.com/history-of-glass-making/",
+   "title": "The history of glassmaking",
+   "publisher": "My Modern Met"
+  },
+  {
+   "id": "P9",
+   "url": "https://en.wikipedia.org/wiki/Gorilla_Glass"
+  }
+ ],
+ "short": {
+  "title": "When Did Important Advances in Glass Occur?",
+  "answer": "So the important advances came in jumps: around 2500 BC, in the first century BC, in 1291, in 1674, in the 1950s and in 1970.",
+  "scenes": [
+   {
+    "say": "Glass is about 4,500 years old, but the way your window pane is made dates from the 1950s."
+   },
+   {
+    "say": "The first true glass was made in Syria, Mesopotamia or ancient Egypt, around 2500 BC. Most of it was beads, and it was a luxury.",
+    "photo": "File:Glass beads MET sf17190111color.jpg",
+    "label": "Glass beads, Roman Egypt"
+   },
+   {
+    "say": "The great leap came in the first century BC: glassblowing. It was cheap and fast, and glass became the plastic of the Romans.",
+    "photo": "File:Bottle, attributed to southern Syria, 200-400 AD, free-blown glass, sheared rim - Huntington Museum of Art - DSC04838.JPG",
+    "label": "Blown glass bottle, Roman period"
+   },
+   {
+    "say": "In 1291 Venice feared fire and ordered its glassmakers to move to the island of Murano. There they worked with almost pure silica. In 1674 George Ravenscroft made clear lead crystal in England.",
+    "photo": "File:Ravenscroft Glass VAndA.jpg",
+    "label": "Ravenscroft lead glass"
+   },
+   {
+    "say": "Between 1953 and 1957 Alastair Pilkington and Kenneth Bickerstaff floated molten glass on molten tin. It came out flat and smooth, with no polishing required.",
+    "photo": "File:Reflective skyscraper facade (Unsplash).jpg",
+    "label": "A modern glass facade"
+   },
+   {
+    "say": "In 1970 the first ultrapure glass fiber was made. Today such fibers carry almost all phone and data traffic.",
+    "photo": "File:Red optical fibers.jpg",
+    "label": "Optical fibers"
+   },
+   {
+    "say": "So the important advances came in jumps: around 2500 BC, in the first century BC, in 1291, in 1674, in the 1950s and in 1970."
+   }
+  ],
+  "platform": {
+   "youtube_title": "When Did Important Advances in Glass Occur?",
+   "youtube_description": "Glass is about 4,500 years old, but it improved in sudden jumps: glassblowing, Murano, lead crystal, float glass and the optical fiber.",
+   "tiktok_caption": "Glass is about 4,500 years old, but it improved in sudden jumps: glassblowing, Murano, lead crystal, float glass and the optical fiber.",
+   "instagram_caption": "Glass is about 4,500 years old, but it improved in sudden jumps: glassblowing, Murano, lead crystal, float glass and the optical fiber.",
+   "hashtags": [
+    "#Glass",
+    "#History",
+    "#Inventions",
+    "#Science",
+    "#5WKnow"
+   ]
+  }
+ },
+ "long": {
+  "title": "When Did Important Advances in Glass Occur?",
+  "answer": "The great advances came around 2500 BC, when the first glass was made, in the first century BC, when glassblowing was discovered, in 1674 with lead crystal, in the 1950s with float glass, and in 1970 with the first ultrapure fiber.",
+  "scenes": [
+   {
+    "say": "Glass is about 4,500 years old. And yet the way your window pane is made dates only from the 1950s. What happened in between is a story of a few sudden leaps."
+   },
+   {
+    "say": "The great advances came around 2500 BC, when the first glass was made, in the first century BC, when glassblowing was discovered, in 1674 with lead crystal, in the 1950s with float glass, and in 1970 with the first ultrapure fiber."
+   },
+   {
+    "say": "Keep two things in mind as we go: how people shaped the glass, and how pure they could make it. Almost every leap is one of the two."
+   },
+   {
+    "say": "Before any of that, nature made its own glass. Stone Age societies used obsidian, a volcanic glass, to make sharp cutting tools, and traded it extensively.",
+    "photo": "File:Aztec Obsidian Cores and Bone Flaking Tools (9755751804).jpg",
+    "label": "Obsidian cores for making blades"
+   },
+   {
+    "say": "The first leap came in the Middle East. Archaeological evidence suggests that the first true glass was made in Syria, Mesopotamia or ancient Egypt, in the third millennium BC."
+   },
+   {
+    "say": "It may have been an accident. The earliest known glass objects were beads, perhaps created as by-products of metal-working.",
+    "photo": "File:Glass beads MET sf17190111color.jpg",
+    "label": "Glass beads, Roman Egypt"
+   },
+   {
+    "say": "An old legend tells it better. On a beach without stones, merchants propped up their cooking pots with lumps of nitrum, which fused with the sands of the shore, and streams of a new translucent liquid flowed out, the origin of glass."
+   },
+   {
+    "say": "For centuries glass remained a luxury material. The recipes were a closely guarded secret of powerful palaces, and workers elsewhere relied on imported glass ingots."
+   },
+   {
+    "say": "Some of those ingots were found on the Ulu Burun shipwreck, off the coast of modern Turkey."
+   },
+   {
+    "say": "Nobody could blow glass yet. To make a vessel, you wound a rope of soft glass around a core of sand and clay, let it cool, and scraped out the core.",
+    "photo": "File:Egyptian - Glass Vessel with Handles - Walters 4731.jpg",
+    "label": "Egyptian glass vessel"
+   },
+   {
+    "say": "Around 650 BC the instructions were written down. The first glassmaking manual survives on cuneiform tablets from the library of the Assyrian king Ashurbanipal.",
+    "photo": "File:British Museum Cuneiform planisphere K8538.jpg",
+    "label": "Tablet from Ashurbanipal's library"
+   },
+   {
+    "say": "Then craftsmen discovered decoration. In the millefiori technique, which means thousand flowers, canes of multicolored glass were sliced, arranged and fused in a mold, like a mosaic.",
+    "photo": "File:British Museum Roman Empire 18022019 Mould-press mosaic glass patera 5918.jpg",
+    "label": "Mosaic glass bowl, British Museum"
+   },
+   {
+    "say": "Then came the leap that changed everything. During the first century BC, glass blowing was discovered on the Syro-Palestinian coast, and it revolutionized the industry."
+   },
+   {
+    "say": "The earliest known evidence of glassblowing was found in Jerusalem, in a layer of fill inside a ritual bath."
+   },
+   {
+    "say": "The craftsman loaded molten glass on the end of an iron tube, one to two meters long, and blew it freely in the air or into a mold."
+   },
+   {
+    "say": "Suddenly glass was inexpensive compared to pottery. Ordinary Romans could own bowls, bottles and lamps. Glass became the Roman plastic.",
+    "photo": "File:Bottle, attributed to southern Syria, 200-400 AD, free-blown glass, sheared rim - Huntington Museum of Art - DSC04838.JPG",
+    "label": "Blown glass bottle, Roman period"
+   },
+   {
+    "say": "Around the year 100, glass blowers in Alexandria found a way to make clear glass, by adding manganese dioxide. The Romans began to use glass for architectural purposes.",
+    "photo": "File:British Museum Roman Empire 1802201 Blown glass jug with facet-cut decoration Ancient Roman colourless glass 5933.jpg",
+    "label": "Roman glass jug, British Museum"
+   },
+   {
+    "say": "Their cast windows had poor optical qualities. They let the light in, but you could hardly see out."
+   },
+   {
+    "say": "In the 8th century the chemist Jabir ibn Hayyan described 46 recipes for producing colored glass. He called his work the Book of the Hidden Pearl."
+   },
+   {
+    "say": "Color comes from metals. A little cobalt yields blue glass. Copper oxide produces turquoise. And metallic gold, at very low concentrations, produces a rich ruby red.",
+    "photo": "File:Vintage Cobalt Blue Bromo Seltzer Bottle (28588811628).jpg",
+    "label": "A cobalt blue glass bottle"
+   },
+   {
+    "say": "Around 1000 AD came a breakthrough in Northern Europe. Soda was replaced by potash, obtained from wood ashes, a material that was much more readily available."
+   },
+   {
+    "say": "In the 12th century, Gothic architecture emerged, and stained glass windows became larger, lighter and increasingly ornate.",
+    "photo": "File:Stained Glass @ Chapelle Haute @ Sainte-Chapelle @ Paris (29435858724).jpg",
+    "label": "Sainte-Chapelle, Paris"
+   },
+   {
+    "say": "Then comes Venice. In 1291 the Venetian Republic ordered its glassmakers to move their foundries to the island of Murano, fearing that fire might burn down the city.",
+    "photo": "File:Murano, canal grande 00.jpg",
+    "label": "The island of Murano, Venice"
+   },
+   {
+    "say": "The glassmakers became the island's most prominent citizens, but they were forbidden to leave the Republic. Many took the risk, and set up furnaces as far afield as England and the Netherlands."
+   },
+   {
+    "say": "Their secret was purity. The local quartz pebbles were almost pure silica, and they were ground into a fine clear sand.",
+    "photo": "File:Vase MET 16597.jpg",
+    "label": "Glass vase made in Murano"
+   },
+   {
+    "say": "In 1674 England caught up. George Ravenscroft added lead oxide to the melt, and became the first to produce clear lead crystal on an industrial scale.",
+    "photo": "File:Ravenscroft Glass VAndA.jpg",
+    "label": "Ravenscroft lead glass"
+   },
+   {
+    "say": "Lead crystal has much greater sparkle than normal glass, and it was easier to melt. It allowed England to overtake Venice as the centre of the glass industry."
+   },
+   {
+    "say": "The success had a strange effect. In 1746 a new British duty was set on this glass, and manufacturers responded with smaller, more delicate forms, often with hollow stems."
+   },
+   {
+    "say": "Big mirrors arrived in 1688. In France, molten glass was poured on an iron table, rolled and polished. Before that, mirror plates had been limited in size.",
+    "photo": "File:Palais de Versailles, Galerie des Glaces.jpg",
+    "label": "The Hall of Mirrors, Versailles, old postcard"
+   },
+   {
+    "say": "The age of industry turned glass into architecture. The Crystal Palace of 1851, built for the Great Exhibition in London, inspired the public use of glass as a building material.",
+    "photo": "File:Crystal Palace from the northeast from Dickinson's Comprehensive Pictures of the Great Exhibition of 1851. 1854.jpg",
+    "label": "The Crystal Palace, London, 1851"
+   },
+   {
+    "say": "In 1887 the firm Ashley, in Yorkshire, began mass production. Its semi-automatic machines produced 200 bottles per hour, many times quicker than the traditional methods."
+   },
+   {
+    "say": "In 1903 the French chemist Edouard Benedictus invented laminated glass, which holds together when shattered. That is why a windshield cracks in the pattern of a spiderweb.",
+    "photo": "File:Windshield-spiderweb.jpg",
+    "label": "Cracked laminated windshield"
+   },
+   {
+    "say": "Toughened glass takes another path. It is heated in a furnace and rapidly cooled with air. The result is four to six times as strong, and if it breaks, it shatters into small pieces."
+   },
+   {
+    "say": "One problem remained: flatness. Larger sheets were made by casting glass on an iron surface and then polishing both sides, a costly process."
+   },
+   {
+    "say": "In 1848 Henry Bessemer patented a machine that formed a ribbon of glass between rollers. The surfaces still needed polishing, and the process was expensive."
+   },
+   {
+    "say": "Then, between 1953 and 1957, Alastair Pilkington and Kenneth Bickerstaff made the breakthrough in England: a continuous ribbon of glass, flowing over a bath of molten tin."
+   },
+   {
+    "say": "The trick is in the tin. Molten tin has a higher density than glass, so the glass floats on it, spreads out and forms a level surface."
+   },
+   {
+    "say": "Full scale profitable sales were first achieved in 1960. Today float glass is the most widely produced form of glass, used for windows, mirrors and cars.",
+    "photo": "File:Reflective skyscraper facade (Unsplash).jpg",
+    "label": "A modern glass facade"
+   },
+   {
+    "say": "A single float plant operates non-stop for 10 to 15 years, and makes around 6,000 kilometers of glass a year."
+   },
+   {
+    "say": "The next leap was almost invisible. Light could be sent through a glass fiber, but in the 1960s the available fibers worked for only 20 meters.",
+    "photo": "File:Red optical fibers.jpg",
+    "label": "Light in optical fibers"
+   },
+   {
+    "say": "In 1966 Charles Kao found the reason. The main problem was impurities: it was the glass that had to be purified."
+   },
+   {
+    "say": "The first ultrapure fiber was successfully fabricated just four years later, in 1970. Kao received half of the Nobel Prize in Physics for 2009.",
+    "photo": "File:Fujikura optic fiber at Science Museum.jpg",
+    "label": "Optical fibers at the Science Museum"
+   },
+   {
+    "say": "Today such fibers carry almost all telephone and data traffic. Unravel them all, and you would get a single thread over one billion kilometers long."
+   },
+   {
+    "say": "In 1988 the first optical cable was laid out along the bottom of the Atlantic Ocean, between the United States and Europe. It was 6,000 kilometers long."
+   },
+   {
+    "say": "The latest leap is in your hand. In 2007 the iPhone brought chemically strengthened glass to the phone screen: large potassium ions take the place of smaller sodium ions, and squeeze the surface tight.",
+    "photo": "File:Original iPhone - iPhone 3G - iPhone 4 - Flickr - Yutaka Tsutano.jpg",
+    "label": "The first iPhones"
+   },
+   {
+    "say": "By October 2017, one brand of this glass was used in approximately five billion devices worldwide."
+   },
+   {
+    "say": "So glass did not improve slowly. It waited for centuries, and then it jumped, from the blowpipe to the bath of tin to a thread of light. And each jump began with someone who found a new way to let it flow."
+   }
+  ],
+  "platform": {
+   "youtube_title": "When Did Important Advances in Glass Occur?",
+   "youtube_description": "From beads made around 2500 BC to the glass in your phone: the dates when glass changed, and why. Glassblowing, Murano in 1291, lead crystal in 1674, float glass in the 1950s and the ultrapure fiber of 1970.",
+   "tiktok_caption": "From beads made around 2500 BC to the glass in your phone: the dates when glass changed, and why. Glassblowing, Murano in 1291, lead crystal in 1674, float glass in the 1950s and the ultrapure fiber of 1970.",
+   "instagram_caption": "From beads made around 2500 BC to the glass in your phone: the dates when glass changed, and why. Glassblowing, Murano in 1291, lead crystal in 1674, float glass in the 1950s and the ultrapure fiber of 1970.",
+   "hashtags": [
+    "#Glass",
+    "#History",
+    "#Inventions",
+    "#Science",
+    "#5WKnow"
+   ]
+  }
+ }
+}

@@ -17,6 +17,7 @@ import logging
 from typing import Any
 
 from . import titles
+from .prepared import PROVIDER as PREPARED
 from .schemas import JobState, RightsStatus
 from .util import GateError, read_json
 
@@ -166,7 +167,10 @@ def run(pl: Any, job_id: str) -> Any:
         try:
             st = pl.next_gate(job_id).state
             if st == JobState.DRAFT and pl.research(job_id).sources:
-                write(pl, job_id)
+                if pl.draft_prepared(job_id):
+                    _titles(pl, job_id)
+                else:
+                    write(pl, job_id)
                 continue
             if st == JobState.SCRIPT_APPROVED:
                 _record_and_draw(pl, job_id)
@@ -226,6 +230,7 @@ def view(pl: Any, job_id: str) -> dict[str, Any]:
     warnings = [i["check"] + (f": {i['detail']}" if i["detail"] else "")
                 for i in open_items if i["check"] == CAPTIONS]
     meta = sc.provider_meta if sc and _written_by_model(pl, job_id) else {}
+    told = sc.provider_meta if sc and sc.provider == PREPARED else meta
     if meta.get("answers") is False:
         warnings.insert(0, "The script may not answer its question: read the answer below, or "
                         "press Rewrite with AI in the Script step.")
@@ -242,7 +247,7 @@ def view(pl: Any, job_id: str) -> dict[str, Any]:
         if thumb_file.is_file() else []
     return {"ready": state == JobState.RENDERED and not blocking, "state": state.value,
             "approved": pl.approval_valid(job_id, "final"), "blocking": blocking,
-            "question": pl.studio.job_input(job_id).topic, "answer": meta.get("answer_given", ""),
+            "question": pl.studio.job_input(job_id).topic, "answer": told.get("answer_given", ""),
             "warnings": list(dict.fromkeys(warnings)), "claims": claims, "photos": photos,
             "doubtful": sum(c["status"] not in ("verified", "primary") for c in claims),
             "titles": titles.load(root) or {"candidates": [], "selected": sc.title if sc else ""},

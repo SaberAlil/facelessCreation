@@ -21,8 +21,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from . import assets as assets_mod
-from . import quality, render, research, subtitles, voice
+from . import prepared, quality, render, research, subtitles, voice
 from .config import Settings
 from .jobs import Studio, files_hash
 from .resources import GpuOutOfMemory, StageMetrics, StageMonitor, file_lock
@@ -171,6 +173,11 @@ class Pipeline:
             c.target_words_max -= 10
             c.max_estimated_s -= 4
             c.min_estimated_s = max(1, c.min_estimated_s - 4)
+        if o.get("shape") == "long" and o.get("min_s"):  # s is this video's own copy
+            g, c, lo = s.fivew.long, s.script, float(o["min_s"])
+            g.min_s, g.target_s = lo, (lo + g.max_s) / 2
+            c.min_estimated_s = lo
+            c.target_words_min, c.target_words_max = s.long.new_words_min, s.long.new_words_max
         return s
 
     def category(self, job_id: str) -> str:
@@ -627,11 +634,25 @@ class Pipeline:
 
         def fn(metrics: StageMetrics) -> dict:
             metrics.device = "network"
+            if ready := self.prepared(job_id):
+                r = prepared.research(ready, job.topic, 4000)
+                if r.sources:
+                    research.save_research(p.research, r)
+                    return {"sources": [s.id for s in r.sources], "claims": 0,
+                            "log": ["sources prepared in advance"], "from_calendar": False}
             extra = (job.calendar_ref or {}).get("extra") or {}
             wiki = research.wikipedia_sources
             if self.topic_id(job_id) and extra.get("Subject"):  # 5WKnow: the subject's article
                 def wiki(topic, max_chars, _s=str(extra["Subject"]), _c=str(extra.get("W", ""))):
-                    return research.subject_sources(_s, topic, _c, max_chars=max_chars)
+                    given = self._given_source(job_id, topic, max_chars)
+                    found = research.subject_sources(_s, topic, _c, max_chars=max_chars)
+                    out = given + [x for x in found if all(x.url != g.url for g in given)]
+                    n = 0
+                    for x in out[:3]:
+                        if x.id.startswith("W"):
+                            n += 1
+                            x.id = f"W{n}"
+                    return out[:3]
             from concurrent.futures import ThreadPoolExecutor
 
             from . import websearch
@@ -664,6 +685,34 @@ class Pipeline:
                     "log": log_lines, "from_calendar": bool(cell)}
 
         return self._run_stage(job_id, "research", None, fn, lambda: files_hash(p.research))
+
+    def prepared(self, job_id: str) -> dict | None:
+        """What was prepared in advance for this video's topic (prepared.py), if anything."""
+        return prepared.load(self._base_s.content_dir, self.topic_id(job_id),
+                             self.studio.job_input(job_id).topic)
+
+    def draft_prepared(self, job_id: str) -> bool:
+        """Use the script prepared for this topic; False when there is none."""
+        ready = self.prepared(job_id)
+        sc = prepared.script(ready, self.shape(job_id), self.research(job_id)) if ready else None
+        if sc is None:
+            return False
+        self.draft(job_id, script=sc)
+        return True
+
+    def _given_source(self, job_id: str, question: str, max_chars: int) -> list:
+        """The source the owner gave for a topic (content/topic_sources.json), read first."""
+        f = self._base_s.content_dir / "topic_sources.json"
+        entry = read_json(f).get(self.topic_id(job_id) or "") if f.is_file() else None
+        if not entry or entry["question"] != question:
+            return []  # none, or the question was changed since
+        url = str(entry["url"])
+        try:
+            return [research.fetch_any(url, "W1" if "wikipedia.org" in url else "E9",
+                                       topic=question, max_chars=max_chars)]
+        except (FacelessError, OSError, httpx.HTTPError) as e:
+            log.warning("source %s: %s", url, e)
+            return []
 
     def searched(self, job_id: str) -> bool:
         """The sources were found with the web search (or are the owner's: left alone)."""
@@ -860,6 +909,8 @@ class Pipeline:
                     f = self.paths(j.id).root / "options.json"
                     opts = {**self._stored_options(j.id), "visuals": "animated",
                             "format": "why", "photos": True}
+                    if fmt == "long" and self._base_s.long.new_min_s:
+                        opts["min_s"] = self._base_s.long.new_min_s
                     write_json(f, self.style_options(j.id, opts))
                     self.studio.db.execute(
                         "INSERT INTO topic_jobs(topic_id, format, job_id, created) "
@@ -972,13 +1023,14 @@ class Pipeline:
 
     def draft(self, job_id: str, script_file: Path | None = None,
               research_file: Path | None = None, title: str | None = None,
-              use_llm: bool = False, pasted_text: str | None = None) -> StageOutcome:
+              use_llm: bool = False, pasted_text: str | None = None,
+              script: Script | None = None) -> StageOutcome:
         job = self.studio.job_input(job_id)
         p = self.paths(job_id)
         if research_file:
             self.set_research(job_id, research_file)
         res = self.research(job_id)
-        if script_file is None and pasted_text is None and not use_llm:
+        if script_file is None and pasted_text is None and script is None and not use_llm:
             raise FacelessError("give --script FILE, --text, or --llm")
         if use_llm and script_file is None and pasted_text is None and not res.sources:
             raise GateError(
@@ -988,7 +1040,10 @@ class Pipeline:
 
         def fn(metrics: StageMetrics) -> dict:
             from .providers.llm import ManualScriptProvider, OllamaScriptProvider, parse_text_script
-            if script_file is not None:
+            if script is not None:
+                sc = script
+                metrics.device = "none"
+            elif script_file is not None:
                 sc = ManualScriptProvider().load(user_file(script_file), title)
                 metrics.device = "none"
             elif pasted_text is not None:
@@ -996,13 +1051,24 @@ class Pipeline:
                 metrics.device = "none"
             elif use_llm:
                 prov = OllamaScriptProvider(self.s.llm, self.s.resources, self.s.locks_dir)
+                light = self.job_options(job_id).get("visuals") == "animated"
+                texts = None
+                if light and self.s.research.full_text_evidence:
+                    # the whole pages: more facts than the research excerpts hold
+                    from concurrent.futures import ThreadPoolExecutor
+
+                    from .evidence import source_text
+                    with ThreadPoolExecutor(4) as pool:
+                        texts = dict(zip([x.id for x in res.sources], pool.map(
+                            lambda x: source_text(x, self._base_s.cache_dir), res.sources),
+                            strict=True))
                 sc = prov.generate(job.topic, res, self.s.channel.name,
                                    self.s.script.target_words_min,
                                    self.s.script.target_words_max, metrics,
                                    fmt=self.job_options(job_id)["format"],
                                    long_form=self.s.long if self.shape(job_id) == "long"
                                    else None,
-                                   light=self.job_options(job_id).get("visuals") == "animated")
+                                   light=light, texts=texts)
                 sc.provider_meta["unload_verified"] = getattr(prov, "last_unload_verified",
                                                               None)
             else:
@@ -1175,6 +1241,9 @@ class Pipeline:
             shots: dict = {}
             if self.uses_photos(job_id):
                 from . import photos
+                if search and (ready := self.prepared(job_id)):
+                    prepared.add_photos(self.s, self.studio.db, p, sc, ready, fmt,
+                                        self._progress)
                 entries = photos.pick(self.s, self.studio.db, p, sc, self._plain_types(job_id),
                                       self._article_photos(job_id) if search else [],
                                       self._photo_names(job_id), progress=self._progress,
@@ -1182,7 +1251,8 @@ class Pipeline:
                 props, shots = photos.images(self.s, self.studio.db, entries)
                 vd = visual_data.build(sc, ev, w, images=props)
             write_json(p.root / "visual_data.json", vd)  # provenance of every data scene
-            plan = plan_scenes(*args, data=vd["scenes"], hook=self._hook(job_id))
+            plan = plan_scenes(*args, data=vd["scenes"], hook=self._hook(job_id),
+                               answer=str(sc.provider_meta.get("answer_given") or ""))
             if shots:
                 plan.disclosure.reason = "Narration is a synthetic (text-to-speech) voice; " \
                     "visuals are original programmatic graphics and credited real photos"

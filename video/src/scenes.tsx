@@ -19,6 +19,10 @@ export const ACCENT: Record<Category, string> = {
   WHO: '#FF8FB1', WHAT: '#FFD43B', WHERE: '#4DE38F', WHEN: '#5CC8FF', WHY: '#FF9F43',
 };
 
+/** A movement that has ended leaves no transform behind: text with even an empty transform is
+ * placed a pixel differently by different browser tabs, which shows as shaking. */
+export const still = (done: boolean, css: string) => (done ? 'none' : css);
+
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /** Content area: portrait keeps clear of the top bar and the captions (lower 40%). */
@@ -71,12 +75,12 @@ const Backdrop: React.FC<{ t: number; accent: string }> = ({ t, accent }) => {
 
 export const Pill: React.FC<{ text: string; color: string; t: number; size: number }> = ({ text, color, t, size }) => {
   const { fps } = useVideoConfig();
-  const s = spring({ frame: t, fps, config: { damping: 12, stiffness: 200 } });
+  const s = spring({ frame: t, fps, config: { damping: 20, stiffness: 200, overshootClamping: true } });
   return (
     <div style={{
       display: 'inline-block', padding: `${size * 0.35}px ${size * 0.9}px`, borderRadius: 999,
       background: color, color: BRAND.navy, fontFamily: BRAND.font, fontWeight: 800,
-      fontSize: size, letterSpacing: '0.06em', transform: `scale(${interpolate(s, [0, 1], [0.6, 1])})`,
+      fontSize: size, letterSpacing: '0.06em', transform: still(s > 0.995, `scale(${interpolate(s, [0, 1], [0.6, 1])})`),
       opacity: clamp01(s * 2), boxShadow: '0 10px 30px rgba(0,0,0,.25)',
     }}>{text}</div>
   );
@@ -85,13 +89,13 @@ export const Pill: React.FC<{ text: string; color: string; t: number; size: numb
 /** Words appear one after another (fade + rise). */
 export const Words: React.FC<{ text: string; t: number; size: number; color?: string; delay?: number; step?: number;
   center?: boolean }> = ({ text, t, size, color = BRAND.white, delay = 0, step = 3, center = false }) => (
-  <div style={{ fontFamily: BRAND.font, fontWeight: 800, fontSize: size, lineHeight: 1.12, color,
+  <div style={{ fontFamily: BRAND.font, fontWeight: 800, fontSize: Math.round(size), lineHeight: 1.12, color,
     display: 'flex', flexWrap: 'wrap', columnGap: '0.28em', textShadow: '0 6px 24px rgba(0,0,0,.35)',
     justifyContent: center ? 'center' : 'flex-start' }}>
     {text.split(' ').map((w, i) => {
       const u = clamp01((t - delay - i * step) / 8);
       const e = Easing.out(Easing.cubic)(u);
-      return <span key={i} style={{ opacity: e, transform: `translateY(${(1 - e) * size * 0.4}px)` }}>{w}</span>;
+      return <span key={i} style={{ opacity: e, transform: still(e > 0.995, `translateY(${Math.round((1 - e) * size * 0.4)}px)`) }}>{w}</span>;
     })}
   </div>
 );
@@ -102,7 +106,7 @@ const HookReveal: React.FC<{ p: { question: string; category: Category; hook: st
   const b = useBox();
   const { fps } = useVideoConfig();
   const accent = ACCENT[p.category];
-  const land = spring({ frame: t, fps, config: { damping: 14, stiffness: 170 } });
+  const land = spring({ frame: t, fps, config: { damping: 22, stiffness: 170, overshootClamping: true } });
   const words = p.hook.split(' ');
   // the word people stop at: a figure, a word of contrast, else the longest new word
   const strong = /^(myth|wrong|never|lose|lost|free|without|didn't|isn't|wasn't|don't|not|only|nothing|purpose|accident|mistake|half|more|less|lie|lying|empty|fake|reason|almost|too|myths)$/i;
@@ -139,14 +143,14 @@ const HookReveal: React.FC<{ p: { question: string; category: Category; hook: st
           </div>) : null}
         <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: '0.26em', fontFamily: BRAND.font, fontWeight: 800,
           fontSize: size, lineHeight: 1.06, color: BRAND.white, textShadow: '0 10px 34px rgba(0,0,0,.45)',
-          transform: `scale(${0.9 + 0.1 * land + Math.min(t, 150) * 0.0002})`, transformOrigin: '0 50%' }}>
+          transform: still(land > 0.995, `scale(${0.9 + 0.1 * land})`), transformOrigin: '0 50%' }}>
           {words.map((w, i) => {
             const e = Easing.out(Easing.cubic)(clamp01((t + 12 - i * 2) / 7)); // readable on the first frame
             return <span key={i} style={{ opacity: 0.35 + 0.65 * e, color: i === key ? accent : BRAND.white,
-              transform: `translateY(${(1 - e) * size * 0.25}px)` }}>{w}</span>;
+              transform: still(e > 0.995, `translateY(${Math.round((1 - e) * size * 0.25)}px)`) }}>{w}</span>;
           })}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 22 * b.unit, opacity: q, transform: `translateY(${(1 - q) * 30 * b.unit}px)` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 22 * b.unit, opacity: q, transform: still(q > 0.995, `translateY(${Math.round((1 - q) * 30 * b.unit)}px)`) }}>
           <Pill text={p.category} color={accent} t={t - 34} size={34 * b.unit} />
           <div style={{ fontFamily: BRAND.font, fontWeight: 800, color: BRAND.white, opacity: 0.92, lineHeight: 1.15,
             fontSize: fit(p.question, b.w - 230 * b.unit, b.portrait ? 3 : 2, b.portrait ? 46 : 44) * b.unit }}>{p.question}</div>
@@ -198,7 +202,7 @@ const TextMotion: React.FC<{ p: { text: string; label?: string; style?: string }
             return (
               <div key={i} style={{ overflow: 'hidden' }}>
                 <div style={{ ...text, fontSize: ls, lineHeight: 1.2, whiteSpace: 'nowrap', opacity: e,
-                  transform: `translateX(${(1 - e) * (i % 2 ? 1 : -1) * 220 * b.unit}px)`,
+                  transform: still(e > 0.995, `translateX(${Math.round((1 - e) * (i % 2 ? 1 : -1) * 220 * b.unit)}px)`),
                   color: i === lines.length - 1 && lines.length > 1 ? accent : BRAND.white }}>{l}</div>
               </div>);
           })}
@@ -215,7 +219,7 @@ const TextMotion: React.FC<{ p: { text: string; label?: string; style?: string }
           const e = Easing.out(Easing.cubic)(clamp01((t - 4 - i * 2) / 8));
           const m = key(w, i) ? Easing.inOut(Easing.cubic)(clamp01((t - 18 - i * 2) / 14)) : 0;
           return (
-            <span key={i} style={{ position: 'relative', opacity: e, transform: `translateY(${(1 - e) * size * 0.3}px)` }}>
+            <span key={i} style={{ position: 'relative', opacity: e, transform: still(e > 0.995, `translateY(${Math.round((1 - e) * size * 0.3)}px)`) }}>
               {key(w, i) ? <span style={{ position: 'absolute', left: '-0.1em', right: '-0.1em', top: '0.08em', bottom: '0.06em', background: accent,
                 borderRadius: '0.12em', transform: `scaleX(${m}) skewX(-4deg)`, transformOrigin: 'left' }} /> : null}
               <span style={{ position: 'relative', color: m > 0.5 ? BRAND.navy : BRAND.white }}>{w}</span>
@@ -228,7 +232,7 @@ const TextMotion: React.FC<{ p: { text: string; label?: string; style?: string }
 const FactCard: React.FC<{ p: { text: string; label?: string; style?: string }; t: number; accent: string }> = ({ p, t, accent }) => {
   const b = useBox();
   const { fps } = useVideoConfig();
-  const s = spring({ frame: t, fps, config: { damping: 14, stiffness: 120 } });
+  const s = spring({ frame: t, fps, config: { damping: 22, stiffness: 120, overshootClamping: true } });
   const size = fit(p.text, b.w - 120 * b.unit, b.portrait ? 6 : 3, b.portrait ? 78 : 74);
   if (p.style === 'marker' || p.style === 'lines') return <TextMotion p={p} t={t} accent={accent} />;
   if (p.style === 'bold' || p.style === 'quote') {
@@ -254,7 +258,7 @@ const FactCard: React.FC<{ p: { text: string; label?: string; style?: string }; 
         <div style={{
           background: BRAND.white, borderRadius: BRAND.radius * b.unit, padding: `${56 * b.unit}px ${60 * b.unit}px`,
           borderLeft: `${18 * b.unit}px solid ${accent}`, boxShadow: '0 24px 60px rgba(0,0,0,.35)',
-          transform: `translateY(${(1 - s) * 120 * b.unit}px)`, opacity: clamp01(s * 1.5),
+          transform: still(s > 0.995, `translateY(${Math.round((1 - s) * 120 * b.unit)}px)`), opacity: clamp01(s * 1.5),
         }}>
           <Words text={p.text} t={t} size={size * b.unit} color={BRAND.navy} delay={6} step={2} />
         </div>
@@ -284,7 +288,7 @@ const BigNumber: React.FC<{ p: { value: string; label?: string }; t: number; acc
         display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
         textAlign: 'center', gap: 24 * b.unit }}>
         <div style={{ fontFamily: BRAND.font, fontWeight: 800, fontSize: size * b.unit, color: accent,
-          lineHeight: 1, textShadow: '0 12px 40px rgba(0,0,0,.35)', transform: `scale(${0.8 + 0.2 * u})` }}>
+          lineHeight: 1, textShadow: '0 12px 40px rgba(0,0,0,.35)', transform: still(u > 0.995, `scale(${0.8 + 0.2 * u})`) }}>
           {counted(p.value, u)}</div>
         {p.label ? <div style={{ maxWidth: b.w }}><Words text={p.label} t={t} size={(b.portrait ? 60 : 56) * b.unit} delay={18} step={2} center /></div> : null}
       </div>
@@ -310,7 +314,7 @@ const Timeline: React.FC<{ p: { events: { year: string; label: string }[] }; t: 
         {p.events.map((e, i) => (
           <div key={i} style={{ position: 'absolute', left: b.x, top: b.y + i * gap, width: b.w,
             display: 'flex', alignItems: 'flex-start', gap: 36 * b.unit, opacity: item(i),
-            transform: `translateX(${(1 - item(i)) * 60 * b.unit}px)` }}>
+            transform: still(item(i) > 0.995, `translateX(${Math.round((1 - item(i)) * 60 * b.unit)}px)`) }}>
             <div style={{ width: 68 * b.unit, height: 68 * b.unit, borderRadius: '50%', background: accent,
               border: `${8 * b.unit}px solid ${BRAND.white}`, flex: 'none' }} />
             <div style={{ fontFamily: BRAND.font, fontWeight: 800, color: BRAND.white }}>
@@ -330,7 +334,7 @@ const Timeline: React.FC<{ p: { events: { year: string; label: string }[] }; t: 
         background: accent, borderRadius: 4 * b.unit }} />
       {p.events.map((e, i) => (
         <div key={i} style={{ position: 'absolute', left: b.x + i * gap, top: lineY - 150 * b.unit, width: gap - 30 * b.unit,
-          opacity: item(i), transform: `translateY(${(1 - item(i)) * 40 * b.unit}px)`, fontFamily: BRAND.font,
+          opacity: item(i), transform: still(item(i) > 0.995, `translateY(${Math.round((1 - item(i)) * 40 * b.unit)}px)`), fontFamily: BRAND.font,
           fontWeight: 800, color: BRAND.white }}>
           <div style={{ fontSize: 64 * b.unit, color: accent }}>{e.year}</div>
           <div style={{ width: 52 * b.unit, height: 52 * b.unit, borderRadius: '50%', background: accent,

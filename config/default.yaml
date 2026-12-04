@@ -191,6 +191,9 @@ long:
   hard_words_max: 1350
   min_estimated_s: 360.0
   max_estimated_s: 590.0
+  new_min_s: 480.0
+  new_words_min: 1200
+  new_words_max: 1320
   min_scenes: 25
   max_scenes: 70
   paragraphs: 10 to 14

@@ -637,7 +637,8 @@ def _special(sc, category: str) -> tuple[str, dict] | None:
 def plan_scenes(script: Script, fmt: str, category: str, question: str,
                 topic_id: str = "", date: str = "", brand: str = "5WKnow",
                 slogan: str = "Five Questions. Five Answers. Every Day.",
-                data: dict[str, dict] | None = None, hook: str = "") -> ScenePlan:
+                data: dict[str, dict] | None = None, hook: str = "", answer: str = ""
+                ) -> ScenePlan:
     """Deterministic plan (no model; on-screen text verbatim from the script/question):
     question first, answer last, then by what each scene says — myth vs fact, a quote,
     steps, a contrast, countries (map), a timeline of three or more years, a ranking of the
@@ -658,6 +659,10 @@ def plan_scenes(script: Script, fmt: str, category: str, question: str,
     recent: list[str] = []  # drawings already shown, in order
     places: list[str] = []  # landscapes already shown
     place_at = row_at = -9
+    # the scene that tells the answer gets the answer card (else the last scene)
+    said = [i for i, sc in enumerate(scenes) if i and answer and (
+        sc.narration in answer or answer in sc.narration)]
+    answer_at = said[0] if said else len(scenes) - 1
     for i, sc in enumerate(scenes):
         planned = round(len(sc.narration.split()) / wps, 2)
         prev = plan[-1].type if plan else ""
@@ -669,7 +674,7 @@ def plan_scenes(script: Script, fmt: str, category: str, question: str,
                 seen = dict.fromkeys(n for n, _w in [*icons_in(f"{hook} {question}"), *icons_in(
                     sc.narration)] if n not in _IDEAS)
                 props |= {"hook": hook[:100], "icons": list(seen)[:3]}
-        elif i == len(scenes) - 1 and len(scenes) > 2:
+        elif i == answer_at and len(scenes) > 2:
             kind, props = "AnswerReveal", {"answer": _clip(sc.narration, 160),
                                            "category": category}
         elif sc.id == timeline_at:
