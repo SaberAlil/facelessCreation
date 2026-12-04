@@ -132,9 +132,20 @@ def _titles(pl: Any, job_id: str) -> None:
     pl.write_hooks(job_id)
 
 
+def _free_model(pl: Any) -> None:
+    """The local model leaves memory before the voice and the render: with all three loaded a
+    long video ran the machine out of memory. Nothing happens when it is not loaded."""
+    from .providers.llm import OllamaScriptProvider
+    try:
+        OllamaScriptProvider(pl.s.llm, pl.s.resources, pl.s.locks_dir).unload(wait_s=5)
+    except Exception as e:  # noqa: BLE001 (Ollama not reachable: nothing to free)
+        log.debug("unload before voice/render: %s", e)
+
+
 def _record_and_draw(pl: Any, job_id: str) -> None:
     """Voice and subtitles beside titles and pictures: neither needs the other."""
     from .pipeline import side_by_side
+    _free_model(pl)
 
     def sound() -> None:
         if not pl.stage_fresh(job_id, "voice"):
@@ -177,6 +188,7 @@ def run(pl: Any, job_id: str) -> Any:
             if st == JobState.ASSETS_READY and pl.stage_fresh(job_id, "subtitles") and \
                     not pl.stage_fresh(job_id, "render"):
                 # the thumbnails are drawn while the video renders
+                _free_model(pl)
                 side_by_side(lambda: pl.render(job_id), lambda: _thumbnails(pl, job_id))
             gate = pl.advance(job_id, stop_before_render=False)
         except GateError as e:

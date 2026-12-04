@@ -79,7 +79,7 @@ render:
   - fade
   transition_s: 0.33
   remotion_crf: 17
-  remotion_concurrency: 4
+  remotion_concurrency: 2
   max_upscale: 1.3
   width: 1080
   height: 1920

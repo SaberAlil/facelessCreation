@@ -185,12 +185,13 @@ def prepare_picture(src: Path, out: Path, W: int, H: int, timeout: float = 120,
 
 
 def tabs(configured: int) -> int:
-    """Browser tabs that draw side by side: up to 8, as memory and processors allow."""
+    """Browser tabs that draw side by side: at most the configured number, fewer when memory
+    or processors are short (more tabs ran the machine out of memory on long videos)."""
     import os
 
     from .resources import meminfo_mib
     free = meminfo_mib().get("MemAvailable", 0)
-    return max(min(configured, 4), min(8, (os.cpu_count() or 4) // 2, (free - 3500) // 450))
+    return max(1, min(configured, (os.cpu_count() or 4) // 2, (free - 3500) // 450))
 
 
 def render_video(s: Settings, plan: dict, public: Path, out: Path, preview: bool,

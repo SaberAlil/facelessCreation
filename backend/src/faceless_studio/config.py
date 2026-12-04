@@ -120,7 +120,7 @@ class RenderConfig(_Section):
         default_factory=lambda: ["whip", "zoom", "slide", "fade"])  # cycled between scenes
     transition_s: float = 0.33
     remotion_crf: int = 17
-    remotion_concurrency: int = 4  # Chrome tabs rendering in parallel (RAM ~0.5 GB each)
+    remotion_concurrency: int = 2  # most Chrome tabs rendering in parallel (RAM ~0.5 GB each)
     # Pictures are never enlarged more than this (zoom depth adapts; photo search skips
     # smaller pictures)
     max_upscale: float = 1.3
